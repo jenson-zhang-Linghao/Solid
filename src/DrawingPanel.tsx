@@ -1,3 +1,4 @@
+import { ui, useLanguage } from './i18n'
 import { useEffect, useMemo, useState } from 'react'
 import { Download, LoaderCircle } from 'lucide-react'
 import {
@@ -172,9 +173,10 @@ export function DrawingPanel({
     return end
   }, [part, shape, sheet.sectionY])
 
+  const language = useLanguage()
   const scene = useMemo(
     () => (data ? makeSheet(sheet, data, holes, part.name, undefined, dimensions) : undefined),
-    [sheet, data, holes, part.name, dimensions],
+    [sheet, data, holes, part.name, dimensions, language],
   )
   const change = (patch: Partial<DrawingSheet>) => setSheet((previous) => ({ ...previous, ...patch }))
   const applySection = () => {
@@ -236,10 +238,10 @@ export function DrawingPanel({
           ) : !scene ? (
             <div className="step-wait">
               <LoaderCircle size={22} />
-              正在计算关联视图…
+              {ui('正在计算关联视图…')}
             </div>
           ) : (
-            <svg aria-label="工程图纸预览" role="img" viewBox={`0 0 ${scene.width} ${scene.height}`}>
+            <svg aria-label={ui('工程图纸预览')} role="img" viewBox={`0 0 ${scene.width} ${scene.height}`}>
               <rect width={scene.width} height={scene.height} fill="white" />
               <g fill="none" stroke="black" strokeLinejoin="round" strokeLinecap="round">
                 {scene.strokes.map((l, i) => (
@@ -263,12 +265,12 @@ export function DrawingPanel({
           )}
         </div>
         <div className="drawing-settings">
-          <h3>图纸设置</h3>
+          <h3>{ui('图纸设置')}</h3>
           <div className="drawing-row">
             <label>
-              纸张
+              {ui('纸张')}
               <select
-                aria-label="纸张"
+                aria-label={ui('纸张')}
                 value={sheet.paper}
                 onChange={(e) => change({ paper: e.target.value as DrawingSheet['paper'] })}
               >
@@ -278,9 +280,9 @@ export function DrawingPanel({
               </select>
             </label>
             <label>
-              出图比例
+              {ui('出图比例')}
               <select
-                aria-label="出图比例"
+                aria-label={ui('出图比例')}
                 value={sheet.scale}
                 onChange={(e) => change({ scale: e.target.value as DrawingSheet['scale'] })}
               >
@@ -292,7 +294,7 @@ export function DrawingPanel({
           </div>
           <div className="drawing-row">
             <label>
-              剖切 Y（mm）
+              {ui('剖切 Y（mm）')}
               <input
                 type="number"
                 value={section}
@@ -304,7 +306,7 @@ export function DrawingPanel({
               />
             </label>
             <button onClick={applySection} disabled={section !== '' && +section === sheet.sectionY}>
-              更新剖视
+              {ui('更新剖视')}
             </button>
           </div>
           <label className="drawing-check">
@@ -313,9 +315,9 @@ export function DrawingPanel({
               checked={sheet.hidden}
               onChange={(e) => change({ hidden: e.target.checked })}
             />
-            显示隐藏线
+            {ui('显示隐藏线')}
           </label>
-          <h3>标注</h3>
+          <h3>{ui('标注')}</h3>
           {!!missing.length && (
             <button
               onClick={(e) => {
@@ -327,31 +329,31 @@ export function DrawingPanel({
                 setLastRepair(next)
               }}
             >
-              定位失联标注（{missing.length}）
+              {ui('定位失联标注（')}{missing.length}）
             </button>
           )}
           <label>
-            关联圆边
+            {ui('关联圆边')}
             <select
-              aria-label="关联圆边"
+              aria-label={ui('关联圆边')}
               value={source?.edge ?? ''}
               onChange={(e) => setTarget(e.target.value)}
               disabled={!holes.length}
             >
-              {!holes.length && <option value="">当前模型没有可关联的孔圆边</option>}
+              {!holes.length && <option value="">{ui('当前模型没有可关联的孔圆边')}</option>}
               {holes.map((h) => (
                 <option key={h.edge} value={h.edge}>
-                  {viewNames[h.view]} · {h.label}
+                  {ui(viewNames[h.view])} · {ui(h.label)}
                 </option>
               ))}
             </select>
           </label>
           <div className="drawing-row">
             <button disabled={!source || sheet.annotations.length >= 32} onClick={() => add('diameter')}>
-              添加孔径
+              {ui('添加孔径')}
             </button>
             <button disabled={!source || sheet.annotations.length >= 32} onClick={() => add('center')}>
-              添加中心线
+              {ui('添加中心线')}
             </button>
           </div>
           {sheet.annotations.map((a, index) => {
@@ -361,12 +363,12 @@ export function DrawingPanel({
             return (
               <fieldset key={index}>
                 <legend>
-                  {name} {h ? '' : '· 已失联'}
+                  {ui(name)} {ui(h ? '' : '· 已失联')}
                 </legend>
                 <label>
-                  重选圆边
+                  {ui('重选圆边')}
                   <select
-                    aria-label={name + ' 重选圆边'}
+                    aria-label={ui(name + ' 重选圆边')}
                     data-annotation-repair={index}
                     value={h?.edge ?? ''}
                     onChange={(e) => {
@@ -376,15 +378,15 @@ export function DrawingPanel({
                   >
                     {!h && (
                       <option value="" disabled>
-                        请选择替代圆边
+                        {ui('请选择替代圆边')}
                       </option>
                     )}
                     {h && !holes.some((hole) => hole.edge === h.edge) && (
-                      <option value={h.edge}>{h.label}</option>
+                      <option value={h.edge}>{ui(h.label)}</option>
                     )}
                     {holes.map((hole) => (
                       <option key={hole.edge} value={hole.edge}>
-                        {viewNames[hole.view]} · {hole.label}
+                        {ui(viewNames[hole.view])} · {ui(hole.label)}
                       </option>
                     ))}
                   </select>
@@ -393,7 +395,7 @@ export function DrawingPanel({
                   <>
                     <div className="drawing-row">
                       <label>
-                        上偏差（mm）
+                        {ui('上偏差（mm）')}
                         <input
                           type="number"
                           value={a.plus}
@@ -406,7 +408,7 @@ export function DrawingPanel({
                         />
                       </label>
                       <label>
-                        下偏差量（mm）
+                        {ui('下偏差量（mm）')}
                         <input
                           type="number"
                           value={a.minus}
@@ -422,7 +424,7 @@ export function DrawingPanel({
                     <div className="drawing-row">
                       {a.offset.map((v, i) => (
                         <label key={i}>
-                          文字偏移 {i ? 'Y' : 'X'}（mm）
+                          {ui('文字偏移 ')}{i ? 'Y' : 'X'}（mm）
                           <input
                             type="number"
                             min={-350}
@@ -443,7 +445,7 @@ export function DrawingPanel({
                 <button
                   onClick={() => change({ annotations: sheet.annotations.filter((_, i) => i !== index) })}
                 >
-                  移除标注
+                  {ui('移除标注')}
                 </button>
               </fieldset>
             )
@@ -453,12 +455,12 @@ export function DrawingPanel({
             targets={dimensions}
             change={(annotations) => change({ annotations })}
           />
-          <h3>标题栏</h3>
+          <h3>{ui('标题栏')}</h3>
           {Object.entries(fields).map(([k, name]) => {
             const key = k as keyof typeof fields
             return (
               <label key={key}>
-                {name}
+                {ui(name)}
                 <input
                   value={sheet[key]}
                   placeholder={key === 'title' ? part.name : undefined}
@@ -473,18 +475,18 @@ export function DrawingPanel({
       {!!scene?.issues.length && (
         <ul className="drawing-issues">
           {scene.issues.map((issue) => (
-            <li key={issue}>{issue}</li>
+            <li key={issue}>{ui(issue)}</li>
           ))}
         </ul>
       )}
-      {notice && <p role="status">{notice}</p>}
+      {notice && <p role="status">{ui(notice)}</p>}
       <div className="actions">
-        <small>OpenCascade · 第三角法 · 单位 mm</small>
-        <button onClick={close}>关闭</button>
-        <button onClick={saveSheet}>保存图纸</button>
+        <small>{ui('OpenCascade · 第三角法 · 单位 mm')}</small>
+        <button onClick={close}>{ui('关闭')}</button>
+        <button onClick={saveSheet}>{ui('保存图纸')}</button>
         <button className="primary" onClick={exportPdf} disabled={!scene || !!scene.issues.length}>
           <Download size={16} />
-          下载 PDF
+          {ui('下载 PDF')}
         </button>
       </div>
     </>

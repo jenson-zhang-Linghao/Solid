@@ -1,3 +1,4 @@
+import { ui } from './i18n'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Cloud, Copy, History, LockKeyhole, RotateCcw, Users } from 'lucide-react'
 import {
@@ -366,18 +367,18 @@ export function CloudLibrary({ document, target, dirty, canSwitch, open, saved, 
   const selected = detail?.project
   const path = selected && cloudProjectPath(selected.id)
   return (
-    <section className="cloud-library" aria-label="在线工程库">
+    <section className="cloud-library" aria-label={ui('在线工程库')}>
       {error && (
         <p className="cloud-error" role="alert">
-          {error}
+          {ui(error)}
         </p>
       )}
       {notice && (
         <p className="cloud-notice" role="status">
-          {notice}
+          {ui(notice)}
         </p>
       )}
-      {session === undefined && !error && <p>正在连接工程服务…</p>}
+      {session === undefined && !error && <p>{ui('正在连接工程服务…')}</p>}
       {!session && (
         <form
           className="cloud-login"
@@ -388,13 +389,13 @@ export function CloudLibrary({ document, target, dirty, canSwitch, open, saved, 
         >
           <div>
             <LockKeyhole size={21} />
-            <h2>{register ? '创建工作台账号' : '登录在线工程库'}</h2>
+            <h2>{ui(register ? '创建工作台账号' : '登录在线工程库')}</h2>
           </div>
-          <p>上传后的工程可在任何访问同一服务的设备上打开。</p>
+          <p>{ui('上传后的工程可在任何访问同一服务的设备上打开。')}</p>
           <label>
-            账号
+            {ui('账号')}
             <input
-              aria-label="账号"
+              aria-label={ui('账号')}
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               minLength={3}
@@ -404,10 +405,10 @@ export function CloudLibrary({ document, target, dirty, canSwitch, open, saved, 
             />
           </label>
           <label>
-            密码
+            {ui('密码')}
             <input
               type="password"
-              aria-label="密码"
+              aria-label={ui('密码')}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               minLength={12}
@@ -425,10 +426,10 @@ export function CloudLibrary({ document, target, dirty, canSwitch, open, saved, 
                 setError('')
               }}
             >
-              {register ? '返回登录' : '注册账号'}
+              {ui(register ? '返回登录' : '注册账号')}
             </button>
             <button className="primary" disabled={busy}>
-              {register ? '注册并登录' : '登录'}
+              {ui(register ? '注册并登录' : '登录')}
             </button>
           </div>
         </form>
@@ -440,7 +441,7 @@ export function CloudLibrary({ document, target, dirty, canSwitch, open, saved, 
             <strong>{session.username}</strong>
             {target && (
               <button disabled={busy} onClick={local}>
-                返回本机工程
+                {ui('返回本机工程')}
               </button>
             )}
             <span className="grow" />
@@ -459,7 +460,7 @@ export function CloudLibrary({ document, target, dirty, canSwitch, open, saved, 
                 })
               }
             >
-              退出登录
+              {ui('退出登录')}
             </button>
           </div>
           <form
@@ -470,19 +471,19 @@ export function CloudLibrary({ document, target, dirty, canSwitch, open, saved, 
             }}
           >
             <div>
-              <strong>{target ? target.project.name : document.name}</strong>
+              <strong>{ui(target ? target.project.name : document.name)}</strong>
               <small>
-                {target
+                {ui(target
                   ? (dirty ? '有未提交修改' : '当前工作副本') + ' · 基于修订 ' + target.revision.seq
                   : '当前本机工程 · ' +
                     (isAssembly(document)
                       ? document.instances.length + ' 个实例'
-                      : document.features.length + ' 个特征')}
+                      : document.features.length + ' 个特征'))}
               </small>
             </div>
             <input
-              aria-label="修订说明"
-              placeholder="修订说明（选填）"
+              aria-label={ui('修订说明')}
+              placeholder={ui('修订说明（选填）')}
               value={label}
               maxLength={120}
               onChange={(e) => setLabel(e.target.value)}
@@ -491,15 +492,15 @@ export function CloudLibrary({ document, target, dirty, canSwitch, open, saved, 
               className="primary"
               disabled={busy || target?.project.role === 'viewer' || (!!target && !dirty)}
             >
-              {target ? '保存云端修订' : '上传本机工程'}
+              {ui(target ? '保存云端修订' : '上传本机工程')}
             </button>
           </form>
           <div className="cloud-columns">
             <aside className="cloud-projects">
               <div className="cloud-heading">
-                <h2>工程</h2>
+                <h2>{ui('工程')}</h2>
                 <button
-                  aria-label="刷新工程"
+                  aria-label={ui('刷新工程')}
                   disabled={busy}
                   onClick={() =>
                     void run(async () => {
@@ -511,7 +512,7 @@ export function CloudLibrary({ document, target, dirty, canSwitch, open, saved, 
                   <RotateCcw size={15} />
                 </button>
               </div>
-              {!projects.length && <p>上传当前零件，或请工程所有者将你的账号加入工程。</p>}
+              {!projects.length && <p>{ui('上传当前零件，或请工程所有者将你的账号加入工程。')}</p>}
               {projects.map((p) => (
                 <button
                   key={p.id}
@@ -522,29 +523,29 @@ export function CloudLibrary({ document, target, dirty, canSwitch, open, saved, 
                   <strong>{p.name}</strong>
                   <small>
                     {p.owner} · {roleText[p.role]}
-                    {p.documentKind === 'assembly' ? ' · 装配' : ''}
+                    {ui(p.documentKind === 'assembly' ? ' · 装配' : '')}
                   </small>
                 </button>
               ))}
             </aside>
             <div className="cloud-detail">
               {!detail || !selected || !path ? (
-                <p>选择工程，查看已保存的修订。</p>
+                <p>{ui('选择工程，查看已保存的修订。')}</p>
               ) : (
                 <>
                   <div className="cloud-heading">
-                    <h2>{selected.name}</h2>
+                    <h2>{ui(selected.name)}</h2>
                     <button
                       className="primary"
                       disabled={busy}
                       onClick={() => void run(() => openRevision(selected.id))}
                     >
-                      {selected.role === 'viewer' ? '查看最新修订' : '打开最新修订'}
+                      {ui(selected.role === 'viewer' ? '查看最新修订' : '打开最新修订')}
                     </button>
                   </div>
                   <div className="cloud-tabs">
                     <button aria-pressed={panel === 'revisions'} onClick={() => setPanel('revisions')}>
-                      <History size={15} /> 修订历史
+                      <History size={15} />{ui(' 修订历史')}
                     </button>
                     {selected.role === 'owner' && (
                       <button
@@ -557,70 +558,70 @@ export function CloudLibrary({ document, target, dirty, canSwitch, open, saved, 
                           })
                         }
                       >
-                        <Users size={15} /> 成员与分享
+                        <Users size={15} />{ui(' 成员与分享')}
                       </button>
                     )}
                   </div>
                   {panel === 'revisions' && (
                     <>
-                      {conflict && <p className="cloud-conflict">冲突副本已保留 · 修订 {conflict.seq}</p>}
+                      {conflict && <p className="cloud-conflict">{ui('冲突副本已保留 · 修订 ')}{conflict.seq}</p>}
                       {submissions.length > 0 && (
-                        <ul className="cloud-rows" aria-label="待提交云端修订">
+                        <ul className="cloud-rows" aria-label={ui('待提交云端修订')}>
                           {submissions.map((item) => (
                             <li key={item.id}>
                               <div>
-                                <strong>{item.label || (item.action === 'restore' ? '恢复历史修订' : '待提交修订')}</strong>
+                                <strong>{ui(item.label || (item.action === 'restore' ? '恢复历史修订' : '待提交修订'))}</strong>
                                 <small>{time(item.updated)}</small>
                               </div>
                               <button disabled={busy || selected.role === 'viewer'}
-                                onClick={() => void run(() => retry(item))}>重试提交</button>
+                                onClick={() => void run(() => retry(item))}>{ui('重试提交')}</button>
                               {item.action === 'revisions' && <button onClick={() =>
                                 downloadBlob(new Blob([JSON.stringify(item.document)], { type: 'application/json' }),
-                                  item.document.name + '.json')}>下载待提交工程</button>}
+                                  item.document.name + '.json')}>{ui('下载待提交工程')}</button>}
                             </li>
                           ))}
                         </ul>
                       )}
                       {drafts.length > 0 && (
-                        <ul className="cloud-rows" aria-label="本机工作副本">
+                        <ul className="cloud-rows" aria-label={ui('本机工作副本')}>
                           {drafts.map((draft) => (
                             <li key={draft.id}>
                               <div>
-                                <strong>本机工作副本</strong>
+                                <strong>{ui('本机工作副本')}</strong>
                                 <small>{time(draft.updated)}</small>
                               </div>
                               <button disabled={busy || selected.role === 'viewer'} onClick={() => void run(() => openDraft(draft))}>
-                                恢复本机修改
+                                {ui('恢复本机修改')}
                               </button>
                               <button onClick={() =>
                                 downloadBlob(new Blob([JSON.stringify(draft.document)], { type: 'application/json' }),
-                                  draft.document.name + '.json')}>下载本机副本</button>
+                                  draft.document.name + '.json')}>{ui('下载本机副本')}</button>
                               <button
                                 disabled={busy}
                                 onClick={() =>
                                   void run(async () => {
-                                    if (!window.confirm('删除这份本机工作副本？')) return
+                                    if (!window.confirm(ui('删除这份本机工作副本？'))) return
                                     await storeCloudDraft(draft, true)
                                     await readDetail(draft.project)
                                   })
                                 }
                               >
-                                删除副本
+                                {ui('删除副本')}
                               </button>
                             </li>
                           ))}
                         </ul>
                       )}
                       {merging && merge && (
-                        <div className="cloud-comparison" aria-label="合并预览">
+                        <div className="cloud-comparison" aria-label={ui('合并预览')}>
                           <strong>
-                            合并预览 · 修订 {merging.local.revision.seq} → {merging.head.revision.seq}
+                            {ui('合并预览 · 修订 ')}{merging.local.revision.seq} → {merging.head.revision.seq}
                           </strong>
                           {merge.changed.length > 0 && (
                             <ul>
                               {merge.changed.map((change) => (
                                 <li key={change.label}>
-                                  {change.label} · {previewValue(change.before)} →{' '}
+                                  {ui(change.label)} · {previewValue(change.before)} →{' '}
                                   {previewValue(change.after)}
                                 </li>
                               ))}
@@ -628,42 +629,42 @@ export function CloudLibrary({ document, target, dirty, canSwitch, open, saved, 
                           )}
                           {merge.issues.map((issue) => (
                             <fieldset key={issue.id}>
-                              <legend>{issue.label}</legend>
+                              <legend>{ui(issue.label)}</legend>
                               <button
                                 disabled={busy}
                                 onClick={() => choose({ ...choices, [issue.id]: 'local' })}
                               >
-                                保留工作副本 · {previewValue(issue.local)}
+                                {ui('保留工作副本 · ')}{previewValue(issue.local)}
                               </button>
                               <button
                                 disabled={busy}
                                 onClick={() => choose({ ...choices, [issue.id]: 'remote' })}
                               >
-                                保留最新 · {previewValue(issue.remote)}
+                                {ui('保留最新 · ')}{previewValue(issue.remote)}
                               </button>
                             </fieldset>
                           ))}
                           {Object.keys(choices).length > 0 && (
                             <button disabled={busy} onClick={() => choose({})}>
-                              重选冲突项
+                              {ui('重选冲突项')}
                             </button>
                           )}
-                          {reviewed?.error && <p role="alert">合并预览 · {reviewed.error}</p>}
+                          {reviewed?.error && <p role="alert">{ui('合并预览 · ')}{ui(reviewed.error)}</p>}
                           <button
                             disabled={busy || !reviewed?.document}
                             onClick={() => void run(submitMerge)}
                           >
-                            提交合并修订
+                            {ui('提交合并修订')}
                           </button>
                           <button disabled={busy} onClick={() => setMerging(undefined)}>
-                            关闭预览
+                            {ui('关闭预览')}
                           </button>
                         </div>
                       )}
                       {comparison && (
                         <div className="cloud-comparison">
                           <strong>
-                            修订 {comparison.from} → {comparison.to}
+                            {ui('修订 ')}{comparison.from} → {comparison.to}
                           </strong>
                           {comparison.items.length ? (
                             <ul>
@@ -672,7 +673,7 @@ export function CloudLibrary({ document, target, dirty, canSwitch, open, saved, 
                               ))}
                             </ul>
                           ) : (
-                            <p>未发现工程内容变化。</p>
+                            <p>{ui('未发现工程内容变化。')}</p>
                           )}
                         </div>
                       )}
@@ -681,27 +682,27 @@ export function CloudLibrary({ document, target, dirty, canSwitch, open, saved, 
                           <li key={r.id}>
                             <div>
                               <strong>
-                                修订 {r.seq} · {r.label}
+                                {ui('修订 ')}{r.seq} · {ui(r.label)}
                               </strong>
                               <small>
                                 {r.author} · {time(r.created)}
-                                {r.id === selected.head ? ' · 最新' : ''}
-                                {r.kind === 'conflict'
+                                {ui(r.id === selected.head ? ' · 最新' : '')}
+                                {ui(r.kind === 'conflict'
                                   ? ' · 冲突副本'
                                   : r.kind === 'restore'
                                     ? ' · 由历史恢复'
-                                    : ''}
+                                    : '')}
                               </small>
                             </div>
                             <button
                               disabled={busy}
                               onClick={() => void run(() => openRevision(selected.id, r.id))}
                             >
-                              {selected.role === 'viewer' ? '查看' : '打开'}
+                              {ui(selected.role === 'viewer' ? '查看' : '打开')}
                             </button>
                             {r.id !== selected.head && (
                               <button disabled={busy} onClick={() => void run(() => compare(r))}>
-                                与最新比较
+                                {ui('与最新比较')}
                               </button>
                             )}
                             {r.kind === 'conflict' &&
@@ -709,12 +710,12 @@ export function CloudLibrary({ document, target, dirty, canSwitch, open, saved, 
                               r.id !== selected.head &&
                               selected.role !== 'viewer' && (
                                 <button disabled={busy} onClick={() => void run(() => previewMerge(r))}>
-                                  预览合并
+                                  {ui('预览合并')}
                                 </button>
                               )}
                             {r.id !== selected.head && selected.role !== 'viewer' && (
                               <button disabled={busy} onClick={() => void run(() => restore(r))}>
-                                恢复此修订
+                                {ui('恢复此修订')}
                               </button>
                             )}
                           </li>
@@ -739,22 +740,22 @@ export function CloudLibrary({ document, target, dirty, canSwitch, open, saved, 
                         }}
                       >
                         <input
-                          aria-label="成员账号"
-                          placeholder="已注册的账号"
+                          aria-label={ui('成员账号')}
+                          placeholder={ui('已注册的账号')}
                           value={member}
                           required
                           onChange={(e) => setMember(e.target.value)}
                         />
                         <select
-                          aria-label="成员权限"
+                          aria-label={ui('成员权限')}
                           value={role}
                           onChange={(e) => setRole(e.target.value === 'viewer' ? 'viewer' : 'editor')}
                         >
-                          <option value="editor">可编辑</option>
-                          <option value="viewer">只读</option>
+                          <option value="editor">{ui('可编辑')}</option>
+                          <option value="viewer">{ui('只读')}</option>
                         </select>
                         <button className="primary" disabled={busy}>
-                          设置权限
+                          {ui('设置权限')}
                         </button>
                       </form>
                       <ul className="cloud-rows">
@@ -775,13 +776,13 @@ export function CloudLibrary({ document, target, dirty, canSwitch, open, saved, 
                                 })
                               }
                             >
-                              移除成员
+                              {ui('移除成员')}
                             </button>
                           </li>
                         ))}
                       </ul>
                       <div className="cloud-heading">
-                        <h2>只读分享</h2>
+                        <h2>{ui('只读分享')}</h2>
                         <button
                           disabled={busy}
                           onClick={() =>
@@ -795,20 +796,20 @@ export function CloudLibrary({ document, target, dirty, canSwitch, open, saved, 
                             })
                           }
                         >
-                          分享最新修订
+                          {ui('分享最新修订')}
                         </button>
                       </div>
-                      <p>链接固定指向创建时的修订。持有链接的人可查看并下载该修订。</p>
+                      <p>{ui('链接固定指向创建时的修订。持有链接的人可查看并下载该修订。')}</p>
                       {shareLink && (
                         <div className="cloud-link">
                           <input
-                            aria-label="只读分享链接"
+                            aria-label={ui('只读分享链接')}
                             readOnly
                             value={shareLink}
                             onFocus={(e) => e.currentTarget.select()}
                           />
                           <button
-                            title="复制分享链接"
+                            title={ui('复制分享链接')}
                             onClick={() =>
                               void run(async () => {
                                 if (!navigator.clipboard) throw Error('请选中链接后手动复制')
@@ -825,7 +826,7 @@ export function CloudLibrary({ document, target, dirty, canSwitch, open, saved, 
                         {shares.map((s) => (
                           <li key={s.id}>
                             <div>
-                              <strong>修订 {s.seq}</strong>
+                              <strong>{ui('修订 ')}{s.seq}</strong>
                               <small>{time(s.created)}</small>
                             </div>
                             <button
@@ -838,7 +839,7 @@ export function CloudLibrary({ document, target, dirty, canSwitch, open, saved, 
                                 })
                               }
                             >
-                              撤销链接
+                              {ui('撤销链接')}
                             </button>
                           </li>
                         ))}

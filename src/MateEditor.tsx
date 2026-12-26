@@ -1,3 +1,4 @@
+import { ui } from './i18n'
 import { useEffect, useState } from 'react'
 import { assemblyTree, mateDistanceLimit, type Assembly, type Mate } from './assembly'
 import { allowsMateReference, type MateSide, type References } from './assemblySolver'
@@ -123,24 +124,24 @@ export function MateEditor({
       }}
     >
       <label>
-        配合类型
+        {ui('配合类型')}
         <select
-          aria-label="配合类型"
+          aria-label={ui('配合类型')}
           value={kind}
           onChange={(e) => changeKind(e.target.value as Mate['kind'])}
         >
           {Object.entries(mateNames).map(([key, label]) => (
             <option key={key} value={key}>
-              {label}
+              {ui(label)}
             </option>
           ))}
         </select>
       </label>
       {parameterized && (
         <label>
-          {kind === 'angle' ? '角度（°）' : '距离（mm）'}
+          {ui(kind === 'angle' ? '角度（°）' : '距离（mm）')}
           <input
-            aria-label={kind === 'angle' ? '配合角度（°）' : '配合距离（mm）'}
+            aria-label={ui(kind === 'angle' ? '配合角度（°）' : '配合距离（mm）')}
             type="number"
             min={min}
             max={max}
@@ -153,7 +154,7 @@ export function MateEditor({
             }}
           />
           <small>
-            {kind === 'angle' ? '平面取法向夹角，轴取方向夹角。' : '正值沿 A 面法向，负值沿反方向。'}
+            {ui(kind === 'angle' ? '平面取法向夹角，轴取方向夹角。' : '正值沿 A 面法向，负值沿反方向。')}
           </small>
         </label>
       )}
@@ -162,11 +163,11 @@ export function MateEditor({
         const current = side === 'a' ? aRef : bRef
         return (
           <fieldset key={side}>
-            <legend>零件 {label}</legend>
+            <legend>{ui('零件 ')}{ui(label)}</legend>
             <label>
-              选择实例
+              {ui('选择实例')}
               <select
-                aria-label={'实例 ' + label}
+                aria-label={ui('实例 ' + label)}
                 value={draft[side].instance}
                 onChange={(e) => {
                   update({ ...draft, [side]: { instance: +e.target.value, ref: '' } })
@@ -176,32 +177,32 @@ export function MateEditor({
                 {items.map((item) => (
                   <option key={item.id} value={item.id}>
                     {tree.path(item).join(' / ')}
-                    {tree.hidden(item) ? '（隐藏）' : ''}
+                    {ui(tree.hidden(item) ? '（隐藏）' : '')}
                   </option>
                 ))}
               </select>
             </label>
             <label>
-              {kind === 'angle' ? '平面或轴' : kind === 'concentric' ? '圆轴或基准轴' : '平面或基准面'}
+              {ui(kind === 'angle' ? '平面或轴' : kind === 'concentric' ? '圆轴或基准轴' : '平面或基准面')}
               <select
-                aria-label={'引用 ' + label}
+                aria-label={ui('引用 ' + label)}
                 value={current?.id ?? ''}
                 onChange={(e) => {
                   update({ ...draft, [side]: { ...draft[side], ref: e.target.value } })
                   setError('')
                 }}
               >
-                {!current && <option value="">选择有效引用</option>}
+                {!current && <option value="">{ui('选择有效引用')}</option>}
                 {options(side).map((r) => (
                   <option key={r.id} value={r.id}>
-                    {r.label}
+                    {ui(r.label)}
                   </option>
                 ))}
               </select>
             </label>
             {draft[side].ref && !current && (
               <small className="error">
-                引用 {label} 已失联 · {draft[side].ref}
+                {ui('引用 ')}{ui(label)}{ui(' 已失联 · ')}{draft[side].ref}
               </small>
             )}
             <button
@@ -209,15 +210,15 @@ export function MateEditor({
               aria-pressed={picking === side}
               onClick={() => requestPick(picking === side ? undefined : side)}
             >
-              {picking === side ? '结束选取 ' + label : '从视口选取 ' + label}
+              {ui(picking === side ? '结束选取 ' + label : '从视口选取 ' + label)}
             </button>
           </fieldset>
         )
       })}
       {picking && (
-        <p role="status">在视口点选实例上的面，或在结构树选择实例，为引用 {sideName(picking)} 取值。</p>
+        <p role="status">{ui('在视口点选实例上的面，或在结构树选择实例，为引用 ')}{sideName(picking)}{ui(' 取值。')}</p>
       )}
-      {!picking && notice && <p role="status">{notice}</p>}
+      {!picking && notice && <p role="status">{ui(notice)}</p>}
       <label className="assembly-check">
         <input
           type="checkbox"
@@ -227,20 +228,20 @@ export function MateEditor({
             setError('')
           }}
         />
-        {kind === 'angle' ? '反转 B 方向' : '反向对齐'}
+        {ui(kind === 'angle' ? '反转 B 方向' : '反向对齐')}
       </label>
-      {mismatched && <p className="error">角度配合请选择两个平面或两根轴。</p>}
+      {mismatched && <p className="error">{ui('角度配合请选择两个平面或两根轴。')}</p>}
       {error && (
         <p role="alert" className="error">
-          {error}
+          {ui(error)}
         </p>
       )}
       <div className="actions">
         <button type="button" onClick={close}>
-          取消
+          {ui('取消')}
         </button>
         <button className="primary" disabled={!valid || !!picking}>
-          应用配合
+          {ui('应用配合')}
         </button>
       </div>
     </form>

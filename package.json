@@ -71,6 +71,7 @@
     "test:advanced": "node tests/advanced-browser.mjs",
     "test:manufacturing": "node tests/manufacturing-browser.mjs",
     "test:appearance": "node tests/appearance-browser.mjs",
+    "test:language": "node tests/language-browser.mjs",
     "test:mesh": "node tests/mesh-browser.mjs",
     "test:native": "node --test tests/native-solidworks-api.mjs",
     "test:native-browser": "node tests/native-solidworks-browser.mjs",

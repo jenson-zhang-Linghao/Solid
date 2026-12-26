@@ -1,3 +1,4 @@
+import { ui } from './i18n'
 import { useState } from 'react'
 import type { Feature } from './project'
 import type { EndCondition, UV, XYZ } from './advancedSpec'
@@ -16,9 +17,9 @@ function Coordinates<T extends number[]>({
   const [text, setText] = useState(() => value.map((p) => p.join(', ')).join('\n'))
   return (
     <label className="advanced-coordinates">
-      {name}
+      {ui(name)}
       <textarea
-        aria-label={name}
+        aria-label={ui(name)}
         value={text}
         rows={4}
         onChange={(e) => {
@@ -54,10 +55,10 @@ export function AdvancedFields({
   const sketches = earlier.filter((f) => f.sketch && !f.off)
   const number = (name: string, value: number, change: (n: number) => void, min?: number, max?: number) => (
     <label key={name}>
-      {name}
+      {ui(name)}
       <input
         type="number"
-        aria-label={name}
+        aria-label={ui(name)}
         value={Number.isNaN(value) ? '' : value}
         step="any"
         min={min}
@@ -75,10 +76,10 @@ export function AdvancedFields({
             checked={draft.endRadius !== undefined}
             onChange={(e) => edit({ ...draft, endRadius: e.target.checked ? draft.p.r : undefined })}
           />
-          沿边改变半径
+          {ui('沿边改变半径')}
         </label>
-        {draft.endRadius !== undefined &&
-          number('末端圆角半径（mm）', draft.endRadius, (endRadius) => edit({ ...draft, endRadius }), 0.01)}
+        {ui(draft.endRadius !== undefined &&
+          number('末端圆角半径（mm）', draft.endRadius, (endRadius) => edit({ ...draft, endRadius }), 0.01))}
       </>
     )
   if (draft.kind === 'edgeRound' && draft.edges?.length === 1 && !draft.edges[0].b && !draft.edges[0].arc)
@@ -90,15 +91,15 @@ export function AdvancedFields({
             checked={draft.circlePeakRadius !== undefined}
             onChange={(e) => edit({ ...draft, circlePeakRadius: e.target.checked ? draft.p.r : undefined })}
           />
-          周向变半径
+          {ui('周向变半径')}
         </label>
-        {draft.circlePeakRadius !== undefined &&
+        {ui(draft.circlePeakRadius !== undefined &&
           number(
             '圆周对侧半径（mm）',
             draft.circlePeakRadius,
             (circlePeakRadius) => edit({ ...draft, circlePeakRadius }),
             0.01,
-          )}
+          ))}
       </>
     )
   if (draft.kind === 'draft') {
@@ -118,7 +119,7 @@ export function AdvancedFields({
               })
             }
           />
-          逐面与分型面拔模
+          {ui('逐面与分型面拔模')}
         </label>
         {sides && (
           <>
@@ -140,21 +141,21 @@ export function AdvancedFields({
                   })
                 }
               />
-              沿分型面向两端拔模
+              {ui('沿分型面向两端拔模')}
             </label>
-            {number(
+            {ui(number(
               '分型面比例',
               sides.neutral,
               (neutral) => edit({ ...draft, sideDraft: { ...sides, neutral } }),
               0,
               1,
-            )}
+            ))}
             <small>
-              {sides.split
+              {ui(sides.split
                 ? '正角度从分型面向两端收缩。'
-                : '从参考端量起，0.5 为中间平面。正角度沿远离参考端的方向收缩。'}
+                : '从参考端量起，0.5 为中间平面。正角度沿远离参考端的方向收缩。')}
             </small>
-            {['U−', 'U+', 'V−', 'V+'].map((side, i) =>
+            {ui(['U−', 'U+', 'V−', 'V+'].map((side, i) =>
               number(
                 side + ' 拔模角（°）',
                 sides.angles[i],
@@ -166,7 +167,7 @@ export function AdvancedFields({
                 -74,
                 74,
               ),
-            )}
+            ))}
           </>
         )}
       </>
@@ -189,12 +190,12 @@ export function AdvancedFields({
               })
             }
           />
-          独立侧壁厚度与相邻开口
+          {ui('独立侧壁厚度与相邻开口')}
         </label>
         {sides &&
           ['U−', 'U+', 'V−', 'V+'].map((side, i) => (
             <div className="advanced-row" key={side}>
-              {number(
+              {ui(number(
                 side + ' 壁厚（mm）',
                 sides.walls[i],
                 (n) => {
@@ -203,7 +204,7 @@ export function AdvancedFields({
                   edit({ ...draft, sideShell: { ...sides, walls } })
                 },
                 0.01,
-              )}
+              ))}
               <label className="advanced-check">
                 <input
                   type="checkbox"
@@ -220,7 +221,7 @@ export function AdvancedFields({
                     })
                   }
                 />
-                打开 {side} 侧
+                {ui('打开 ')}{ui(side)}{ui(' 侧')}
               </label>
             </div>
           ))}
@@ -239,14 +240,14 @@ export function AdvancedFields({
     return (
       <>
         <label>
-          <input type="checkbox" aria-label="沿空间路径切除" checked={!!spec.cut}
+          <input type="checkbox" aria-label={ui('沿空间路径切除')} checked={!!spec.cut}
             onChange={(e) => edit({ ...draft, newBody: undefined, spaceSweep: { ...spec, cut: e.target.checked || undefined } })} />
-          沿空间路径切除
+          {ui('沿空间路径切除')}
         </label>
         <label>
-          空间路径方式
+          {ui('空间路径方式')}
           <select
-            aria-label="空间路径方式"
+            aria-label={ui('空间路径方式')}
             value={spec.curve ?? ''}
             onChange={(e) =>
               edit({
@@ -255,8 +256,8 @@ export function AdvancedFields({
               })
             }
           >
-            <option value="">圆角折线</option>
-            <option value="spline">插值样条</option>
+            <option value="">{ui('圆角折线')}</option>
+            <option value="spline">{ui('插值样条')}</option>
           </select>
         </label>
         <Coordinates<XYZ>
@@ -266,9 +267,9 @@ export function AdvancedFields({
           onChange={(path) => edit({ ...draft, spaceSweep: { ...spec, path } })}
         />
         <label>
-          截面形状
+          {ui('截面形状')}
           <select
-            aria-label="扫描截面"
+            aria-label={ui('扫描截面')}
             value={spec.sketch ?? 0}
             onChange={(e) =>
               edit({
@@ -281,22 +282,22 @@ export function AdvancedFields({
               })
             }
           >
-            <option value={0}>圆形截面</option>
+            <option value={0}>{ui('圆形截面')}</option>
             {sketches.map((s) => (
               <option key={s.id} value={s.id}>
-                {s.name}
+                {ui(s.name)}
               </option>
             ))}
           </select>
         </label>
-        {!spec.sketch &&
+        {ui(!spec.sketch &&
           number(
             '管壁厚度（mm，0 为实心）',
             spec.wall ?? 0,
             (wall) => edit({ ...draft, spaceSweep: { ...spec, wall: wall === 0 ? undefined : wall } }),
             0,
-          )}
-        {spec.sketch && <small>草图可包含一个闭合外轮廓和最多四个互不接触的内环。</small>}
+          ))}
+        {spec.sketch && <small>{ui('草图可包含一个闭合外轮廓和最多四个互不接触的内环。')}</small>}
       </>
     )
   }
@@ -307,9 +308,9 @@ export function AdvancedFields({
         {spec.sections.map((id, i) => (
           <div className="advanced-row" key={i}>
             <label>
-              截面 {i + 1}
+              {ui('截面 ')}{i + 1}
               <select
-                aria-label={'截面 ' + (i + 1)}
+                aria-label={ui('截面 ' + (i + 1))}
                 value={id}
                 onChange={(e) =>
                   edit({
@@ -323,7 +324,7 @@ export function AdvancedFields({
               >
                 {sketches.map((s) => (
                   <option key={s.id} value={s.id} disabled={s.id !== id && spec.sections.includes(s.id)}>
-                    {s.name}
+                    {ui(s.name)}
                   </option>
                 ))}
               </select>
@@ -331,12 +332,12 @@ export function AdvancedFields({
             <button
               type="button"
               disabled={spec.sections.length <= 2}
-              aria-label={'移除截面 ' + (i + 1)}
+              aria-label={ui('移除截面 ' + (i + 1))}
               onClick={() =>
                 edit({ ...draft, guidedLoft: { ...spec, sections: spec.sections.filter((_, j) => j !== i) } })
               }
             >
-              移除
+              {ui('移除')}
             </button>
           </div>
         ))}
@@ -353,20 +354,20 @@ export function AdvancedFields({
             })
           }
         >
-          添加截面
+          {ui('添加截面')}
         </button>
         {(['start', 'end'] as const).map((end) => (
           <label key={end}>
-            {end === 'start' ? '起点' : '终点'}条件
+            {ui(end === 'start' ? '起点' : '终点')}{ui('条件')}
             <select
               value={spec[end]}
               onChange={(e) =>
                 edit({ ...draft, guidedLoft: { ...spec, [end]: +e.target.value as EndCondition } })
               }
             >
-              <option value={0}>自然过渡</option>
-              <option value={1}>沿截面法向相切</option>
-              <option value={2}>沿截面法向零曲率</option>
+              <option value={0}>{ui('自然过渡')}</option>
+              <option value={1}>{ui('沿截面法向相切')}</option>
+              <option value={2}>{ui('沿截面法向零曲率')}</option>
             </select>
           </label>
         ))}
@@ -385,7 +386,7 @@ export function AdvancedFields({
               })
             }
           />
-          指定引导线
+          {ui('指定引导线')}
         </label>
         {spec.guide !== undefined && (
           <Coordinates<XYZ>
@@ -404,7 +405,7 @@ export function AdvancedFields({
                 edit({ ...draft, guidedLoft: { ...spec, secondGuide: e.target.checked ? [] : undefined } })
               }
             />
-            指定第二引导线
+            {ui('指定第二引导线')}
           </label>
         )}
         {spec.secondGuide && (
@@ -425,7 +426,7 @@ export function AdvancedFields({
     return (
       <>
         <label>
-          所属抽壳
+          {ui('所属抽壳')}
           <select
             value={draft.baseId}
             onChange={(e) =>
@@ -441,15 +442,15 @@ export function AdvancedFields({
               .filter((s) => s.kind === 'shell' && !s.off && !s.through)
               .map((s) => (
                 <option key={s.id} value={s.id}>
-                  {s.name}
+                  {ui(s.name)}
                 </option>
               ))}
           </select>
         </label>
         <label>
-          加强筋路径方式
+          {ui('加强筋路径方式')}
           <select
-            aria-label="加强筋路径方式"
+            aria-label={ui('加强筋路径方式')}
             value={spec.curve ?? ''}
             onChange={(e) =>
               edit({
@@ -458,8 +459,8 @@ export function AdvancedFields({
               })
             }
           >
-            <option value="">折线</option>
-            <option value="spline">插值样条</option>
+            <option value="">{ui('折线')}</option>
+            <option value="spline">{ui('插值样条')}</option>
           </select>
         </label>
         <Coordinates<UV>
@@ -469,9 +470,9 @@ export function AdvancedFields({
           onChange={(path) => edit({ ...draft, ribPath: { ...spec, path } })}
         />
         <label>
-          连接安装柱
+          {ui('连接安装柱')}
           <select
-            aria-label="连接安装柱"
+            aria-label={ui('连接安装柱')}
             value={draft.postId ?? 0}
             onChange={(e) =>
               edit({
@@ -481,30 +482,30 @@ export function AdvancedFields({
               })
             }
           >
-            <option value={0}>无</option>
+            <option value={0}>{ui('无')}</option>
             {posts.map((s) => (
               <option key={s.id} value={s.id}>
-                {s.name}
+                {ui(s.name)}
               </option>
             ))}
           </select>
         </label>
         {post?.p.layout === 4 && (
           <label>
-            柱位置
+            {ui('柱位置')}
             <select
               value={spec.member ?? 0}
               onChange={(e) => edit({ ...draft, ribPath: { ...spec, member: +e.target.value } })}
             >
               {[0, 1, 2, 3].map((n) => (
                 <option key={n} value={n}>
-                  柱 {n + 1}
+                  {ui('柱 ')}{n + 1}
                 </option>
               ))}
             </select>
           </label>
         )}
-        {number('筋根圆角（mm）', spec.root, (root) => edit({ ...draft, ribPath: { ...spec, root } }), 0)}
+        {ui(number('筋根圆角（mm）', spec.root, (root) => edit({ ...draft, ribPath: { ...spec, root } }), 0))}
       </>
     )
   }

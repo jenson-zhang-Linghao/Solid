@@ -1,3 +1,4 @@
+import { ui } from './i18n'
 import { useEffect, useRef, useState } from 'react'
 import { validateAssembly } from './assembly'
 import { assemblyGeometry } from './assemblyGeometry'
@@ -97,14 +98,14 @@ export function RecoveryPanel({
     setImported(rows)
   }
   return (
-    <section className="library" aria-label="备份与恢复">
-      <p>恢复会先打开副本。手动保存后才会更新本机存档。</p>
-      {busy && <p role="status">正在读取本机副本…</p>}
-      {error && <p role="alert">{error}</p>}
+    <section className="library" aria-label={ui('备份与恢复')}>
+      <p>{ui('恢复会先打开副本。手动保存后才会更新本机存档。')}</p>
+      {busy && <p role="status">{ui('正在读取本机副本…')}</p>}
+      {error && <p role="alert">{ui(error)}</p>}
       <label>
-        恢复来源
+        {ui('恢复来源')}
         <select
-          aria-label="恢复来源"
+          aria-label={ui('恢复来源')}
           value={selected}
           onChange={(e) => {
             select(+e.target.value)
@@ -113,19 +114,19 @@ export function RecoveryPanel({
         >
           {all.map((row, i) => (
             <option key={i} value={i}>
-              {row.role} · {row.name}
+              {row.role} · {ui(row.name)}
               {row.time ? ' · ' + new Date(row.time).toLocaleString() : ''}
             </option>
           ))}
         </select>
       </label>
       <div className="cloud-actions">
-        <button onClick={() => download([entry])}>导出选中副本</button>
+        <button onClick={() => download([entry])}>{ui('导出选中副本')}</button>
         <button disabled={busy} onClick={() => download(all)}>
-          导出工程备份
+          {ui('导出工程备份')}
         </button>
         <button disabled={busy} onClick={() => pick.current?.click()}>
-          导入工程备份…
+          {ui('导入工程备份…')}
         </button>
         <button
           className="primary"
@@ -143,7 +144,7 @@ export function RecoveryPanel({
             }
           }}
         >
-          打开恢复副本
+          {ui('打开恢复副本')}
         </button>
       </div>
       <input
@@ -151,7 +152,7 @@ export function RecoveryPanel({
         ref={pick}
         type="file"
         accept=".json"
-        aria-label="备份文件"
+        aria-label={ui('备份文件')}
         onChange={(event) => {
           const file = event.target.files?.[0]
           event.target.value = ''

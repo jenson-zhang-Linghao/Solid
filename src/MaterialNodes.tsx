@@ -1,3 +1,4 @@
+import { ui } from './i18n'
 import { useState } from 'react'
 import { Blend, GitFork, Plus, Trash2 } from 'lucide-react'
 import {
@@ -44,19 +45,19 @@ export function MaterialNodes({
       <label key={p} className="node-port">
         <span>
           <i data-type={type} />
-          {portNames[p]}
+          {ui(portNames[p])}
         </span>
         <select
           aria-label={
-            node ? nodeNames[node.kind] + ' ' + node.id + ' · ' + portNames[p] : '输出 · ' + portNames[p]
+            ui(node ? nodeNames[node.kind] + ' ' + node.id + ' · ' + portNames[p] : '输出 · ' + portNames[p])
           }
           value={value ?? 0}
           onChange={(ev) => set(+ev.target.value || undefined)}
         >
-          <option value={0}>{node ? '未连接' : '使用默认值'}</option>
+          <option value={0}>{ui(node ? '未连接' : '使用默认值')}</option>
           {sources.map((n) => (
             <option key={n.id} value={n.id}>
-              {nodeNames[n.kind]} {n.id}
+              {ui(nodeNames[n.kind])} {n.id}
             </option>
           ))}
         </select>
@@ -67,30 +68,30 @@ export function MaterialNodes({
     <div className="node-editor">
       <div className="node-tools">
         <select
-          aria-label="新节点类型"
+          aria-label={ui('新节点类型')}
           value={kind}
           onChange={(ev) => setKind(ev.target.value as GraphNode['kind'])}
         >
           {Object.entries(nodeNames).map(([key, label]) => (
             <option key={key} value={key}>
-              {label}
+              {ui(label)}
             </option>
           ))}
         </select>
         <button disabled={graph.nodes.length >= nodeLimit} onClick={add}>
           <Plus />
-          添加节点
+          {ui('添加节点')}
         </button>
       </div>
-      <div className="node-board" aria-label="材质节点图">
+      <div className="node-board" aria-label={ui('材质节点图')}>
         {graph.nodes.map((n) => (
-          <section key={n.id} className="node-card" aria-label={nodeNames[n.kind] + ' ' + n.id}>
+          <section key={n.id} className="node-card" aria-label={ui(nodeNames[n.kind] + ' ' + n.id)}>
             <header>
               <GitFork size={14} />
-              {nodeNames[n.kind]} {n.id}
+              {ui(nodeNames[n.kind])} {n.id}
               <span className="grow" />
               <button
-                aria-label={'删除' + nodeNames[n.kind] + ' ' + n.id}
+                aria-label={ui('删除' + nodeNames[n.kind] + ' ' + n.id)}
                 onClick={() => change(removeNode(graph, n.id))}
               >
                 <Trash2 size={14} />
@@ -99,10 +100,10 @@ export function MaterialNodes({
             <div className="node-params">
               {n.kind === 'color' && (
                 <label className="photo-color">
-                  节点颜色
+                  {ui('节点颜色')}
                   <span className="grow" />
                   <input
-                    aria-label={'颜色 ' + n.id + ' · 节点颜色'}
+                    aria-label={ui('颜色 ' + n.id + ' · 节点颜色')}
                     type="color"
                     value={n.color}
                     onChange={(ev) => edit({ ...n, color: ev.target.value })}
@@ -112,9 +113,9 @@ export function MaterialNodes({
               )}
               {n.kind === 'value' && (
                 <label className="node-range">
-                  数值
+                  {ui('数值')}
                   <input
-                    aria-label={'数值 ' + n.id + ' · 常量'}
+                    aria-label={ui('数值 ' + n.id + ' · 常量')}
                     type="range"
                     min={0}
                     max={1}
@@ -127,9 +128,9 @@ export function MaterialNodes({
               )}
               {(n.kind === 'checker' || n.kind === 'stripes') && (
                 <label className="node-period">
-                  周期（mm）
+                  {ui('周期（mm）')}
                   <input
-                    aria-label={nodeNames[n.kind] + ' ' + n.id + ' · 周期（mm）'}
+                    aria-label={ui(nodeNames[n.kind] + ' ' + n.id + ' · 周期（mm）')}
                     type="number"
                     min={0.2}
                     max={1000}
@@ -153,15 +154,15 @@ export function MaterialNodes({
                 mixPorts.map((p) => port(p, n[p], (source) => edit({ ...n, [p]: source }), n))}
               <div className="node-socket">
                 <i data-type={outputType(n)} />
-                {outputType(n) === 'color' ? '颜色输出' : '数值输出'}
+                {ui(outputType(n) === 'color' ? '颜色输出' : '数值输出')}
               </div>
             </div>
           </section>
         ))}
-        <section className="node-card node-output" aria-label="表面输出">
+        <section className="node-card node-output" aria-label={ui('表面输出')}>
           <header>
             <Blend size={15} />
-            表面输出
+            {ui('表面输出')}
           </header>
           <div className="node-params">
             {outputPorts.map((p) =>

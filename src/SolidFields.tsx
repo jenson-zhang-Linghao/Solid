@@ -1,3 +1,4 @@
+import { ui } from './i18n'
 import { canCopy, type FaceRef, type Feature } from './project'
 import type { BodyRange, Extrusion, Pattern } from './solidFeatures'
 import { surfaceKey } from './topology'
@@ -27,30 +28,30 @@ export function ExtrusionFields({
   return (
     <>
       <label>
-        终止条件
+        {ui('终止条件')}
         <select value={kind} onChange={(e) => mode(e.target.value)}>
-          <option value="depth">给定深度</option>
-          {draft.kind === 'profileCut' && <option value="all">贯穿全部</option>}
-          <option value="twoSides">两侧独立深度</option>
-          <option value="next">到下一面</option>
+          <option value="depth">{ui('给定深度')}</option>
+          {draft.kind === 'profileCut' && <option value="all">{ui('贯穿全部')}</option>}
+          <option value="twoSides">{ui('两侧独立深度')}</option>
+          <option value="next">{ui('到下一面')}</option>
           <option value="face" disabled={!faces.length}>
-            到指定面
+            {ui('到指定面')}
           </option>
           <option value="datum" disabled={!planes.length}>
-            到指定基准面
+            {ui('到指定基准面')}
           </option>
         </select>
       </label>
       {end?.kind === 'twoSides' && (
         <label>
-          反侧深度
+          {ui('反侧深度')}
           <span className="number">
             <input
               type="number"
               min="0.001"
               step="any"
               required
-              aria-label="反侧深度"
+              aria-label={ui('反侧深度')}
               value={Number.isNaN(end.back) ? '' : end.back}
               onChange={(e) => edit({ ...draft, extrusion: { ...end, back: e.target.valueAsNumber } })}
             />{' '}
@@ -60,9 +61,9 @@ export function ExtrusionFields({
       )}
       {end?.kind === 'face' && (
         <label>
-          终止面
+          {ui('终止面')}
           <select
-            aria-label="终止面"
+            aria-label={ui('终止面')}
             value={surfaceKey(end.face, end.plane)}
             onChange={(e) => {
               const surface = faces.find((f) => f.key === e.target.value)
@@ -72,7 +73,7 @@ export function ExtrusionFields({
           >
             {!faces.some((f) => f.key === surfaceKey(end.face, end.plane)) && (
               <option value={surfaceKey(end.face, end.plane)} disabled>
-                此面不可用，请重选
+                {ui('此面不可用，请重选')}
               </option>
             )}
             {faces.map((f) => (
@@ -85,10 +86,10 @@ export function ExtrusionFields({
       )}
       {end?.kind === 'datum' && (
         <label>
-          终止基准面
+          {ui('终止基准面')}
           <select
             value={end.id}
-            aria-label="终止基准面"
+            aria-label={ui('终止基准面')}
             onChange={(e) => edit({ ...draft, extrusion: { ...end, id: Number(e.target.value) } })}
           >
             {planes.map((p) => (
@@ -124,9 +125,9 @@ export function PatternFields({
   return (
     <>
       <label>
-        高级阵列与镜像
+        {ui('高级阵列与镜像')}
         <input
-          aria-label="高级阵列与镜像"
+          aria-label={ui('高级阵列与镜像')}
           type="checkbox"
           checked={!!pattern}
           onChange={(e) => {
@@ -141,13 +142,13 @@ export function PatternFields({
       </label>
       {!pattern ? (
         <label>
-          源特征
+          {ui('源特征')}
           <select
             value={draft.sourceId ?? ''}
             onChange={(e) => edit({ ...draft, sourceId: Number(e.target.value), needsSource: undefined })}
           >
             <option disabled value="">
-              请选择源特征
+              {ui('请选择源特征')}
             </option>
             {sources.map((f) => (
               <option key={f.id} value={f.id} disabled={disabled.has(f.id)}>
@@ -158,7 +159,7 @@ export function PatternFields({
         </label>
       ) : (
         <>
-          <h4>源特征</h4>
+          <h4>{ui('源特征')}</h4>
           <div className="solid-checks">
             {sources.map((f) => (
               <label key={f.id}>
@@ -182,12 +183,12 @@ export function PatternFields({
           </div>
           {draft.kind === 'mirror' ? (
             <label>
-              镜像基准面
+              {ui('镜像基准面')}
               <select
                 value={pattern.plane ?? ''}
                 onChange={(e) => update({ plane: e.target.value ? Number(e.target.value) : undefined })}
               >
-                <option value="">使用坐标方向与偏移</option>
+                <option value="">{ui('使用坐标方向与偏移')}</option>
                 {planes.map((f) => (
                   <option key={f.id} value={f.id} disabled={disabled.has(f.id)}>
                     {f.name}
@@ -197,16 +198,16 @@ export function PatternFields({
             </label>
           ) : (
             <label>
-              自选方向
+              {ui('自选方向')}
               <select
-                aria-label="自选方向"
+                aria-label={ui('自选方向')}
                 value={pattern.guide ? pattern.guide.sketch + '/' + pattern.guide.line : ''}
                 onChange={(e) => {
                   const ref = guides.find((g) => g.sketch + '/' + g.line === e.target.value)
                   update({ guide: ref ? { sketch: ref.sketch, line: ref.line } : undefined })
                 }}
               >
-                <option value="">使用坐标方向</option>
+                <option value="">{ui('使用坐标方向')}</option>
                 {guides.map((g) => (
                   <option
                     key={g.sketch + '/' + g.line}
@@ -222,7 +223,7 @@ export function PatternFields({
           {draft.kind === 'linear' && (
             <>
               <label>
-                第二方向{' '}
+                {ui('第二方向')}{' '}
                 <input
                   type="checkbox"
                   checked={!!pattern.second}
@@ -239,7 +240,7 @@ export function PatternFields({
               {pattern.second && (
                 <>
                   <label>
-                    第二方向坐标轴{' '}
+                    {ui('第二方向坐标轴')}{' '}
                     <select
                       value={pattern.second.axis}
                       onChange={(e) =>
@@ -248,14 +249,14 @@ export function PatternFields({
                     >
                       {['X 轴', 'Y 轴', 'Z 轴'].map((axis, i) => (
                         <option value={i} key={axis}>
-                          {axis}
+                          {ui(axis)}
                         </option>
                       ))}
                     </select>
                   </label>
                   {(['count', 'step'] as const).map((k) => (
                     <label key={k}>
-                      {k === 'count' ? '第二方向实例数' : '第二方向间距'}
+                      {ui(k === 'count' ? '第二方向实例数' : '第二方向间距')}
                       <span className="number">
                         <input
                           type="number"
@@ -278,13 +279,13 @@ export function PatternFields({
           )}
           {n > 2 && n <= 128 && (
             <>
-              <h4>跳过实例</h4>
+              <h4>{ui('跳过实例')}</h4>
               <div className="solid-checks solid-slots">
                 {Array.from({ length: n - 1 }, (_, i) => i + 2).map((i) => (
                   <label key={i}>
                     <input
                       type="checkbox"
-                      aria-label={'跳过实例 ' + i}
+                      aria-label={ui('跳过实例 ' + i)}
                       checked={!!pattern.skip?.includes(i)}
                       onChange={(e) =>
                         update({
@@ -309,13 +310,13 @@ export function PatternFields({
 export function BooleanFields({ draft, edit, bodies }: Props & { bodies: BodyRange[] }) {
   const options = bodies.map((b) => (
     <option key={b.id} value={b.id}>
-      {b.name}
+      {ui(b.name)}
     </option>
   ))
   return (
     <>
       <label>
-        目标实体{' '}
+        {ui('目标实体')}{' '}
         <select
           value={draft.targetBody ?? ''}
           onChange={(e) => edit({ ...draft, targetBody: Number(e.target.value) })}
@@ -324,7 +325,7 @@ export function BooleanFields({ draft, edit, bodies }: Props & { bodies: BodyRan
         </select>
       </label>
       <label>
-        工具实体{' '}
+        {ui('工具实体')}{' '}
         <select
           value={draft.toolBody ?? ''}
           onChange={(e) => edit({ ...draft, toolBody: Number(e.target.value) })}
@@ -333,18 +334,18 @@ export function BooleanFields({ draft, edit, bodies }: Props & { bodies: BodyRan
         </select>
       </label>
       <label>
-        布尔类型{' '}
+        {ui('布尔类型')}{' '}
         <select
           value={draft.p.mode}
           onChange={(e) => edit({ ...draft, p: { ...draft.p, mode: Number(e.target.value) } })}
         >
-          <option value="1">合并</option>
-          <option value="2">切除</option>
-          <option value="3">求交</option>
+          <option value="1">{ui('合并')}</option>
+          <option value="2">{ui('切除')}</option>
+          <option value="3">{ui('求交')}</option>
         </select>
       </label>
       <label>
-        保留工具实体{' '}
+        {ui('保留工具实体')}{' '}
         <input
           type="checkbox"
           checked={draft.p.keep === 1}
@@ -374,17 +375,17 @@ export function BodyRow({
           <button
             type="button"
             className="solid-body-name"
-            title={'设为目标实体 · ' + body.name}
+            title={ui('设为目标实体 · ' + body.name)}
             onClick={choose}
           >
-            {body.name}
+            {ui(body.name)}
           </button>
-          <button type="button" title={'重命名实体 · ' + body.name} onClick={() => setName(body.name)}>
+          <button type="button" title={ui('重命名实体 · ' + body.name)} onClick={() => setName(body.name)}>
             <Pencil size={14} />
           </button>
           <button
             type="button"
-            title={(body.hidden ? '显示实体 · ' : '隐藏实体 · ') + body.name}
+            title={ui((body.hidden ? '显示实体 · ' : '隐藏实体 · ') + body.name)}
             onClick={() => change(body.name, !body.hidden)}
           >
             {body.hidden ? <EyeOff size={15} /> : <Eye size={15} />}
@@ -403,7 +404,7 @@ export function BodyRow({
           <input
             autoFocus
             maxLength={64}
-            aria-label="实体名称"
+            aria-label={ui('实体名称')}
             value={name}
             onChange={(e) => setName(e.target.value)}
             onKeyDown={(e) => {
@@ -413,7 +414,7 @@ export function BodyRow({
               }
             }}
           />
-          <button type="submit">保存</button>
+          <button type="submit">{ui('保存')}</button>
         </form>
       )}
     </div>

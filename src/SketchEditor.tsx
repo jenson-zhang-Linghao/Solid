@@ -1,3 +1,4 @@
+import { ui } from './i18n'
 import { sweepPath } from './sweep'
 import { at, tau } from './sweepGeometry'
 import { ProjectionDialog } from './ProjectionDialog'
@@ -657,7 +658,7 @@ export function SketchEditor({
         <path d={path} stroke="#516788" fill="none" />
         <rect x={label[0] - width / 2} y={label[1] - 10} width={width} height={20} rx="4" />
         <text x={label[0]} y={label[1] + 4} textAnchor="middle">
-          {text}
+          {ui(text)}
         </text>
       </g>
     )
@@ -666,12 +667,12 @@ export function SketchEditor({
     <div className="sk-chips">
       {(['length', 'dx', 'dy'] as const).map((k) => (
         <button key={k} onClick={() => pointDimension(k)}>
-          {relationNames[k]}
+          {ui(relationNames[k])}
         </button>
       ))}
       {(['horizontal', 'vertical', 'coincident', 'symmetric', 'mirror'] as const).map((k) => (
         <button key={k} onClick={() => apply({ kind: k, a: pair[0], b: pair[1] })}>
-          {relationNames[k]}
+          {ui(relationNames[k])}
         </button>
       ))}
     </div>
@@ -699,10 +700,10 @@ export function SketchEditor({
           Solid
         </div>
         <i />
-        <button title="撤销草图操作" disabled={!past.length} onClick={() => undo()}>
+        <button title={ui('撤销草图操作')} disabled={!past.length} onClick={() => undo()}>
           <Undo2 />
         </button>
-        <button title="重做草图操作" disabled={!future.length} onClick={() => undo(true)}>
+        <button title={ui('重做草图操作')} disabled={!future.length} onClick={() => undo(true)}>
           <Redo2 />
         </button>
         <div className="doc">
@@ -713,11 +714,11 @@ export function SketchEditor({
         </div>
         <div className="grow" />
         <button className="sk-cancel" onClick={onClose}>
-          取消
+          {ui('取消')}
         </button>
         <button className="primary" onClick={() => finish(sweepCutGuide ? 'sweepCut' : undefined)}>
           <Check size={16} />
-          {sweepCutGuide
+          {ui(sweepCutGuide
             ? '预览切除'
             : loftGuide?.insert
               ? '加入放样'
@@ -727,7 +728,7 @@ export function SketchEditor({
                     ? '预览切除'
                     : '预览放样'
                   : '下一截面'
-                : '完成草图'}
+                : '完成草图')}
         </button>
       </header>
       <div className="ribbon sk-ribbon">
@@ -737,7 +738,7 @@ export function SketchEditor({
               <span className="glyph">
                 <I size={23} />
               </span>
-              {title}
+              {ui(title)}
             </button>
           ))}
         </div>
@@ -745,7 +746,7 @@ export function SketchEditor({
           <button
             className={tool === 'project' && !pan ? 'active' : ''}
             disabled={!projected.length}
-            title={projected.length ? '投影模型边线' : '当前平面没有可投影的边线'}
+            title={ui(projected.length ? '投影模型边线' : '当前平面没有可投影的边线')}
             onClick={() => {
               reset(tool === 'project' ? 'select' : 'project')
               showGhost(true)
@@ -754,23 +755,23 @@ export function SketchEditor({
             <span className="glyph">
               <ScanLine size={23} />
             </span>
-            投影边线
+            {ui('投影边线')}
           </button>
           <button
             className={construction ? 'active' : ''}
             onClick={() => construct(!construction)}
-            title="后续绘制为构造几何"
+            title={ui('后续绘制为构造几何')}
           >
             <span className="glyph">
               <SquareDashed size={23} />
             </span>
-            构造线
+            {ui('构造线')}
           </button>
           <button disabled={!selection.length} onClick={remove}>
             <span className="glyph">
               <Trash2 size={21} />
             </span>
-            删除
+            {ui('删除')}
           </button>
         </div>
         <div className="group">
@@ -778,50 +779,50 @@ export function SketchEditor({
             <span className="glyph">
               <Magnet size={22} />
             </span>
-            自动捕捉
+            {ui('自动捕捉')}
           </button>
           <button className={grid ? 'active' : ''} onClick={() => showGrid(!grid)}>
             <span className="glyph">
               <Grid2x2 size={22} />
             </span>
-            网格
+            {ui('网格')}
           </button>
         </div>
       </div>
       <div className="workspace">
         <aside>
           <div className="side-title">
-            <strong>草图属性</strong>
+            <strong>{ui('草图属性')}</strong>
             <span className="grow" />
             <span className={'sk-flag ' + (!freedom && s.curves.length ? 'defined' : '')}>
-              {s.curves.length ? (freedom ? '欠定义' : '完全定义') : '空草图'}
+              {ui(s.curves.length ? (freedom ? '欠定义' : '完全定义') : '空草图')}
             </span>
           </div>
           <div className="fields">
             {sweepCutGuide && (
               <div className="loft-guide">
-                <strong>扫描切除 · 路径草图</strong>
-                绘制一条连续路径或一个圆。相邻直线自动圆弯，圆弧须与相邻段相切。
+                <strong>{ui('扫描切除 · 路径草图')}</strong>
+                {ui('绘制一条连续路径或一个圆。相邻直线自动圆弯，圆弧须与相邻段相切。')}
               </div>
             )}
             {loftGuide && (
               <div className="loft-guide">
                 <strong>
-                  {loftGuide.cut ? '放样切除' : '放样'} ·{' '}
-                  {loftGuide.insert ? '添加截面' : '截面 ' + (first ? 2 : 1) + ' / 2'}
+                  {ui(loftGuide.cut ? '放样切除' : '放样')} ·{' '}
+                  {ui(loftGuide.insert ? '添加截面' : '截面 ' + (first ? 2 : 1) + ' / 2')}
                 </strong>
-                {loftGuide.insert
+                {ui(loftGuide.insert
                   ? (outline ? '虚线为「' + first?.name + '」。' : '') +
                     '可调整平面偏移，完成后将按轴向位置插入。'
                   : first
                     ? outline
                       ? '虚线为起点截面。可调整平面偏移后绘制终点截面。'
                       : '请在与起点平行的另一平面上绘制截面。'
-                    : '绘制圆、矩形或同心圆环，再点击「下一截面」。'}
+                    : '绘制圆、矩形或同心圆环，再点击「下一截面」。')}
               </div>
             )}
             <label>
-              草图平面
+              {ui('草图平面')}
               <select
                 value={
                   feature.face
@@ -848,11 +849,11 @@ export function SketchEditor({
               >
                 {feature.face && !support && (
                   <option disabled value={surfaceKey(feature.face, plane)}>
-                    支撑面不可用，请重选
+                    {ui('支撑面不可用，请重选')}
                   </option>
                 )}
                 {!!faces.length && (
-                  <optgroup label="实体支撑面">
+                  <optgroup label={ui('实体支撑面')}>
                     {faces.map((f) => (
                       <option key={f.key} value={f.key}>
                         {f.name}
@@ -873,7 +874,7 @@ export function SketchEditor({
               </select>
             </label>
             <label>
-              {feature.planeId || feature.face ? '相对偏移' : '平面偏移'}
+              {ui(feature.planeId || feature.face ? '相对偏移' : '平面偏移')}
               <span className="number">
                 <input
                   key={feature.planeId + '-' + feature.p.offset}
@@ -895,21 +896,21 @@ export function SketchEditor({
             </label>
             {parentPlane && (
               <div className="face-binding">
-                {parentPlane.name} · {planes[plane]}
+                {ui(parentPlane.name)} · {planes[plane]}
                 <br />
                 {parentPlane.p.tilt !== undefined && (
                   <>
-                    倾角 {fmt(parentPlane.p.tilt)}° · 方位角 {fmt(parentPlane.p.azimuth)}°<br />
+                    {ui('倾角 ')}{fmt(parentPlane.p.tilt)}{ui('° · 方位角 ')}{fmt(parentPlane.p.azimuth)}°<br />
                   </>
                 )}
-                法向偏移 {fmt(parentPlane.p.offset + feature.p.offset)} mm
+                {ui('法向偏移 ')}{fmt(parentPlane.p.offset + feature.p.offset)} mm
               </div>
             )}
             {support && (
               <div className="face-binding">
-                {support.name}
+                {ui(support.name)}
                 <br />
-                支撑位置 {fmt(support.offset)} mm · 随特征更新
+                {ui('支撑位置 ')}{fmt(support.offset)}{ui(' mm · 随特征更新')}
               </div>
             )}
             {refLines && (
@@ -920,12 +921,12 @@ export function SketchEditor({
                   showGhost(!ghost)
                 }}
               >
-                {ghost ? <Eye size={15} /> : <EyeOff size={15} />}参考模型边线
+                {ghost ? <Eye size={15} /> : <EyeOff size={15} />}{ui('参考模型边线')}
               </button>
             )}
             {tool === 'project' && (
               <div className="sk-pair">
-                <strong>{projected.length} 条可投影边线</strong>
+                <strong>{projected.length}{ui(' 条可投影边线')}</strong>
                 <label className="sk-link">
                   <input
                     type="checkbox"
@@ -935,19 +936,19 @@ export function SketchEditor({
                       warn('')
                     }}
                   />
-                  保持关联
+                  {ui('保持关联')}
                 </label>
                 {linked ? (
                   <p>
-                    可关联 {projected.filter((e) => e.source).length}{' '}
-                    条。紫色图元随源边更新，灰色边线仅可复制。
+                    {ui('可关联 ')}{projected.filter((e) => e.source).length}{' '}
+                    {ui('条。紫色图元随源边更新，灰色边线仅可复制。')}
                   </p>
                 ) : (
-                  <p>按当前模型生成{construction ? '构造线' : '实线'}副本。修改源模型后，副本保持原尺寸。</p>
+                  <p>{ui('按当前模型生成')}{ui(construction ? '构造线' : '实线')}{ui('副本。修改源模型后，副本保持原尺寸。')}</p>
                 )}
                 {!!holeSources.length && (
                   <label>
-                    内孔圆边
+                    {ui('内孔圆边')}
                     <select
                       value=""
                       onChange={(e) => {
@@ -956,7 +957,7 @@ export function SketchEditor({
                       }}
                     >
                       <option value="" disabled>
-                        选择圆边并投影
+                        {ui('选择圆边并投影')}
                       </option>
                       {holeSources.map((edge) => (
                         <option key={edgeKey(edge.source)} value={edgeKey(edge.source)}>
@@ -969,8 +970,8 @@ export function SketchEditor({
                 )}
                 {!!outer.length && (
                   <div className="sk-chips">
-                    <button onClick={projectOuter} title="一次投影支撑面的完整外轮廓，不包含内孔">
-                      投影外轮廓
+                    <button onClick={projectOuter} title={ui('一次投影支撑面的完整外轮廓，不包含内孔')}>
+                      {ui('投影外轮廓')}
                     </button>
                   </div>
                 )}
@@ -978,27 +979,27 @@ export function SketchEditor({
             )}
             {attachedSweep && (
               <button className="sk-sweep" aria-pressed={showPath} onClick={() => togglePath(!showPath)}>
-                {showPath ? <Eye size={15} /> : <EyeOff size={15} />} 扫描预览
+                {showPath ? <Eye size={15} /> : <EyeOff size={15} />}{ui(' 扫描预览')}
                 <span className="grow" />
-                {swept?.path ? fmt(swept.path.length) + ' mm' : attachedSweep.name}
+                {ui(swept?.path ? fmt(swept.path.length) + ' mm' : attachedSweep.name)}
               </button>
             )}
             <div className="sk-info">
               <span>
-                图元<b>{s.curves.length}</b>
+                {ui('图元')}<b>{s.curves.length}</b>
               </span>
               <span>
-                闭环<b>{loops.length}</b>
+                {ui('闭环')}<b>{loops.length}</b>
               </span>
               <span>
-                自由度<b>{freedom}</b>
+                {ui('自由度')}<b>{freedom}</b>
               </span>
             </div>
-            <h4>几何关系与尺寸</h4>
-            {!selection.length && <p>按住 Shift 选两条直线设置平行或垂直，选直线和圆设置相切。</p>}
+            <h4>{ui('几何关系与尺寸')}</h4>
+            {!selection.length && <p>{ui('按住 Shift 选两条直线设置平行或垂直，选直线和圆设置相切。')}</p>}
             {selection.length === 2 && chosen.length === 2 && (
               <div className="sk-pair">
-                <strong>{chosen.map((c) => curveNames[c.type] + ' ' + c.id).join('  +  ')}</strong>
+                <strong>{ui(chosen.map((c) => curveNames[c.type] + ' ' + c.id).join('  +  '))}</strong>
                 {pairKinds.length > 0 ? (
                   <div className="sk-chips">
                     {pairKinds.map((kind) => (
@@ -1022,19 +1023,19 @@ export function SketchEditor({
                           } else apply({ kind, a: chosen[0].id, b: chosen[1].id })
                         }}
                       >
-                        {relationNames[kind]}
+                        {ui(relationNames[kind])}
                       </button>
                     ))}
                   </div>
                 ) : (
-                  <p>直线和圆弧相切时需共用端点，圆心不能是相切直线的端点。</p>
+                  <p>{ui('直线和圆弧相切时需共用端点，圆心不能是相切直线的端点。')}</p>
                 )}
               </div>
             )}
             {selection.length === 2 && picks.length === 1 && chosen[0]?.type === 'line' && (
               <div className="sk-chips">
                 <button onClick={() => apply({ kind: 'pointOnLine', a: picks[0], b: chosen[0].id })}>
-                  点在线上
+                  {ui('点在线上')}
                 </button>
               </div>
             )}
@@ -1046,7 +1047,7 @@ export function SketchEditor({
                     : (['trim', 'extend', 'fillet', 'bevel'] as const)
                   ).map((kind) => (
                     <button key={kind} onClick={() => setGeometryTool(kind)}>
-                      {geometryNames[kind]}
+                      {ui(geometryNames[kind])}
                     </button>
                   ))}
                 </div>
@@ -1060,25 +1061,25 @@ export function SketchEditor({
                     >
                       {geometryTool === 'trim' || geometryTool === 'extend' ? (
                         <label>
-                          图元 {selected.id} 的端点
+                          {ui('图元 ')}{selected.id}{ui(' 的端点')}
                           <select
-                            aria-label="编辑端点"
+                            aria-label={ui('编辑端点')}
                             value={geometryEnd}
                             onChange={(e) => setGeometryEnd(e.target.value === 'a' ? 'a' : 'b')}
                           >
-                            <option value="a">起点</option>
-                            <option value="b">终点</option>
+                            <option value="a">{ui('起点')}</option>
+                            <option value="b">{ui('终点')}</option>
                           </select>
                         </label>
                       ) : (
                         <label>
-                          {geometryTool === 'offset'
+                          {ui(geometryTool === 'offset'
                             ? '偏移距离（正值向内）'
                             : geometryTool === 'fillet'
                               ? '圆角半径'
-                              : '等距倒角边长'}
+                              : '等距倒角边长')}
                           <input
-                            aria-label="草图编辑尺寸"
+                            aria-label={ui('草图编辑尺寸')}
                             type="number"
                             step="any"
                             required
@@ -1088,7 +1089,7 @@ export function SketchEditor({
                         </label>
                       )}
                       <div className="sk-chips">
-                        <button type="submit">应用{geometryNames[geometryTool]}</button>
+                        <button type="submit">{ui('应用')}{ui(geometryNames[geometryTool])}</button>
                       </div>
                     </form>
                   )}
@@ -1107,24 +1108,24 @@ export function SketchEditor({
             {selection.length === 2 && centers.length === 2 && centers[0] !== centers[1] && (
               <div className="sk-chips">
                 <button onClick={() => apply({ kind: 'coincident', a: centers[0], b: centers[1] })}>
-                  同心
+                  {ui('同心')}
                 </button>
                 <button onClick={() => apply({ kind: 'mirror', a: centers[0], b: centers[1] })}>
-                  左右对称
+                  {ui('左右对称')}
                 </button>
               </div>
             )}
             {selected && selection.length === 1 && (
               <div className="sk-chips">
                 {selected.sourceEdge && reference && (
-                  <button onClick={() => reselectEdge(selected.id)}>重选源边</button>
+                  <button onClick={() => reselectEdge(selected.id)}>{ui('重选源边')}</button>
                 )}
                 {selected.sourceEdge && (
                   <button
                     title={
-                      (reference?.names?.get(selected.sourceEdge.owner) ?? '源特征') +
+                      ui((reference?.names?.get(selected.sourceEdge.owner) ?? '源特征') +
                       ' · ' +
-                      edgeName(selected.sourceEdge)
+                      edgeName(selected.sourceEdge))
                     }
                     onClick={() =>
                       record({
@@ -1138,12 +1139,12 @@ export function SketchEditor({
                       })
                     }
                   >
-                    解除关联
+                    {ui('解除关联')}
                   </button>
                 )}
                 {(selected.type === 'circle' || selected.type === 'arc') && (
                   <button onClick={() => dimensionFor(selected)}>
-                    {selected.type === 'circle' ? '直径' : '半径'}
+                    {ui(selected.type === 'circle' ? '直径' : '半径')}
                   </button>
                 )}
                 <button
@@ -1159,7 +1160,7 @@ export function SketchEditor({
                     })
                   }
                 >
-                  {selected.construction ? '转为实线' : '转为构造线'}
+                  {ui(selected.construction ? '转为实线' : '转为构造线')}
                 </button>
               </div>
             )}
@@ -1181,7 +1182,7 @@ export function SketchEditor({
                 >
                   <button
                     className={isDimension(r) ? undefined : 'sk-locate'}
-                    title={isDimension(r) ? '编辑尺寸' : '定位关联图元'}
+                    title={ui(isDimension(r) ? '编辑尺寸' : '定位关联图元')}
                     onClick={() => {
                       if (isDimension(r)) edit({ rule: r, index: i, diameter: circle })
                       else {
@@ -1191,13 +1192,13 @@ export function SketchEditor({
                     }}
                   >
                     {isDimension(r) ? <Ruler size={14} /> : <LockKeyhole size={13} />}
-                    {circle ? '直径' : relationNames[r.kind]}
+                    {ui(circle ? '直径' : relationNames[r.kind])}
                     {isDimension(r)
                       ? ' ' + fmt(r.value! * (circle ? 2 : 1)) + (r.kind === 'angle' ? '°' : ' mm')
                       : ' · ' + r.a + (r.b ? ' / ' + r.b : '')}
                   </button>
                   <button
-                    title="移除约束"
+                    title={ui('移除约束')}
                     onClick={() =>
                       record({ ...feature, sketch: { ...s, rules: s.rules.filter((_, j) => i !== j) } })
                     }
@@ -1209,7 +1210,7 @@ export function SketchEditor({
             })}
             {!!s.curves.length && (
               <>
-                <h4>草图图元</h4>
+                <h4>{ui('草图图元')}</h4>
                 {s.curves.map((c) => (
                   <button
                     key={c.id}
@@ -1237,9 +1238,9 @@ export function SketchEditor({
                     ) : (
                       <Radius size={14} />
                     )}
-                    {curveNames[c.type]} {c.id}
-                    {c.sourceEdge ? ' · 关联' : ''}
-                    {c.construction ? ' · 构造' : ''}
+                    {ui(curveNames[c.type])} {c.id}
+                    {ui(c.sourceEdge ? ' · 关联' : '')}
+                    {ui(c.construction ? ' · 构造' : '')}
                     <span className="grow" />
                     {c.type === 'circle'
                       ? 'Ø ' + fmt(c.r! * 2)
@@ -1253,12 +1254,12 @@ export function SketchEditor({
           </div>
           <div className="sk-actions">
             {error && !editor ? (
-              <p className="error">{error}</p>
+              <p className="error">{ui(error)}</p>
             ) : loftGuide || sweepCutGuide ? null : swept?.error ? (
-              <p className="error">{swept.error}</p>
+              <p className="error">{ui(swept.error)}</p>
             ) : !attachedSweep && issue && s.curves.length > 0 ? (
               <p>
-                {issue === '存在未闭合端点' ? '开放路径可直接扫描，拉伸需要闭环' : issue + '，可先保存草图'}
+                {ui(issue === '存在未闭合端点' ? '开放路径可直接扫描，拉伸需要闭环' : issue + '，可先保存草图')}
               </p>
             ) : null}
             {!loftGuide && !sweepCutGuide && (
@@ -1266,20 +1267,20 @@ export function SketchEditor({
                 {' '}
                 <button disabled={!!issue} onClick={() => finish('profileBoss')}>
                   <Box size={16} />
-                  拉伸凸台
+                  {ui('拉伸凸台')}
                 </button>
                 <button disabled={!!issue || !canCut} onClick={() => finish('profileCut')}>
-                  拉伸切除
+                  {ui('拉伸切除')}
                 </button>
                 <button disabled={!s.curves.some((c) => !c.construction)} onClick={() => finish('sweep')}>
-                  {attachedSweep?.kind === 'sweep' ? '编辑扫描' : '扫描'}
+                  {ui(attachedSweep?.kind === 'sweep' ? '编辑扫描' : '扫描')}
                 </button>
                 {canCut && (
                   <button
                     disabled={!s.curves.some((c) => !c.construction)}
                     onClick={() => finish('sweepCut')}
                   >
-                    {attachedSweep?.kind === 'sweepCut' ? '编辑扫描切除' : '扫描切除'}
+                    {ui(attachedSweep?.kind === 'sweepCut' ? '编辑扫描切除' : '扫描切除')}
                   </button>
                 )}
               </>
@@ -1518,29 +1519,29 @@ export function SketchEditor({
           </svg>
           <div className="sk-hint floating">
             <PenLine size={15} />
-            {pan
+            {ui(pan
               ? '拖动平移画布'
               : tool === 'slot' && pending.length
                 ? pending.length === 1
                   ? '选择第二个圆心 · 中心距 ' + fmt(dist(pending[0], cursor)) + ' mm'
                   : '指定槽端半径 · 槽宽 ' + fmt(dist(pending[1], cursor) * 2) + ' mm'
-                : hints[tool]}
+                : hints[tool])}
           </div>
           <div className="sk-plane">
             <Axis3d size={17} />
             {support?.name ?? parentPlane?.name ?? planes[plane]}
           </div>
           <div className="dock floating">
-            <button title="适应草图" onClick={fit}>
+            <button title={ui('适应草图')} onClick={fit}>
               <Scan />
             </button>
-            <button title="放大" onClick={() => zoomBy(1.25)}>
+            <button title={ui('放大')} onClick={() => zoomBy(1.25)}>
               <ZoomIn />
             </button>
-            <button title="缩小" onClick={() => zoomBy(0.8)}>
+            <button title={ui('缩小')} onClick={() => zoomBy(0.8)}>
               <ZoomOut />
             </button>
-            <button title="平移" className={pan ? 'on' : ''} onClick={() => panMode(!pan)}>
+            <button title={ui('平移')} className={pan ? 'on' : ''} onClick={() => panMode(!pan)}>
               <Move />
             </button>
           </div>
@@ -1548,13 +1549,13 @@ export function SketchEditor({
       </div>
       <footer>
         <span className="dot" />
-        编辑草图
+        {ui('编辑草图')}
         <i />
-        {construction ? '构造几何' : '普通几何'}
+        {ui(construction ? '构造几何' : '普通几何')}
         <span className="grow" />
         {grid && (
           <>
-            网格 {step} mm
+            {ui('网格 ')}{step} mm
             <i />
           </>
         )}
@@ -1578,7 +1579,7 @@ export function SketchEditor({
           >
             <div className="side-title">
               <Ruler size={17} />
-              <strong>智能尺寸 · {editor.diameter ? '直径' : relationNames[editor.rule.kind]}</strong>
+              <strong>{ui('智能尺寸 · ')}{ui(editor.diameter ? '直径' : relationNames[editor.rule.kind])}</strong>
               <span className="grow" />
               <button
                 type="button"
@@ -1594,7 +1595,7 @@ export function SketchEditor({
               <label className="number">
                 <input
                   name="value"
-                  aria-label="尺寸值"
+                  aria-label={ui('尺寸值')}
                   type="number"
                   required
                   step="any"
@@ -1604,7 +1605,7 @@ export function SketchEditor({
                 />
                 {editor.rule.kind === 'angle' ? '°' : 'mm'}
               </label>
-              {error && <p className="error">{error}</p>}
+              {error && <p className="error">{ui(error)}</p>}
               <div className="actions">
                 <button
                   type="button"
@@ -1613,9 +1614,9 @@ export function SketchEditor({
                     warn('')
                   }}
                 >
-                  取消
+                  {ui('取消')}
                 </button>
-                <button className="primary">确定</button>
+                <button className="primary">{ui('确定')}</button>
               </div>
             </div>
           </form>

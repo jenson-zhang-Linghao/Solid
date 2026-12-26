@@ -1,3 +1,4 @@
+import { ui } from './i18n'
 import { Slice } from 'lucide-react'
 import { useMemo, useRef, useState } from 'react'
 import { defaults, type Feature } from './project'
@@ -31,7 +32,7 @@ function CutSection({ draft }: { draft: Feature }) {
     h = scale * bottom
   return (
     <div className="sweep-section sweep-cut">
-      <svg viewBox="0 0 92 86" aria-label="切除截面示意">
+      <svg viewBox="0 0 92 86" aria-label={ui('切除截面示意')}>
         <g transform={flat && draft.reverse ? 'translate(0 86) scale(1 -1)' : undefined}>
           <rect x="2" y={y} width="88" height={84 - y} fill="#e0e8f1" rx="2" />
           <g stroke="#ad5a07" fill="#ffce8d" strokeWidth="1.4">
@@ -45,8 +46,8 @@ function CutSection({ draft }: { draft: Feature }) {
         </g>
       </svg>
       <div>
-        截面尺寸<strong>{flat ? +diameter.toFixed(2) + ' × ' + mm(depth) : 'Ø ' + mm(diameter)}</strong>
-        {flat ? '截面积' : '最远切深'}
+        {ui('截面尺寸')}<strong>{flat ? +diameter.toFixed(2) + ' × ' + mm(depth) : 'Ø ' + mm(diameter)}</strong>
+        {ui(flat ? '截面积' : '最远切深')}
         <b>{flat ? +(depth * diameter).toFixed(2) + ' mm²' : mm(bottom)}</b>
       </div>
     </div>
@@ -90,7 +91,7 @@ export function SweepFields({
   const corners = path?.corners
   const input = (key: string, title: string, n: number) => (
     <label>
-      {title}
+      {ui(title)}
       <span className="number">
         <input
           required
@@ -110,7 +111,7 @@ export function SweepFields({
   return (
     <>
       <label>
-        路径草图
+        {ui('路径草图')}
         <select value={draft.sketchId} onChange={(ev) => edit({ ...draft, sketchId: +ev.target.value })}>
           {earlier
             .filter((f) => f.sketch)
@@ -125,23 +126,23 @@ export function SweepFields({
         <>
           <div className="finish-mode">
             <button type="button" className={!flat ? 'on' : ''} onClick={() => setForm(1)}>
-              圆形截面
+              {ui('圆形截面')}
             </button>
             <button type="button" className={flat ? 'on' : ''} onClick={() => setForm(2)}>
-              矩形截面
+              {ui('矩形截面')}
             </button>
           </div>
           <CutSection draft={draft} />
-          {input('diameter', flat ? '槽宽' : '截面直径', diameter)}
-          {flat ? input('depth', '槽深', p.depth) : input('inset', '中心偏移', p.inset)}
+          {ui(input('diameter', flat ? '槽宽' : '截面直径', diameter))}
+          {ui(flat ? input('depth', '槽深', p.depth) : input('inset', '中心偏移', p.inset))}
           <label>
-            切除方向
+            {ui('切除方向')}
             <select
               value={draft.reverse ? 'back' : 'forward'}
               onChange={(e) => edit({ ...draft, reverse: e.target.value === 'back' })}
             >
-              <option value="forward">{face ? '朝向实体' : '沿平面法向'}</option>
-              <option value="back">{face ? '背向实体' : '反向'}</option>
+              <option value="forward">{ui(face ? '朝向实体' : '沿平面法向')}</option>
+              <option value="back">{ui(face ? '背向实体' : '反向')}</option>
             </select>
           </label>
         </>
@@ -156,7 +157,7 @@ export function SweepFields({
                   change('wall', previous.current < diameter / 2 ? previous.current : diameter / 4 || 2)
               }}
             >
-              空心圆管
+              {ui('空心圆管')}
             </button>
             <button
               type="button"
@@ -167,11 +168,11 @@ export function SweepFields({
                 change('wall', 0)
               }}
             >
-              实心圆杆
+              {ui('实心圆杆')}
             </button>
           </div>
           <div className="sweep-section">
-            <svg viewBox="0 0 92 86" aria-label="截面示意">
+            <svg viewBox="0 0 92 86" aria-label={ui('截面示意')}>
               <circle cx="46" cy="43" r="34" fill="#c0d9fc" stroke="#2367ca" strokeWidth="1.5" />
               {pipe && sectionOK && (
                 <circle
@@ -188,8 +189,8 @@ export function SweepFields({
             <div>
               {sectionOK ? (
                 <>
-                  {pipe ? '内径' : '截面直径'}
-                  <strong>Ø {mm(diameter - 2 * wall)}</strong>截面积
+                  {ui(pipe ? '内径' : '截面直径')}
+                  <strong>Ø {mm(diameter - 2 * wall)}</strong>{ui('截面积')}
                   <b>{+(Math.PI * (pipe ? wall * (diameter - wall) : diameter ** 2 / 4)).toFixed(2)} mm²</b>
                 </>
               ) : (
@@ -197,19 +198,19 @@ export function SweepFields({
               )}
             </div>
           </div>
-          {input('diameter', pipe ? '外径' : '直径', diameter)}
-          {pipe && input('wall', '壁厚', wall)}
+          {ui(input('diameter', pipe ? '外径' : '直径', diameter))}
+          {ui(pipe && input('wall', '壁厚', wall))}
         </>
       )}
-      {corners !== 0 && input('bend', '弯曲半径', bend)}
+      {ui(corners !== 0 && input('bend', '弯曲半径', bend))}
       {path && (
         <div className="sweep-report">
           <div>
-            中心线长度<b>{mm(path.length)}</b>
+            {ui('中心线长度')}<b>{mm(path.length)}</b>
           </div>
           <div>
-            {path.closed ? '闭合路径' : '开放路径'}
-            <b>{path.corners ? path.corners + ' 处自动圆弯' : '按草图走向'}</b>
+            {ui(path.closed ? '闭合路径' : '开放路径')}
+            <b>{ui(path.corners ? path.corners + ' 处自动圆弯' : '按草图走向')}</b>
           </div>
         </div>
       )}
@@ -218,25 +219,25 @@ export function SweepFields({
           <div className="sweep-planes">
             <button
               type="button"
-              title="垂直于最长路径段，在其中点剖开"
+              title={ui('垂直于最长路径段，在其中点剖开')}
               aria-pressed={section && !parallel}
               onClick={() => onSection(false)}
             >
               <Slice size={15} />
-              横向剖视
+              {ui('横向剖视')}
             </button>
             <button
               type="button"
-              title="平行于草图平面，查看通道走向"
+              title={ui('平行于草图平面，查看通道走向')}
               aria-pressed={section && parallel}
               onClick={() => onSection(true)}
             >
               <Slice size={15} />
-              平行剖视
+              {ui('平行剖视')}
             </button>
           </div>
-          <div title="网格预览估算，仅此特征，不含阵列副本">
-            单次移除体积
+          <div title={ui('网格预览估算，仅此特征，不含阵列副本')}>
+            {ui('单次移除体积')}
             <b>
               {removed !== undefined
                 ? '≈ ' + removed.toLocaleString('zh-CN', { maximumFractionDigits: 2 }) + ' mm³'
@@ -253,7 +254,7 @@ export function SweepFields({
             '中心偏移为 0 时，面上路径切出半圆槽。'
           )
         ) : (
-          <>{corners !== 0 ? '弯曲半径量到路径中心线。' : ''}手绘圆弧沿用草图半径，构造线不参与扫描。</>
+          <>{ui(corners !== 0 ? '弯曲半径量到路径中心线。' : '')}{ui('手绘圆弧沿用草图半径，构造线不参与扫描。')}</>
         )}
       </p>
     </>

@@ -1,3 +1,4 @@
+import { ui } from './i18n'
 import { Component, Dot, Minus, MousePointer2 } from 'lucide-react'
 import type { Engine } from './engine'
 import { faceName, type Pick } from './topology'
@@ -10,16 +11,16 @@ const tools = [
 ] as const
 export function PickFilter({ filter, change }: { filter: Filter; change: (f: Filter) => void }) {
   return (
-    <div className="pick-filter floating" aria-label="选择过滤器">
+    <div className="pick-filter floating" aria-label={ui('选择过滤器')}>
       {tools.map(([key, label, Icon]) => (
         <button
           key={key}
-          title={key === 'auto' ? '自动选择 · Shift 多选' : '只选择' + label}
+          title={ui(key === 'auto' ? '自动选择 · Shift 多选' : '只选择' + label)}
           aria-pressed={key === filter}
           onClick={() => change(key)}
         >
           <Icon size={15} />
-          {label}
+          {ui(label)}
         </button>
       ))}
     </div>

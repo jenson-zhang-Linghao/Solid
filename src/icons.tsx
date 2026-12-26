@@ -1,3 +1,4 @@
+import { ui } from './i18n'
 import {
   Camera,
   MousePointer2,
@@ -399,7 +400,7 @@ export function ViewCube({ axes, view }: { axes: Projection['axes']; view: (v: s
               fontWeight="600"
               fill="#52647d"
             >
-              {label}
+              {ui(label)}
             </text>
           </g>
         )

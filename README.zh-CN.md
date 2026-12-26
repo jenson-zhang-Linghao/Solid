@@ -1,6 +1,6 @@
 # Solid 工作台
 
-**[打开在线 Demo](https://jenson-zhang-linghao.github.io/Solid/)** · [English](./README.md) · [版本记录](./CHANGELOG.zh-CN.md)
+**[打开在线 Demo](https://jenson-zhang-linghao.github.io/Solid/?lang=zh-CN)** · [English](./README.md) · [版本记录](./CHANGELOG.zh-CN.md)
 
 Solid 是面向机械设计的浏览器参数化 CAD 工作台，支持零件、装配体和工程图。视口优先使用 WebGPU，也可使用 WebGL 2。Manifold 负责实体建模，OpenCascade 负责 STEP 交换和精确几何处理。
 
@@ -8,10 +8,10 @@ Solid 是面向机械设计的浏览器参数化 CAD 工作台，支持零件、
 
 ## 在线体验
 
-用桌面 Chrome 打开 [在线 Demo](https://jenson-zhang-linghao.github.io/Solid/)。
+用桌面 Chrome 打开 [在线 Demo](https://jenson-zhang-linghao.github.io/Solid/?lang=zh-CN)。工作台顶栏可以在 **简体中文** 与 **English** 之间切换，浏览器会记住选择。
 
 1. **编辑零件。** 选择 **文件 → 柱形沉孔电器盒示例**，双击特征树中的 **四角沉孔柱** 修改孔尺寸。可下载保留参数的工程 JSON，或从 **导出** 菜单生成 STEP。
-2. **检查装配。** 打开 [装配工作台](https://jenson-zhang-linghao.github.io/Solid/#assembly)，点击 **支座与轴套示例**，体验 **干涉检查** 和 **物料清单**。
+2. **检查装配。** 打开 [装配工作台](https://jenson-zhang-linghao.github.io/Solid/?lang=zh-CN#assembly)，点击 **支座与轴套示例**，体验 **干涉检查** 和 **物料清单**。
 3. **生成图纸。** 在装配样件中打开 **装配工程图**，点击 **添加图页**，再选择 **导出整套 PDF**。
 
 在线 Demo 将工程保存到当前浏览器。导出 JSON 可以留存可编辑的工程副本。云端工程、团队修订和原生 SolidWorks 文件转换依赖自托管服务或 Windows 桌面桥接器。

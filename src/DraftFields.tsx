@@ -1,3 +1,4 @@
+import { ui } from './i18n'
 import type { ShellReport } from './shell'
 import { Slice, ScanEye } from 'lucide-react'
 import { surfaceKey, faceName } from './topology'
@@ -16,7 +17,7 @@ function Diagram({ report, top }: { report: DraftReport; top: boolean }) {
   const dim = (v: number) => (circular ? 'Ø ' : '') + fmt(v) + ' mm'
   return (
     <div className="wall-diagram draft-diagram">
-      <svg viewBox="0 0 212 116" role="img" aria-label="拔模中性面和末端面截面示意">
+      <svg viewBox="0 0 212 116" role="img" aria-label={ui('拔模中性面和末端面截面示意')}>
         <path
           d={`M${106 - w} ${y}L${106 - r} ${z}H${106 + r}L${106 + w} ${y}Z`}
           fill="#dcecff"
@@ -33,10 +34,10 @@ function Diagram({ report, top }: { report: DraftReport; top: boolean }) {
         <path d={`M${106 - r} ${z}h${r * 2}`} stroke="#e08b19" strokeWidth="3" />
         <g fontSize="11" textAnchor="middle" fontWeight="500">
           <text x="106" y={top ? 15 : 109} fill="#165dbb">
-            中性面 · {dim(neutral[0])}
+            {ui('中性面 · ')}{dim(neutral[0])}
           </text>
           <text x="106" y={top ? 109 : 15} fill="#a45d06">
-            末端 · {dim(end[0])}
+            {ui('末端 · ')}{dim(end[0])}
           </text>
         </g>
       </svg>
@@ -61,9 +62,9 @@ export function DraftFields({ draft, edit, faces, report, section, onSection, on
   return (
     <div className="shell-fields draft-fields">
       <label>
-        中性面
+        {ui('中性面')}
         <select
-          aria-label="中性面"
+          aria-label={ui('中性面')}
           value={current}
           onChange={(e) => {
             const target = faces.find((s) => s.key === e.target.value)!
@@ -72,7 +73,7 @@ export function DraftFields({ draft, edit, faces, report, section, onSection, on
         >
           {!faces.some((s) => s.key === current) && (
             <option value={current} disabled>
-              已失效
+              {ui('已失效')}
             </option>
           )}
           {faces.map((s) => (
@@ -82,7 +83,7 @@ export function DraftFields({ draft, edit, faces, report, section, onSection, on
           ))}
         </select>
       </label>
-      <div className="finish-mode" role="group" aria-label="拔模方向">
+      <div className="finish-mode" role="group" aria-label={ui('拔模方向')}>
         {[false, true].map((out) => {
           const active = !!draft.reverse === out
           return (
@@ -93,17 +94,17 @@ export function DraftFields({ draft, edit, faces, report, section, onSection, on
               className={active ? 'on' : ''}
               onClick={() => edit({ ...draft, reverse: out })}
             >
-              {out ? '向外扩张' : '向内收缩'}
+              {ui(out ? '向外扩张' : '向内收缩')}
             </button>
           )
         })}
       </div>
       <label>
-        拔模角度
+        {ui('拔模角度')}
         <span className="number">
           <input
             type="number"
-            aria-label="拔模角度"
+            aria-label={ui('拔模角度')}
             step="any"
             required
             value={Number.isFinite(angle) ? angle : ''}
@@ -118,7 +119,7 @@ export function DraftFields({ draft, edit, faces, report, section, onSection, on
         min="0.1"
         max="89.9"
         step="0.1"
-        aria-label="调整拔模角度"
+        aria-label={ui('调整拔模角度')}
         value={Number.isFinite(angle) ? angle : 0.1}
         onChange={(e) => setAngle(e.target.valueAsNumber)}
       />
@@ -127,26 +128,26 @@ export function DraftFields({ draft, edit, faces, report, section, onSection, on
         <div className="shell-views">
           <button type="button" aria-pressed={section} onClick={onSection}>
             <Slice size={15} />
-            中心剖视
+            {ui('中心剖视')}
           </button>
           <button type="button" onClick={onNormal}>
             <ScanEye size={15} />
-            正视中性面
+            {ui('正视中性面')}
           </button>
         </div>
         {report && (
           <>
             <div>
-              中性面尺寸<b>{size(report.neutral)}</b>
+              {ui('中性面尺寸')}<b>{size(report.neutral)}</b>
             </div>
             <div>
-              末端尺寸<b>{size(report.end)}</b>
+              {ui('末端尺寸')}<b>{size(report.end)}</b>
             </div>
             <div>
-              拔模高度<b>{fmt(report.height)} mm</b>
+              {ui('拔模高度')}<b>{fmt(report.height)} mm</b>
             </div>
             <div>
-              单侧偏移
+              {ui('单侧偏移')}
               <b>
                 {report.shift > 0 ? '+' : ''}
                 {fmt(report.shift)} mm
@@ -154,7 +155,7 @@ export function DraftFields({ draft, edit, faces, report, section, onSection, on
             </div>
             {shell?.taper && (
               <div className="draft-clearance">
-                最小内腔
+                {ui('最小内腔')}
                 <b>
                   {size(shell.width < shell.taper.far[0] ? [shell.width, shell.length] : shell.taper.far)}
                 </b>
@@ -162,14 +163,14 @@ export function DraftFields({ draft, edit, faces, report, section, onSection, on
             )}
             {!draft.reverse && (
               <div>
-                {shell?.taper ? '毛坯收缩极限' : '收缩极限'}
-                <b>约 {fmt(report.limit)}°</b>
+                {ui(shell?.taper ? '毛坯收缩极限' : '收缩极限')}
+                <b>{ui('约 ')}{fmt(report.limit)}°</b>
               </div>
             )}
           </>
         )}
       </div>
-      <div className="sweep-note">中性面尺寸固定，各侧壁角度相同。</div>
+      <div className="sweep-note">{ui('中性面尺寸固定，各侧壁角度相同。')}</div>
     </div>
   )
 }

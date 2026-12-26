@@ -1,3 +1,4 @@
+import { ui } from './i18n'
 import { useEffect, useRef, useState } from 'react'
 import { Download, Home, CheckCircle2, LoaderCircle } from 'lucide-react'
 import { Engine } from './engine'
@@ -102,11 +103,11 @@ function Preview({
         onPointerCancel={() => (drag.current = null)}
         onPointerLeave={() => hover(0)}
       />
-      <button className="floating" title="重置预览" onClick={() => engine.current?.view('等轴测')}>
+      <button className="floating" title={ui('重置预览')} onClick={() => engine.current?.view('等轴测')}>
         <Home size={17} />
       </button>
       <span>
-        {face
+        {ui(face
           ? '面 ' +
             id +
             ' · ' +
@@ -117,7 +118,7 @@ function Preview({
             ' mm²'
           : pick
             ? '单击选面 · 拖动旋转 · 滚轮缩放'
-            : '拖动旋转 · 滚轮缩放 · 悬停查看面属性'}
+            : '拖动旋转 · 滚轮缩放 · 悬停查看面属性')}
       </span>
     </div>
   )
@@ -262,17 +263,17 @@ export function StepViewer({
       <div className="step-name">
         {inspect ? part.name : (file?.name ?? part.name + '.step')}
         <span>
-          OpenCascade · 本地处理
-          {!file && part.features.some((f) => !f.off && ['spaceSweep', 'guidedLoft', 'pathRib'].includes(f.kind))
-            && ' · 含面片特征'}
+          {ui('OpenCascade · 本地处理')}
+          {ui(!file && part.features.some((f) => !f.off && ['spaceSweep', 'guidedLoft', 'pathRib'].includes(f.kind))
+            && ' · 含面片特征')}
         </span>
       </div>
       {error ? (
-        <p className="error">{error}</p>
+        <p className="error">{ui(error)}</p>
       ) : !result ? (
         <div className="step-wait">
           <LoaderCircle size={22} />
-          {inspect ? '正在计算精确几何…' : file ? '正在读取 STEP…' : '正在精确重建并回读 STEP…'}
+          {ui(inspect ? '正在计算精确几何…' : file ? '正在读取 STEP…' : '正在精确重建并回读 STEP…')}
         </div>
       ) : (
         <>
@@ -290,27 +291,27 @@ export function StepViewer({
           />
           {(inspect || file) && (
             <div className="precise-dims">
-              包围盒（长 × 宽 × 高）<strong>{result.size.map(fmt).join(' × ')} mm</strong>
+              {ui('包围盒（长 × 宽 × 高）')}<strong>{result.size.map(fmt).join(' × ')} mm</strong>
             </div>
           )}
           <div className="step-data">
             <span>
-              实体<b>{result.mesh.solids}</b>
+              {ui('实体')}<b>{result.mesh.solids}</b>
             </span>
             <span>
-              面<b>{result.faces.length}</b>
+              {ui('面')}<b>{result.faces.length}</b>
             </span>
             <span>
-              体积<b>{fmt(result.mesh.volume)} mm³</b>
+              {ui('体积')}<b>{fmt(result.mesh.volume)} mm³</b>
             </span>
             <span>
-              表面积<b>{fmt(result.mesh.area)} mm²</b>
+              {ui('表面积')}<b>{fmt(result.mesh.area)} mm²</b>
             </span>
           </div>
           {!!result.machining?.length && (
             <details className="engineering-measure">
-              <summary>导入实体切除校验（{result.machining.length}）</summary>
-              <ul aria-label="精确切除量">
+              <summary>{ui('导入实体切除校验（')}{result.machining.length}）</summary>
+              <ul aria-label={ui('精确切除量')}>
                 {result.machining.map(({ feature, body, removed }, i) => (
                   <li key={i}>{feature} · {body} · {fmt(removed)} mm³</li>
                 ))}
@@ -319,15 +320,15 @@ export function StepViewer({
           )}
           {inspect && result.mass && (
             <details className="engineering-measure" open>
-              <summary>质量属性 · {materials[part.material].name}</summary>
+              <summary>{ui('质量属性 · ')}{ui(materials[part.material].name)}</summary>
               <div>
-                质量 <b>{fmt(result.mass.grams)} g</b>
+                {ui('质量 ')}<b>{fmt(result.mass.grams)} g</b>
               </div>
               <div>
-                模型坐标系质心 XYZ <b>{result.mass.center.map(fmt).join(' / ')} mm</b>
+                {ui('模型坐标系质心 XYZ ')}<b>{result.mass.center.map(fmt).join(' / ')} mm</b>
               </div>
-              <div>过质心且平行于模型 XYZ 轴的惯性张量（g·mm²）</div>
-              <table aria-label="惯性张量">
+              <div>{ui('过质心且平行于模型 XYZ 轴的惯性张量（g·mm²）')}</div>
+              <table aria-label={ui('惯性张量')}>
                 <tbody>
                   {result.mass.inertia.map((row, i) => (
                     <tr key={i}>
@@ -345,9 +346,9 @@ export function StepViewer({
               <div className="measure-selection">
                 {selected.map((id, i) => (
                   <label key={i}>
-                    面 {i === 0 ? 'A' : 'B'}
+                    {ui('面 ')}{i === 0 ? 'A' : 'B'}
                     <select
-                      aria-label={i === 0 ? '面 A' : '面 B'}
+                      aria-label={ui(i === 0 ? '面 A' : '面 B')}
                       value={id}
                       onChange={(e) => {
                         const next: [number, number] = [...selected]
@@ -355,10 +356,10 @@ export function StepViewer({
                         changeFaces(next)
                       }}
                     >
-                      <option value={0}>选择实体面</option>
+                      <option value={0}>{ui('选择实体面')}</option>
                       {result.faces.map((f, j) => (
                         <option key={j} value={j + 1}>
-                          {j + 1} · {f.kind}
+                          {j + 1} · {ui(f.kind)}
                         </option>
                       ))}
                     </select>
@@ -368,24 +369,24 @@ export function StepViewer({
                   disabled={!selected[0] || !selected[1] || selected[0] === selected[1]}
                   onClick={measure}
                 >
-                  计算面间测量
+                  {ui('计算面间测量')}
                 </button>
               </div>
-              <small>来源 OpenCascade B-Rep · 平面夹角取 0–90° · 轴距按无限圆柱轴线计算</small>
-              {measureStatus && <p role="status">{measureStatus}</p>}
+              <small>{ui('来源 OpenCascade B-Rep · 平面夹角取 0–90° · 轴距按无限圆柱轴线计算')}</small>
+              {measureStatus && <p role="status">{ui(measureStatus)}</p>}
               {measurement && (
                 <div role="status" className="measure-result">
                   <span>
-                    最小距离 <b>{fmt(measurement.distance)} mm</b>
+                    {ui('最小距离 ')}<b>{fmt(measurement.distance)} mm</b>
                   </span>
                   {measurement.angle !== undefined && (
                     <span>
-                      面间夹角 <b>{fmt(measurement.angle)}°</b>
+                      {ui('面间夹角 ')}<b>{fmt(measurement.angle)}°</b>
                     </span>
                   )}
                   {measurement.axisDistance !== undefined && (
                     <span>
-                      圆柱轴距 <b>{fmt(measurement.axisDistance)} mm</b>
+                      {ui('圆柱轴距 ')}<b>{fmt(measurement.axisDistance)} mm</b>
                     </span>
                   )}
                 </div>
@@ -399,7 +400,7 @@ export function StepViewer({
         {!error && !importError && result && (
           <small>
             <CheckCircle2 size={15} />
-            {inspect
+            {ui(inspect
               ? '已通过实体边界检查'
               : file
                 ? previewOnly
@@ -407,19 +408,19 @@ export function StepViewer({
                   : result.imported || result.importedBodies?.length
                   ? '导入将替换当前工程，可撤销'
                   : (result.importIssue ?? '该文件仅可预览')
-                : 'STEP 回读校验通过'}
+                : 'STEP 回读校验通过')}
           </small>
         )}
-        {!embedded && <button onClick={close}>{result || error ? '关闭' : '取消'}</button>}
+        {!embedded && <button onClick={close}>{ui(result || error ? '关闭' : '取消')}</button>}
         {!error && file && (result?.imported || !!result?.importedBodies?.length) && !importError && (
           <button className="primary" onClick={importPart}>
-            导入为零件
+            {ui('导入为零件')}
           </button>
         )}
         {!error && result?.file && (
           <button className="primary" onClick={download}>
             <Download size={16} />
-            下载 STEP
+            {ui('下载 STEP')}
           </button>
         )}
       </div>

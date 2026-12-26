@@ -1,3 +1,4 @@
+import { ui } from './i18n'
 import { degrees, radialContact, radialHit, radialSize, radialSlots } from './radial'
 import { ScanEye, Slice } from 'lucide-react'
 import type { Feature, RibPattern } from './project'
@@ -87,7 +88,7 @@ function Layout({
       <svg
         viewBox="0 0 212 104"
         role="img"
-        aria-label="加强筋在内底面上的布置"
+        aria-label={ui('加强筋在内底面上的布置')}
         style={{
           cursor: array ? 'default' : draft.p.axis ? 'ew-resize' : 'ns-resize',
           touchAction: array ? 'pan-y' : 'none',
@@ -101,7 +102,7 @@ function Layout({
           if (!array && e.currentTarget.hasPointerCapture(e.pointerId)) place(e)
         }}
       >
-        <title>{array ? '点击筋或编号跳过，再次点击恢复' : '点击或拖动定位加强筋'}</title>
+        <title>{ui(array ? '点击筋或编号跳过，再次点击恢复' : '点击或拖动定位加强筋')}</title>
         <polygon
           points={shellCorners(width, length, shell.radii)
             .flatMap((corner, i) =>
@@ -200,10 +201,10 @@ export function RibFields({
   }
   const input = (field: string, label: string) => (
     <label>
-      {label}
+      {ui(label)}
       <span className="number">
         <input
-          aria-label={label}
+          aria-label={ui(label)}
           type="number"
           step="any"
           required
@@ -225,7 +226,7 @@ export function RibFields({
             className={!a ? 'on' : ''}
             onClick={() => edit({ ...draft, ribPattern: undefined })}
           >
-            单根
+            {ui('单根')}
           </button>
           <button
             type="button"
@@ -234,10 +235,10 @@ export function RibFields({
             disabled={!shell}
             onClick={() => edit(patternRib(draft, shell!))}
           >
-            等距阵列
+            {ui('等距阵列')}
           </button>
         </div>
-        <div className="finish-mode" role="group" aria-label="加强筋方向">
+        <div className="finish-mode" role="group" aria-label={ui('加强筋方向')}>
           {['横向', '纵向'].map((text, i) => (
             <button
               key={text}
@@ -246,16 +247,16 @@ export function RibFields({
               className={axis === i ? 'on' : ''}
               onClick={() => set('axis', i)}
             >
-              {text}
+              {ui(text)}
             </button>
           ))}
         </div>
       </div>
-      {input('thickness', '筋厚')}
-      {input('h', '筋高')}
+      {ui(input('thickness', '筋厚'))}
+      {ui(input('h', '筋高'))}
       {a && (
         <>
-          <div className="finish-mode" role="group" aria-label="阵列定位">
+          <div className="finish-mode" role="group" aria-label={ui('阵列定位')}>
             {(['start', 'center', 'equal'] as const).map((m, i) => (
               <button
                 key={m}
@@ -264,16 +265,16 @@ export function RibFields({
                 className={a.mode === m ? 'on' : ''}
                 onClick={() => mode(m)}
               >
-                {['首根定位', '居中分布', '自动均分'][i]}
+                {ui(['首根定位', '居中分布', '自动均分'][i])}
               </button>
             ))}
           </div>
           <label>
-            位置数
+            {ui('位置数')}
             <span className="number">
               <input
                 type="number"
-                aria-label="位置数"
+                aria-label={ui('位置数')}
                 min="2"
                 max="32"
                 step="1"
@@ -290,15 +291,15 @@ export function RibFields({
                   })
                 }}
               />
-              个
+              {ui('个')}
             </span>
           </label>
           {a.mode !== 'equal' && (
             <label>
-              中心间距
+              {ui('中心间距')}
               <span className="number">
                 <input
-                  aria-label="中心间距"
+                  aria-label={ui('中心间距')}
                   type="number"
                   required
                   step="any"
@@ -311,18 +312,18 @@ export function RibFields({
           )}
           {a.mode === 'equal' && Number.isFinite(pitch) && (
             <div className="rib-summary">
-              间距 {fmt(pitch)} mm<span>净宽 {fmt(pitch - draft.p.thickness)} mm</span>
+              {ui('间距 ')}{fmt(pitch)} mm<span>{ui('净宽 ')}{fmt(pitch - draft.p.thickness)} mm</span>
             </div>
           )}
         </>
       )}
-      {a?.mode !== 'equal' && input('offset', a?.mode === 'start' ? '首根偏移' : '中心偏移')}
+      {ui(a?.mode !== 'equal' && input('offset', a?.mode === 'start' ? '首根偏移' : '中心偏移'))}
       {!a && (
         <div className="rib-slider">
           <input
             type="range"
             className="draft-range"
-            aria-label="调整加强筋位置"
+            aria-label={ui('调整加强筋位置')}
             min={-half}
             max={half}
             step="0.1"
@@ -330,7 +331,7 @@ export function RibFields({
             onChange={(e) => set('offset', e.target.valueAsNumber)}
           />
           <button type="button" onClick={() => set('offset', 0)}>
-            居中
+            {ui('居中')}
           </button>
         </div>
       )}
@@ -356,7 +357,7 @@ export function RibFields({
       />
       {!a && report && (
         <p className="sweep-note">
-          拖动定位，{fmt(report.minOffset)} &lt; 偏移 &lt; {fmt(report.maxOffset)} mm
+          {ui('拖动定位，')}{fmt(report.minOffset)}{ui(' < 偏移 < ')}{fmt(report.maxOffset)} mm
         </p>
       )}
     </div>
@@ -381,33 +382,33 @@ function SlotButtons({
     <>
       <div className="rib-summary">
         <span>
-          {conflicts.size ? conflicts.size + ' 处冲突' : '点击跳过 · 保留 ' + active.length + ' 根'}
+          {ui(conflicts.size ? conflicts.size + ' 处冲突' : '点击跳过 · 保留 ' + active.length + ' 根')}
         </span>
         {conflicts.size > 0 && conflicts.size < active.length && (
           <button
             type="button"
             onClick={() => change({ skip: [...a.skip, ...conflicts].sort((x, y) => x - y) })}
           >
-            跳过冲突
+            {ui('跳过冲突')}
           </button>
         )}
         <button type="button" disabled={!a.skip.length} onClick={() => change({ skip: [] })}>
-          全部恢复
+          {ui('全部恢复')}
         </button>
       </div>
-      <div className="rib-slots" role="group" aria-label="跳过位置">
+      <div className="rib-slots" role="group" aria-label={ui('跳过位置')}>
         {slots.map(({ index, member, skipped }) => (
           <button
             key={index}
             type="button"
-            aria-label={'位置 ' + index}
+            aria-label={ui('位置 ' + index)}
             title={
-              '第 ' +
+              ui('第 ' +
               index +
               ' 位 · ' +
               (member.kind === 'radialRib' ? fmt(member.p.azimuth) + '°' : fmt(member.p.offset) + ' mm') +
               ' · ' +
-              (skipped ? '点击恢复' : conflicts.has(index) ? '干涉，点击跳过' : '点击跳过')
+              (skipped ? '点击恢复' : conflicts.has(index) ? '干涉，点击跳过' : '点击跳过'))
             }
             aria-pressed={skipped}
             className={skipped ? 'skipped' : conflicts.has(index) ? 'conflict' : ''}
@@ -434,26 +435,26 @@ function RibInspector({
       <div className="shell-views">
         <button type="button" aria-pressed={section} onClick={onSection}>
           <Slice size={15} />
-          沿筋剖视
+          {ui('沿筋剖视')}
         </button>
         <button type="button" onClick={onNormal}>
           <ScanEye size={15} />
-          正视开口
+          {ui('正视开口')}
         </button>
       </div>
       {report && (
         <>
           <div>
-            筋底长度<b>{fmt(report.base)} mm</b>
+            {ui('筋底长度')}<b>{fmt(report.base)} mm</b>
           </div>
           <div>
-            筋顶长度<b>{fmt(report.top)} mm</b>
+            {ui('筋顶长度')}<b>{fmt(report.top)} mm</b>
           </div>
           <div>
-            距开口<b>{fmt(report.clearance)} mm</b>
+            {ui('距开口')}<b>{fmt(report.clearance)} mm</b>
           </div>
-          <div title="交叉部分只计算一次">
-            {pattern ? '整组新增体积' : '新增体积'}
+          <div title={ui('交叉部分只计算一次')}>
+            {ui(pattern ? '整组新增体积' : '新增体积')}
             <b>{fmt(report.added / 1000)} cm³</b>
           </div>
         </>
@@ -537,12 +538,12 @@ function RadialFields({
   }
   const input = (label: string, k: string, n = draft.p[k], unit = 'mm') => (
     <label>
-      {label}
+      {ui(label)}
       <span className="number">
         <input
           type="number"
           required
-          aria-label={label}
+          aria-label={ui(label)}
           step={k === 'count' ? 1 : 'any'}
           value={Number.isFinite(n) ? n : ''}
           onChange={(e) => {
@@ -570,7 +571,7 @@ function RadialFields({
           className={!a ? 'on' : ''}
           onClick={() => edit({ ...draft, arcPattern: undefined })}
         >
-          单根
+          {ui('单根')}
         </button>
         <button
           type="button"
@@ -578,14 +579,14 @@ function RadialFields({
           className={a ? 'on' : ''}
           onClick={() => edit({ ...draft, arcPattern: a ?? { count: 6, angle: 360, skip: [] } })}
         >
-          圆周阵列
+          {ui('圆周阵列')}
         </button>
       </div>
       {posts.length > 0 && (
         <label className="rib-attachment">
-          筋内端
+          {ui('筋内端')}
           <select
-            aria-label="筋内端"
+            aria-label={ui('筋内端')}
             value={draft.postId ?? ''}
             onChange={(e) =>
               edit({
@@ -595,33 +596,33 @@ function RadialFields({
               })
             }
           >
-            <option value="">手动半径</option>
+            <option value="">{ui('手动半径')}</option>
             {posts.map((p) => (
               <option key={p.id} value={p.id}>
-                连接 · {p.name}
+                {ui('连接 · ')}{p.name}
               </option>
             ))}
           </select>
         </label>
       )}
       <div className="radial-values">
-        {input('筋厚', 'thickness')}
-        {input('筋高', 'h')}
+        {ui(input('筋厚', 'thickness'))}
+        {ui(input('筋高', 'h'))}
         {post ? (
           <div className="post-depth">
-            柱外半径<b>{fmt(inner)} mm</b>
+            {ui('柱外半径')}<b>{fmt(inner)} mm</b>
           </div>
         ) : (
           input('内端半径', 'inner')
         )}
-        {input('起始角', 'azimuth', azimuth, '°')}
-        {a && input('位置数', 'count', a.count, '个')}
-        {a && input('角度范围', 'angle', a.angle, '°')}
+        {ui(input('起始角', 'azimuth', azimuth, '°'))}
+        {ui(a && input('位置数', 'count', a.count, '个'))}
+        {ui(a && input('角度范围', 'angle', a.angle, '°'))}
       </div>
       <div className="wall-diagram radial-diagram">
         <svg
           role="img"
-          aria-label="径向筋布置"
+          aria-label={ui('径向筋布置')}
           viewBox="0 0 124 124"
           onPointerDown={(e) => {
             if (e.button !== 0) return
@@ -632,7 +633,7 @@ function RadialFields({
             if (e.currentTarget.hasPointerCapture(e.pointerId)) angle(e)
           }}
         >
-          <title>拖动调整起始角</title>
+          <title>{ui('拖动调整起始角')}</title>
           <circle cx="62" cy="62" r="54" fill="white" stroke="#4174ae" strokeWidth="1.7" />
           <path d="M6 62H118M62 6V118" stroke="#adc1dc" strokeDasharray="3 3" />
           {!post && Number.isFinite(inner) && inner > 0 && inner < radius && (
@@ -687,19 +688,19 @@ function RadialFields({
           )}
         </svg>
         <div>
-          {posts.length ? '底径' : '内底直径'}
+          {ui(posts.length ? '底径' : '内底直径')}
           <b>{fmt(radius * 2)} mm</b>
           {a && Number.isFinite(pitch) && (
             <>
-              等分角<b>{fmt(pitch)}°</b>
+              {ui('等分角')}<b>{fmt(pitch)}°</b>
             </>
           )}
           {post && (
             <>
-              柱高<b>{fmt(post.p.h)} mm</b>
+              {ui('柱高')}<b>{fmt(post.p.h)} mm</b>
             </>
           )}
-          <span>拖动调角度</span>
+          <span>{ui('拖动调角度')}</span>
         </div>
       </div>
       {a && <SlotButtons a={a} slots={slots} conflicts={conflicts} toggle={toggle} change={change} />}

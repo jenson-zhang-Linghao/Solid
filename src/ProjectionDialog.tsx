@@ -1,3 +1,4 @@
+import { ui } from './i18n'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Check, Link2, RotateCcw, X } from 'lucide-react'
 import { edgeKey, edgeName } from './finishing'
@@ -60,39 +61,39 @@ function FinishRepair({ feature, reference, reason, finishOptions, onApply, onCa
   const resolved = chosen.map((ref) => ref && reference.selectable?.get(edgeKey(ref)))
   const valid = resolved.every(Boolean) && new Set(resolved).size === resolved.length
   return (
-    <dialog ref={dialog} aria-label="修复圆角或倒角引用" className="projection-dialog support-repair"
+    <dialog ref={dialog} aria-label={ui('修复圆角或倒角引用')} className="projection-dialog support-repair"
       onKeyDown={(e) => e.stopPropagation()} onCancel={(e) => { e.preventDefault(); onCancel() }}>
       <div className="pr-title">
         <Link2 size={19} />
-        <strong>修复圆角或倒角引用</strong>
+        <strong>{ui('修复圆角或倒角引用')}</strong>
         <span>{feature.name}</span>
       </div>
       <div className="pr-refs pr-row">
         <p>{reason}</p>
         {edges.map((ref, i) => (
           <label key={edgeKey(ref)}>
-            目标边 {i + 1} · {label(ref)}
-            <select aria-label={'重选目标边 ' + (i + 1)} value={chosen[i] ? choices[i] : ''}
+            {ui('目标边 ')}{i + 1} · {label(ref)}
+            <select aria-label={ui('重选目标边 ' + (i + 1))} value={chosen[i] ? choices[i] : ''}
               onChange={(e) => {
                 update(choices.map((key, j) => i === j ? e.target.value : key))
                 fail('')
               }}>
-              {!chosen[i] && <option value="" disabled>已失联 · 请选择替代边</option>}
+              {!chosen[i] && <option value="" disabled>{ui('已失联 · 请选择替代边')}</option>}
               {[...options].map(([key, edge]) => <option key={key} value={key}>{label(edge)}</option>)}
             </select>
           </label>
         ))}
-        {error && <p role="alert">{error}</p>}
+        {error && <p role="alert">{ui(error)}</p>}
       </div>
       <div className="pr-actions">
-        <button onClick={onCancel}>取消</button>
+        <button onClick={onCancel}>{ui('取消')}</button>
         <button className="primary" disabled={!valid} onClick={() => {
           try {
             onApply({ ...feature, edges: chosen as EdgeRef[] })
           } catch (e) {
             fail(e instanceof Error ? e.message : '目标边无法重建')
           }
-        }}>应用并重建</button>
+        }}>{ui('应用并重建')}</button>
       </div>
     </dialog>
   )
@@ -119,7 +120,7 @@ function SupportRepair({ feature, supportOptions, onApply, onCancel, reason }: P
   return (
     <dialog
       ref={dialog}
-      aria-label="修复草图支撑面"
+      aria-label={ui('修复草图支撑面')}
       className="projection-dialog support-repair"
       onKeyDown={(e) => e.stopPropagation()}
       onCancel={(e) => {
@@ -129,13 +130,13 @@ function SupportRepair({ feature, supportOptions, onApply, onCancel, reason }: P
     >
       <div className="pr-title">
         <Link2 size={19} />
-        <strong>修复草图支撑面</strong>
+        <strong>{ui('修复草图支撑面')}</strong>
         <span>{feature.name}</span>
       </div>
       <div className="pr-refs pr-row">
         <p>{reason}</p>
         <label>
-          新的支撑面
+          {ui('新的支撑面')}
           <select
             value={choice}
             onChange={(e) => {
@@ -144,22 +145,22 @@ function SupportRepair({ feature, supportOptions, onApply, onCancel, reason }: P
             }}
           >
             <option value="" disabled>
-              请选择新的支撑面
+              {ui('请选择新的支撑面')}
             </option>
             {supportOptions?.map((option) => (
               <option key={option.key} value={option.key}>
-                {option.name} · {fmt(option.offset)} mm
+                {ui(option.name)} · {fmt(option.offset)} mm
               </option>
             ))}
-            <option value="plane">{planes[feature.p.plane]} · 转为基准平面草图</option>
+            <option value="plane">{planes[feature.p.plane]}{ui(' · 转为基准平面草图')}</option>
           </select>
         </label>
-        {error && <p role="alert">{error}</p>}
+        {error && <p role="alert">{ui(error)}</p>}
       </div>
       <div className="pr-actions">
-        <button onClick={onCancel}>取消</button>
+        <button onClick={onCancel}>{ui('取消')}</button>
         <button className="primary" disabled={!choice} onClick={apply}>
-          应用并重建
+          {ui('应用并重建')}
         </button>
       </div>
     </dialog>
@@ -265,7 +266,7 @@ function EdgeRepair({ feature, reference, basis, initialId, onApply, onCancel, r
   return (
     <dialog
       ref={dialog}
-      aria-label={title}
+      aria-label={ui(title)}
       className="projection-dialog"
       onKeyDown={(e) => e.stopPropagation()}
       onCancel={(e) => {
@@ -275,20 +276,20 @@ function EdgeRepair({ feature, reference, basis, initialId, onApply, onCancel, r
     >
       <div className="pr-title">
         <Link2 size={19} />
-        <strong>{title}</strong>
+        <strong>{ui(title)}</strong>
         <span>{feature.name}</span>
-        <button aria-label="关闭" onClick={onCancel}>
+        <button aria-label={ui('关闭')} onClick={onCancel}>
           <X size={18} />
         </button>
       </div>
       <div className="pr-content">
         <div className="pr-canvas">
           <div className="pr-legend">
-            <span>原投影</span>
-            <span>可选源边</span>
-            <span>修复预览</span>
+            <span>{ui('原投影')}</span>
+            <span>{ui('可选源边')}</span>
+            <span>{ui('修复预览')}</span>
           </div>
-          <svg viewBox={view} aria-label="源边投影预览">
+          <svg viewBox={view} aria-label={ui('源边投影预览')}>
             <g transform="scale(1 -1)" fill="none" strokeLinejoin="round">
               <path d={ghost} stroke="#a1afc3" />
               {Array.from(groups.values(), (keys) => {
@@ -321,7 +322,7 @@ function EdgeRepair({ feature, reference, basis, initialId, onApply, onCancel, r
                     strokeWidth="14"
                     onClick={() => (keys.length === 1 ? choose(active, e.source) : showOverlap(keys))}
                   >
-                    <title>{keys.map((k) => label(options.get(k)!.source)).join(' / ')}</title>
+                    <title>{ui(keys.map((k) => label(options.get(k)!.source)).join(' / '))}</title>
                   </path>
                 )
               })}
@@ -329,7 +330,7 @@ function EdgeRepair({ feature, reference, basis, initialId, onApply, onCancel, r
           </svg>
           {overlap.length > 0 ? (
             <div className="pr-overlap">
-              多条源边重合，请选择
+              {ui('多条源边重合，请选择')}
               {overlap.map((k) => {
                 const e = options.get(k)!
                 return (
@@ -341,23 +342,23 @@ function EdgeRepair({ feature, reference, basis, initialId, onApply, onCancel, r
             </div>
           ) : (
             <div className="pr-caption">
-              {target
+              {ui(target
                 ? label(target.source) + '　' + value + ' mm'
                 : selected
                   ? '请选择新的投影源边'
-                  : '已解除关联'}
+                  : '已解除关联')}
             </div>
           )}
         </div>
         <div className="pr-refs">
-          <b>投影图元 · {linked.length}</b>
-          <p>{reason ?? '点击蓝色边线或从列表选择源边。草图尺寸和图元编号会保留。'}</p>
+          <b>{ui('投影图元 · ')}{linked.length}</b>
+          <p>{ui(reason ?? '点击蓝色边线或从列表选择源边。草图尺寸和图元编号会保留。')}</p>
           {measures.length > 0 && (
             <div className="pr-metrics">
               <div>
-                <span>尺寸 · mm</span>
-                <span>原投影</span>
-                <span>新投影</span>
+                <span>{ui('尺寸 · mm')}</span>
+                <span>{ui('原投影')}</span>
+                <span>{ui('新投影')}</span>
               </div>
               {measures.map(([key, from, to]) => (
                 <div key={key}>
@@ -379,7 +380,7 @@ function EdgeRepair({ feature, reference, basis, initialId, onApply, onCancel, r
                 fail('')
               }}
             >
-              解除剩余失联边
+              {ui('解除剩余失联边')}
             </button>
           )}
           {linked.map((c) => {
@@ -403,21 +404,21 @@ function EdgeRepair({ feature, reference, basis, initialId, onApply, onCancel, r
                     showOverlap([])
                   }}
                 >
-                  {name}
-                  {c.construction ? ' · 构造' : ''}
+                  {ui(name)}
+                  {ui(c.construction ? ' · 构造' : '')}
                   <small className={lost ? 'lost' : ''}>
-                    {lost
+                    {ui(lost
                       ? '失联'
                       : !ref
                         ? '已解除'
                         : edgeKey(ref) !== edgeKey(c.sourceEdge!)
                           ? '已重选'
-                          : '关联中'}
+                          : '关联中')}
                   </small>
                 </button>
-                <div title={label(c.sourceEdge!)}>原边　{label(c.sourceEdge!)}</div>
+                <div title={label(c.sourceEdge!)}>{ui('原边　')}{label(c.sourceEdge!)}</div>
                 <select
-                  aria-label={name + ' 的投影源边'}
+                  aria-label={ui(name + ' 的投影源边')}
                   value={ref ? edgeKey(ref) : 'detach'}
                   onFocus={() => {
                     activate(c.id)
@@ -427,10 +428,10 @@ function EdgeRepair({ feature, reference, basis, initialId, onApply, onCancel, r
                 >
                   {lost && (
                     <option disabled value={edgeKey(ref)}>
-                      请选择替代边
+                      {ui('请选择替代边')}
                     </option>
                   )}
-                  <option value="detach">解除关联，保留当前位置</option>
+                  <option value="detach">{ui('解除关联，保留当前位置')}</option>
                   {Array.from(
                     options,
                     ([k, e]) =>
@@ -448,7 +449,7 @@ function EdgeRepair({ feature, reference, basis, initialId, onApply, onCancel, r
       </div>
       <div className="pr-actions">
         <button
-          title="重置本次选择"
+          title={ui('重置本次选择')}
           onClick={() => {
             update(new Map())
             showOverlap([])
@@ -456,14 +457,14 @@ function EdgeRepair({ feature, reference, basis, initialId, onApply, onCancel, r
           }}
         >
           <RotateCcw size={14} />
-          重置
+          {ui('重置')}
         </button>
         <div role="status">
-          {error ||
+          {ui(error ||
             (reason && !changes.size ? '请选择替代边或解除关联' : preview.error) ||
-            (changed ? '' : '请选择新的源边或解除关联')}
+            (changed ? '' : '请选择新的源边或解除关联'))}
         </div>
-        <button onClick={onCancel}>取消</button>
+        <button onClick={onCancel}>{ui('取消')}</button>
         <button
           className="primary"
           disabled={!preview.sketch || !changed}
@@ -476,7 +477,7 @@ function EdgeRepair({ feature, reference, basis, initialId, onApply, onCancel, r
           }}
         >
           <Check size={15} />
-          {reason ? '修复并重建' : '应用选择'}
+          {ui(reason ? '修复并重建' : '应用选择')}
         </button>
       </div>
     </dialog>

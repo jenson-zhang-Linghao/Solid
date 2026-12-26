@@ -1,3 +1,4 @@
+import { ui } from './i18n'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   Box,
@@ -67,7 +68,7 @@ export function MeshWorkspace({
     <MeshEditor initial={start.copy} saved={saved} save={save} name={name} />
   ) : (
     <p className="mesh-start-error" role="alert">
-      {start.error}
+      {ui(start.error)}
     </p>
   )
 }
@@ -209,7 +210,7 @@ function MeshEditor({
         faces={selectedRegion?.faces}
       />
       <div className="mesh-sidebar">
-        <div className="mesh-tabs" role="group" aria-label="网格工作区页面">
+        <div className="mesh-tabs" role="group" aria-label={ui('网格工作区页面')}>
           {(
             [
               ['edit', '编辑网格', Box],
@@ -227,25 +228,25 @@ function MeshEditor({
               }}
             >
               <Icon size={16} />
-              {title}
+              {ui(title)}
             </button>
           ))}
         </div>
         <div className="mesh-sidebar-tools">
           <button disabled={!past.length} onClick={() => undo()}>
             <Undo2 size={16} />
-            撤销网格修改
+            {ui('撤销网格修改')}
           </button>
           <button disabled={!future.length} onClick={() => undo(true)}>
             <Redo2 size={16} />
-            重做
+            {ui('重做')}
           </button>
         </div>
         <div className="mesh-sidebar-scroll" key={tab}>
           {tab === 'edit' && (
             <>
-              <p className="mesh-help">在预览里选择顶点或面，也可以输入编号。</p>
-              <div className="mesh-segment" role="group" aria-label="网格选择模式">
+              <p className="mesh-help">{ui('在预览里选择顶点或面，也可以输入编号。')}</p>
+              <div className="mesh-segment" role="group" aria-label={ui('网格选择模式')}>
                 <button
                   aria-pressed={mode === 'vertex'}
                   onClick={() => {
@@ -253,7 +254,7 @@ function MeshEditor({
                     select(undefined)
                   }}
                 >
-                  顶点
+                  {ui('顶点')}
                 </button>
                 <button
                   aria-pressed={mode === 'face'}
@@ -262,12 +263,12 @@ function MeshEditor({
                     select(undefined)
                   }}
                 >
-                  面
+                  {ui('面')}
                 </button>
               </div>
               <MeshNumber
                 key={mode}
-                label={mode === 'vertex' ? '顶点编号' : '三角面编号'}
+                label={ui(mode === 'vertex' ? '顶点编号' : '三角面编号')}
                 value={pick?.id !== undefined ? pick.id + 1 : 0}
                 min={1}
                 max={mode === 'vertex' ? copy.mesh.vertices.length : copy.mesh.triangles.length / 3}
@@ -290,10 +291,10 @@ function MeshEditor({
               {selectedRegion && mode === 'face' && (
                 <div className="mesh-fields">
                   <output className="mesh-selection">
-                    已选 {selectedRegion.faces.length} 个相连的共面三角面
+                    {ui('已选 ')}{selectedRegion.faces.length}{ui(' 个相连的共面三角面')}
                   </output>
                   <MeshNumber
-                    label="挤出距离（mm）"
+                    label={ui('挤出距离（mm）')}
                     value={distance}
                     min={-10000}
                     max={10000}
@@ -311,7 +312,7 @@ function MeshEditor({
                     }}
                   >
                     <MoveUp size={16} />
-                    挤出选中面
+                    {ui('挤出选中面')}
                   </button>
                 </div>
               )}
@@ -325,18 +326,18 @@ function MeshEditor({
                   onClick={() => addModifier('subdivide')}
                 >
                   <Plus size={15} />
-                  添加细分
+                  {ui('添加细分')}
                 </button>
                 <button
                   disabled={copy.modifiers.length >= meshLimits.modifiers}
                   onClick={() => addModifier('mirror')}
                 >
                   <Plus size={15} />
-                  添加镜像
+                  {ui('添加镜像')}
                 </button>
               </div>
-              <p className="mesh-help">修改器从上到下执行。取消勾选可以查看停用后的结果。</p>
-              <ol className="mesh-stack" aria-label="修改器堆栈">
+              <p className="mesh-help">{ui('修改器从上到下执行。取消勾选可以查看停用后的结果。')}</p>
+              <ol className="mesh-stack" aria-label={ui('修改器堆栈')}>
                 {copy.modifiers.map((mod, i) => {
                   const title = mod.kind === 'subdivide' ? '细分' : '镜像'
                   return (
@@ -344,30 +345,30 @@ function MeshEditor({
                       <header>
                         <label className="mesh-check">
                           <input
-                            aria-label={'启用' + title + ' ' + mod.id}
+                            aria-label={ui('启用' + title + ' ' + mod.id)}
                             type="checkbox"
                             checked={mod.enabled}
                             onChange={(e) => editModifier({ ...mod, enabled: e.target.checked })}
                           />
-                          {title}
+                          {ui(title)}
                         </label>
                         <span className="grow" />
                         <button
-                          aria-label={'上移' + title + ' ' + mod.id}
+                          aria-label={ui('上移' + title + ' ' + mod.id)}
                           disabled={i === 0}
                           onClick={() => reorder(i, i - 1)}
                         >
                           <ChevronUp size={16} />
                         </button>
                         <button
-                          aria-label={'下移' + title + ' ' + mod.id}
+                          aria-label={ui('下移' + title + ' ' + mod.id)}
                           disabled={i === copy.modifiers.length - 1}
                           onClick={() => reorder(i, i + 1)}
                         >
                           <ChevronDown size={16} />
                         </button>
                         <button
-                          aria-label={'删除' + title + ' ' + mod.id}
+                          aria-label={ui('删除' + title + ' ' + mod.id)}
                           onClick={() =>
                             apply({
                               ...copy,
@@ -381,7 +382,7 @@ function MeshEditor({
                       <div className="mesh-node-fields">
                         {mod.kind === 'subdivide' ? (
                           <MeshNumber
-                            label={'细分级别 ' + mod.id}
+                            label={ui('细分级别 ' + mod.id)}
                             value={mod.levels}
                             integral
                             min={1}
@@ -391,12 +392,12 @@ function MeshEditor({
                         ) : (
                           <>
                             <MeshAxisSelect
-                              label={'镜像轴 ' + mod.id}
+                              label={ui('镜像轴 ' + mod.id)}
                               axis={mod.axis}
                               change={(axis) => editModifier({ ...mod, axis })}
                             />
                             <MeshNumber
-                              label={'镜像平面位置（mm） ' + mod.id}
+                              label={ui('镜像平面位置（mm） ' + mod.id)}
                               value={mod.offset}
                               min={-1e6}
                               max={1e6}
@@ -407,21 +408,21 @@ function MeshEditor({
                               <input
                                 type="checkbox"
                                 checked={mod.bisect}
-                                aria-label={'裁切并拼合 ' + mod.id}
+                                aria-label={ui('裁切并拼合 ' + mod.id)}
                                 onChange={(e) => editModifier({ ...mod, bisect: e.target.checked })}
                               />
-                              裁切并拼合
+                              {ui('裁切并拼合')}
                             </label>
                             {mod.bisect && (
                               <label className="mesh-number">
-                                <span>保留侧</span>
+                                <span>{ui('保留侧')}</span>
                                 <select
-                                  aria-label={'镜像保留侧 ' + mod.id}
+                                  aria-label={ui('镜像保留侧 ' + mod.id)}
                                   value={mod.side}
                                   onChange={(e) => editModifier({ ...mod, side: +e.target.value as 1 | -1 })}
                                 >
-                                  <option value={1}>坐标较大侧</option>
-                                  <option value={-1}>坐标较小侧</option>
+                                  <option value={1}>{ui('坐标较大侧')}</option>
+                                  <option value={-1}>{ui('坐标较小侧')}</option>
                                 </select>
                               </label>
                             )}
@@ -442,11 +443,11 @@ function MeshEditor({
           {(error || previewError) && (
             <div role="alert">
               {error || previewError}
-              {previewError && ' · 当前预览使用可用的上游几何'}
+              {ui(previewError && ' · 当前预览使用可用的上游几何')}
             </div>
           )}
           <div className="mesh-footer-status" role="status">
-            {note || (checkpoint === copy ? '已写入工程' : '网格副本尚未写入工程')}
+            {ui(note || (checkpoint === copy ? '已写入工程' : '网格副本尚未写入工程'))}
           </div>
           <button
             className="primary"
@@ -454,7 +455,7 @@ function MeshEditor({
             onClick={store}
           >
             <Save size={16} />
-            保存网格工作区
+            {ui('保存网格工作区')}
           </button>
         </div>
       </div>
@@ -469,7 +470,7 @@ function VertexFields({ position, move }: { position: XYZ; move: (point: XYZ) =>
       {(['X', 'Y', 'Z'] as const).map((axis, i) => (
         <MeshNumber
           key={axis}
-          label={'顶点 ' + axis + '（mm）'}
+          label={ui('顶点 ' + axis + '（mm）')}
           value={point[i]}
           min={-1e6}
           max={1e6}
@@ -487,7 +488,7 @@ function VertexFields({ position, move }: { position: XYZ; move: (point: XYZ) =>
         onClick={() => move(point)}
       >
         <Crosshair size={16} />
-        移动顶点
+        {ui('移动顶点')}
       </button>
     </div>
   )
@@ -568,16 +569,16 @@ function MeshPreview({
   return (
     <div className="mesh-preview">
       <div className="mesh-preview-toolbar">
-        <strong title={name}>{name}</strong>
+        <strong title={ui(name)}>{ui(name)}</strong>
         <span>{layer}</span>
         <span className="grow" />
         <output>{zoom}%</output>
-        <button title="适应网格" aria-label="适应网格" onClick={() => preview.current?.fit()}>
+        <button title={ui('适应网格')} aria-label={ui('适应网格')} onClick={() => preview.current?.fit()}>
           <Focus size={17} />
         </button>
         <button
-          title="恢复等轴测"
-          aria-label="恢复等轴测"
+          title={ui('恢复等轴测')}
+          aria-label={ui('恢复等轴测')}
           onClick={() => {
             const vp = preview.current
             if (vp) {
@@ -622,13 +623,13 @@ function MeshPreview({
           gesture.current = undefined
         }}
       >
-        {!backend && <div className="mesh-viewport-wait">{failure || '正在准备网格预览…'}</div>}
+        {!backend && <div className="mesh-viewport-wait">{ui(failure || '正在准备网格预览…')}</div>}
       </div>
       <div className="mesh-preview-footer">
         <span>{backend}</span>
-        <output aria-label="预览实例数量">{poses.length} 个实例</output>
-        <output aria-label="预览网格统计">
-          {mesh.vertices.length} 顶点 · {mesh.triangles.length / 3} 三角面
+        <output aria-label={ui('预览实例数量')}>{poses.length}{ui(' 个实例')}</output>
+        <output aria-label={ui('预览网格统计')}>
+          {mesh.vertices.length}{ui(' 顶点 · ')}{mesh.triangles.length / 3}{ui(' 三角面')}
         </output>
       </div>
     </div>

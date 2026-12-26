@@ -1,24 +1,24 @@
 # Solid Workbench
 
-**[Try the live demo](https://jenson-zhang-linghao.github.io/Solid/)** · [简体中文](./README.zh-CN.md) · [Release history](./CHANGELOG.zh-CN.md)
+**[Try the live demo in English](https://jenson-zhang-linghao.github.io/Solid/?lang=en)** · [简体中文](./README.zh-CN.md) · [Release history](./CHANGELOG.zh-CN.md)
 
 Solid is a browser-based parametric CAD workbench for mechanical parts, assemblies, and engineering drawings. It uses WebGPU with a WebGL 2 fallback, Manifold for solid modeling, and OpenCascade for STEP exchange and precise geometry.
 
-![Solid Workbench showing a recessed-hole enclosure, feature controls, and a WebGPU viewport](./docs/screenshots/part-modeling.png)
+![Solid Workbench in English showing a recessed-hole enclosure and its editable dimensions](./docs/screenshots/part-modeling-en.png)
 
 ## Try it in your browser
 
-Open the [live demo](https://jenson-zhang-linghao.github.io/Solid/) in desktop Chrome. The interface uses Simplified Chinese. The menu labels below let you follow along.
+Open the [live demo](https://jenson-zhang-linghao.github.io/Solid/?lang=en) in desktop Chrome. Use the language selector in the top bar to switch between **English** and **简体中文** while you work. The browser remembers your choice.
 
-1. **Edit a part.** Open **File → Recessed-hole enclosure sample** (`文件 → 柱形沉孔电器盒示例`). Double-click `四角沉孔柱` in the feature tree and change a hole dimension. Download the editable JSON or export STEP from `导出`.
-2. **Assemble parts.** Open the [assembly workspace](https://jenson-zhang-linghao.github.io/Solid/#assembly), then select `支座与轴套示例`. Try interference checking (`干涉检查`) or open the bill of materials (`物料清单`).
-3. **Make a drawing.** In the sample assembly, open `装配工程图`, add a sheet with `添加图页`, then export the PDF with `导出整套 PDF`.
+1. **Edit a part.** Open **File → Recessed-hole enclosure example**. Double-click **Four corner counterbore bosses** in the design tree and change a hole dimension. Use **Export** to download the editable project JSON or generate STEP.
+2. **Assemble parts.** Open the [assembly workspace](https://jenson-zhang-linghao.github.io/Solid/?lang=en#assembly) and select **Fixture and bushing example**. Try **Interference check** or open the **Bill of materials**.
+3. **Make a drawing.** In the example assembly, open **Assembly drawings**, choose **Add sheet**, then **Export all sheets as PDF**. The drawings use English view labels when English is selected.
 
 The hosted demo saves work in your browser. Export JSON to keep an editable copy. Cloud projects, team revisions, and conversion of native SolidWorks files use a self-hosted service or a Windows desktop bridge.
 
 | Assembly workspace | Engineering drawing |
 | --- | --- |
-| ![An assembled fixture with the component tree and mates](./docs/screenshots/assembly-workspace.png) | ![An assembly drawing with orthographic views and dimension controls](./docs/screenshots/engineering-drawing.png) |
+| ![An assembled fixture with its English component tree and mates](./docs/screenshots/assembly-workspace-en.png) | ![An assembly drawing with English view labels and dimension controls](./docs/screenshots/engineering-drawing-en.png) |
 
 ## What it does
 

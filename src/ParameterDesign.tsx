@@ -1,3 +1,4 @@
+import { ui } from './i18n'
 import { useMemo, useState } from 'react'
 import { build } from './model'
 import { labels } from './project'
@@ -100,17 +101,17 @@ export function ParameterDesign({ part, commit }: { part: Part; commit: (next: P
     <section className="parameter-design">
       <div className="param-tabs">
         <button aria-pressed={tab === 'equations'} onClick={() => setTab('equations')}>
-          全局变量与方程式
+          {ui('全局变量与方程式')}
         </button>
         <button aria-pressed={tab === 'configurations'} onClick={() => setTab('configurations')}>
-          配置与设计表
+          {ui('配置与设计表')}
         </button>
       </div>
       {tab === 'equations' ? (
         <>
-          <p>按工程单位输入数值。方程式支持变量、括号及加减乘除。</p>
+          <p>{ui('按工程单位输入数值。方程式支持变量、括号及加减乘除。')}</p>
           <div className="param-heading">
-            <h3>全局变量</h3>
+            <h3>{ui('全局变量')}</h3>
             <button
               onClick={() =>
                 setParameters({
@@ -119,21 +120,21 @@ export function ParameterDesign({ part, commit }: { part: Part; commit: (next: P
                 })
               }
             >
-              添加变量
+              {ui('添加变量')}
             </button>
           </div>
           {parameters.variables.map((row, i) => (
             <div className="param-row" key={i}>
               <input
-                aria-label={'变量名 ' + (i + 1)}
+                aria-label={ui('变量名 ' + (i + 1))}
                 value={row.name}
-                placeholder="例如 壁厚"
+                placeholder={ui('例如 壁厚')}
                 onChange={(e) => updateVariable(i, 'name', e.target.value)}
               />
               <input
-                aria-label={'变量方程式 ' + (i + 1)}
+                aria-label={ui('变量方程式 ' + (i + 1))}
                 value={row.expression}
-                placeholder="例如 4 + 2"
+                placeholder={ui('例如 4 + 2')}
                 onChange={(e) => updateVariable(i, 'expression', e.target.value)}
               />
               <output>
@@ -144,12 +145,12 @@ export function ParameterDesign({ part, commit }: { part: Part; commit: (next: P
                   setParameters({ ...parameters, variables: parameters.variables.filter((_, j) => j !== i) })
                 }
               >
-                移除
+                {ui('移除')}
               </button>
             </div>
           ))}
           <div className="param-heading">
-            <h3>特征方程式</h3>
+            <h3>{ui('特征方程式')}</h3>
             <button
               disabled={!keys.length}
               onClick={() =>
@@ -162,7 +163,7 @@ export function ParameterDesign({ part, commit }: { part: Part; commit: (next: P
                 })
               }
             >
-              添加尺寸绑定
+              {ui('添加尺寸绑定')}
             </button>
           </div>
           {parameters.bindings.map((row, i) => {
@@ -170,7 +171,7 @@ export function ParameterDesign({ part, commit }: { part: Part; commit: (next: P
             return (
               <div className="param-row" key={i}>
                 <select
-                  aria-label={'驱动特征 ' + (i + 1)}
+                  aria-label={ui('驱动特征 ' + (i + 1))}
                   value={row.feature}
                   onChange={(e) => {
                     const f = part.features.find((f) => f.id === Number(e.target.value))!
@@ -186,7 +187,7 @@ export function ParameterDesign({ part, commit }: { part: Part; commit: (next: P
                     ))}
                 </select>
                 <select
-                  aria-label={'驱动尺寸 ' + (i + 1)}
+                  aria-label={ui('驱动尺寸 ' + (i + 1))}
                   value={row.parameter}
                   onChange={(e) => updateBinding(i, { parameter: e.target.value })}
                 >
@@ -199,9 +200,9 @@ export function ParameterDesign({ part, commit }: { part: Part; commit: (next: P
                     ))}
                 </select>
                 <input
-                  aria-label={'尺寸方程式 ' + (i + 1)}
+                  aria-label={ui('尺寸方程式 ' + (i + 1))}
                   value={row.expression}
-                  placeholder="例如 壁厚 * 2"
+                  placeholder={ui('例如 壁厚 * 2')}
                   onChange={(e) => updateBinding(i, { expression: e.target.value })}
                 />
                 <button
@@ -209,7 +210,7 @@ export function ParameterDesign({ part, commit }: { part: Part; commit: (next: P
                     setParameters({ ...parameters, bindings: parameters.bindings.filter((_, j) => j !== i) })
                   }
                 >
-                  移除
+                  {ui('移除')}
                 </button>
               </div>
             )
@@ -219,21 +220,21 @@ export function ParameterDesign({ part, commit }: { part: Part; commit: (next: P
         <>
           <div className="param-row">
             <label>
-              当前配置
-              <select aria-label="当前配置" value={active} onChange={(e) => choose(e.target.value)}>
+              {ui('当前配置')}
+              <select aria-label={ui('当前配置')} value={active} onChange={(e) => choose(e.target.value)}>
                 {table.options.map((o) => (
-                  <option key={o.name}>{o.name}</option>
+                  <option key={o.name} value={o.name}>{ui(o.name)}</option>
                 ))}
               </select>
             </label>
             <input
-              aria-label="新配置名称"
-              placeholder="新配置名称"
+              aria-label={ui('新配置名称')}
+              placeholder={ui('新配置名称')}
               maxLength={32}
               value={newName}
               onChange={(e) => name(e.target.value)}
             />
-            <button onClick={addConfiguration}>复制为新配置</button>
+            <button onClick={addConfiguration}>{ui('复制为新配置')}</button>
             <button
               disabled={table.options.length < 2}
               onClick={() => {
@@ -243,13 +244,13 @@ export function ParameterDesign({ part, commit }: { part: Part; commit: (next: P
                 choose(next)
               }}
             >
-              移除此配置
+              {ui('移除此配置')}
             </button>
           </div>
           <label>
-            设计表特征{' '}
+            {ui('设计表特征')}{' '}
             <select
-              aria-label="设计表特征"
+              aria-label={ui('设计表特征')}
               value={featureId}
               onChange={(e) => setFeatureId(Number(e.target.value))}
             >
@@ -265,17 +266,17 @@ export function ParameterDesign({ part, commit }: { part: Part; commit: (next: P
               <table>
                 <thead>
                   <tr>
-                    <th>配置</th>
+                    <th>{ui('配置')}</th>
                     {keys.map((key) => (
                       <th key={key}>{labels[key] ?? key}</th>
                     ))}
-                    <th>压缩</th>
+                    <th>{ui('压缩')}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {table.options.map((option) => (
                     <tr key={option.name}>
-                      <th scope="row">{option.name}</th>
+                      <th scope="row">{ui(option.name)}</th>
                       {keys.map((key) => (
                         <td key={key}>
                           <input
@@ -283,7 +284,7 @@ export function ParameterDesign({ part, commit }: { part: Part; commit: (next: P
                             type="number"
                             step="any"
                             readOnly={bindings.has(key)}
-                            title={bindings.has(key) ? '方程式驱动' : undefined}
+                            title={ui(bindings.has(key) ? '方程式驱动' : undefined)}
                             value={
                               bindings.has(key)
                                 ? feature.p[key]
@@ -299,7 +300,7 @@ export function ParameterDesign({ part, commit }: { part: Part; commit: (next: P
                       <td>
                         <input
                           type="checkbox"
-                          aria-label={option.name + ' 压缩'}
+                          aria-label={ui(option.name + ' 压缩')}
                           checked={
                             option.values[feature.id] ? !!option.values[feature.id].off : !!feature.off
                           }
@@ -316,12 +317,12 @@ export function ParameterDesign({ part, commit }: { part: Part; commit: (next: P
       )}
       {error && (
         <p className="error" role="alert">
-          {error}
+          {ui(error)}
         </p>
       )}
       <div className="param-actions">
         <button className="primary" onClick={save}>
-          应用并重建
+          {ui('应用并重建')}
         </button>
       </div>
     </section>

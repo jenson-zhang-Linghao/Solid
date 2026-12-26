@@ -1,3 +1,4 @@
+import { ui } from './i18n'
 import { Slice, ArrowDownUp, ArrowDownWideNarrow, ChevronUp, ChevronDown, X, PenLine } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { loftIds, withLoftIds } from './project'
@@ -33,7 +34,7 @@ function Diagram({ plan, active, cut }: { plan: Loft; active: number; cut: boole
   const chosen = sections[active] ?? a
   return (
     <div className={cut ? 'loft-diagram subtract' : 'loft-diagram'}>
-      <svg viewBox="0 0 208 92" fill="none" role="img" aria-label="放样纵截面示意">
+      <svg viewBox="0 0 208 92" fill="none" role="img" aria-label={ui('放样纵截面示意')}>
         {[-1, 1].map((k) => (
           <polygon
             key={k}
@@ -64,7 +65,7 @@ function Diagram({ plan, active, cut }: { plan: Loft; active: number; cut: boole
       </svg>
       <div>
         <b>{size(chosen)}</b>
-        <span>距起点 {fmt(distances[active] ?? 0)} mm</span>
+        <span>{ui('距起点 ')}{fmt(distances[active] ?? 0)} mm</span>
       </div>
     </div>
   )
@@ -85,7 +86,7 @@ export function LoftHighlight({ engine, plan, active }: { engine: Engine; plan: 
     ty = y - 24
   const path = (pts: number[][]) => 'M' + pts.map((p) => p.join(',')).join('L') + 'Z'
   return (
-    <svg className="rubber loft-highlight" aria-label={'当前截面 ' + s.name}>
+    <svg className="rubber loft-highlight" aria-label={ui('当前截面 ' + s.name)}>
       <path
         d={path(outer) + (s.inner ? path(contour(true)) : '')}
         fillRule="evenodd"
@@ -99,7 +100,7 @@ export function LoftHighlight({ engine, plan, active }: { engine: Engine; plan: 
           <circle cx={x} cy={y} r="3.5" fill="#f18c20" stroke="white" />
           <rect x={tx} y={ty - 15} width={width} height="30" rx="6" fill="white" stroke="#ecb773" />
           <text x={tx + 11} y={ty + 4} fill="#374961" fontSize="12">
-            {active + 1} · {title}
+            {active + 1} · {ui(title)}
           </text>
           <text x={tx + width - 10} y={ty + 4} textAnchor="end" fontSize="12" fontWeight="600" fill="#b75a08">
             {size(s)}
@@ -164,7 +165,7 @@ export function LoftFields({
   const change = (key: string, n: number) => edit({ ...draft, p: { ...p, [key]: n } })
   const input = (key: string, title: string) => (
     <label>
-      {title}
+      {ui(title)}
       <span className="number">
         <input
           required
@@ -184,14 +185,14 @@ export function LoftFields({
   return (
     <div className="loft-fields">
       <div className="loft-head">
-        <strong>截面序列 · {ids.length}</strong>
-        <button type="button" title="按位置排序" onClick={() => edit(withLoftIds(draft, reorder(ids)))}>
+        <strong>{ui('截面序列 · ')}{ids.length}</strong>
+        <button type="button" title={ui('按位置排序')} onClick={() => edit(withLoftIds(draft, reorder(ids)))}>
           <ArrowDownWideNarrow size={14} />
-          排序
+          {ui('排序')}
         </button>
         <button
           type="button"
-          title="交换截面和直段"
+          title={ui('交换截面和直段')}
           onClick={() =>
             edit({
               ...withLoftIds(draft, ids.slice().reverse()),
@@ -200,7 +201,7 @@ export function LoftFields({
           }
         >
           <ArrowDownUp size={14} />
-          反转
+          {ui('反转')}
         </button>
       </div>
       <div className="loft-list">
@@ -217,12 +218,12 @@ export function LoftFields({
                 type="button"
                 className="loft-index"
                 onClick={() => selectSection(id)}
-                title={'查看' + name}
+                title={ui('查看' + name)}
               >
                 {i + 1}
               </button>
               <select
-                aria-label={i === 0 ? '起点截面' : i === ids.length - 1 ? '终点截面' : '中间截面 ' + i}
+                aria-label={ui(i === 0 ? '起点截面' : i === ids.length - 1 ? '终点截面' : '中间截面 ' + i)}
                 value={id}
                 onChange={(e) => {
                   const chosen = +e.target.value
@@ -241,16 +242,16 @@ export function LoftFields({
                     value={s.id}
                     disabled={disabled.has(s.id) || (s.id !== id && ids.includes(s.id))}
                   >
-                    {s.name}
+                    {ui(s.name)}
                   </option>
                 ))}
               </select>
-              <button type="button" title={'上移' + name} disabled={i === 0} onClick={() => move(i, -1)}>
+              <button type="button" title={ui('上移' + name)} disabled={i === 0} onClick={() => move(i, -1)}>
                 <ChevronUp size={15} />
               </button>
               <button
                 type="button"
-                title={'下移' + name}
+                title={ui('下移' + name)}
                 disabled={i === ids.length - 1}
                 onClick={() => move(i, 1)}
               >
@@ -258,7 +259,7 @@ export function LoftFields({
               </button>
               <button
                 type="button"
-                title={'移除' + name}
+                title={ui('移除' + name)}
                 disabled={ids.length === 2}
                 onClick={() =>
                   edit(
@@ -278,11 +279,11 @@ export function LoftFields({
       <div className="loft-add">
         <button type="button" disabled={!plan} onClick={() => plan && onDraw(plan)}>
           <PenLine size={14} />
-          绘制截面
+          {ui('绘制截面')}
         </button>
         {available.length > 0 && (
           <select
-            aria-label="添加已有草图"
+            aria-label={ui('添加已有草图')}
             value=""
             onChange={(e) => {
               const id = +e.target.value
@@ -293,11 +294,11 @@ export function LoftFields({
             }}
           >
             <option value="" disabled>
-              添加已有草图
+              {ui('添加已有草图')}
             </option>
             {available.map((s) => (
               <option key={s.id} value={s.id}>
-                {s.name}
+                {ui(s.name)}
               </option>
             ))}
           </select>
@@ -306,11 +307,11 @@ export function LoftFields({
       {preview ? (
         <Diagram plan={preview} active={active} cut={cut} />
       ) : (
-        <div className="loft-diagram">请检查截面顺序与参数</div>
+        <div className="loft-diagram">{ui('请检查截面顺序与参数')}</div>
       )}
       {cut && (
         <label>
-          切除范围
+          {ui('切除范围')}
           <select
             value={draft.through ? 'through' : 'limited'}
             onChange={(e) => {
@@ -323,14 +324,14 @@ export function LoftFields({
               })
             }}
           >
-            <option value="limited">按截面限定</option>
-            <option value="through">贯穿全部</option>
+            <option value="limited">{ui('按截面限定')}</option>
+            <option value="through">{ui('贯穿全部')}</option>
           </select>
         </label>
       )}
       {plan?.drawnBore ? (
         <p className="sweep-note">
-          {ids.length === 2 ? '内壁由两张草图的同心圆定义。' : '内壁由各截面的同心圆定义。'}
+          {ui(ids.length === 2 ? '内壁由两张草图的同心圆定义。' : '内壁由各截面的同心圆定义。')}
         </p>
       ) : (
         <div className="finish-mode">
@@ -343,7 +344,7 @@ export function LoftFields({
               change('wall', 0)
             }}
           >
-            {cut ? '整截面切除' : '实心'}
+            {ui(cut ? '整截面切除' : '实心')}
           </button>
           <button
             type="button"
@@ -358,28 +359,28 @@ export function LoftFields({
                 )
             }}
           >
-            {cut ? '环形切除' : '薄壁'}
+            {ui(cut ? '环形切除' : '薄壁')}
           </button>
         </div>
       )}
-      {p.wall !== 0 && input('wall', cut ? '环形宽度' : '截面壁厚')}
+      {ui(p.wall !== 0 && input('wall', cut ? '环形宽度' : '截面壁厚'))}
       {!draft.through && (
         <>
-          {input('inlet', cut ? '起点延伸' : '起点直段')}
-          {input('outlet', cut ? '终点延伸' : '终点直段')}
+          {ui(input('inlet', cut ? '起点延伸' : '起点直段'))}
+          {ui(input('outlet', cut ? '终点延伸' : '终点直段'))}
         </>
       )}
       {cut && (
         <div className="cut-inspector">
           <button type="button" aria-pressed={section} onClick={onSection}>
             <Slice size={15} />
-            {section ? '关闭轴向剖视' : '轴向剖视'}
+            {ui(section ? '关闭轴向剖视' : '轴向剖视')}
           </button>
           <div>
-            截面间距<b>{plan ? fmt(plan.height) + ' mm' : '—'}</b>
+            {ui('截面间距')}<b>{plan ? fmt(plan.height) + ' mm' : '—'}</b>
           </div>
-          <div title="网格预览估算，仅此特征，不含阵列副本">
-            单次移除体积
+          <div title={ui('网格预览估算，仅此特征，不含阵列副本')}>
+            {ui('单次移除体积')}
             <b>
               {cutReport
                 ? '≈ ' + cutReport.removed.toLocaleString('zh-CN', { maximumFractionDigits: 2 }) + ' mm³'
@@ -391,26 +392,26 @@ export function LoftFields({
       {!cut && plan && (
         <div className="sweep-report">
           <div>
-            起止间距<b>{fmt(plan.height)} mm</b>
+            {ui('起止间距')}<b>{fmt(plan.height)} mm</b>
           </div>
           <div>
-            端部偏距<b>{fmt(plan.eccentricity)} mm</b>
+            {ui('端部偏距')}<b>{fmt(plan.eccentricity)} mm</b>
           </div>
           <div>
-            轴向总长<b>{fmt(plan.height + p.inlet + p.outlet)} mm</b>
+            {ui('轴向总长')}<b>{fmt(plan.height + p.inlet + p.outlet)} mm</b>
           </div>
         </div>
       )}
       {cut ? (
         <p className="sweep-note">
-          {draft.through
+          {ui(draft.through
             ? '沿两端截面等尺寸延伸，贯穿当前实体。'
-            : '切除止于两端截面及延伸段。调节终点草图偏移可改变孔深。'}
+            : '切除止于两端截面及延伸段。调节终点草图偏移可改变孔深。')}
         </p>
       ) : (
         <p className="sweep-note">
-          返回设计树，双击草图调整截面。
-          {p.wall !== 0 ? '壁厚在截面内测量。' : '支持平行平面上的圆、矩形或同心圆环。'}
+          {ui('返回设计树，双击草图调整截面。')}
+          {ui(p.wall !== 0 ? '壁厚在截面内测量。' : '支持平行平面上的圆、矩形或同心圆环。')}
         </p>
       )}
     </div>

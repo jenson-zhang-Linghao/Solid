@@ -1,3 +1,4 @@
+import { formatMessage, ui } from './i18n'
 import { useState, type KeyboardEvent } from 'react'
 import {
   isCircular,
@@ -59,12 +60,12 @@ export function DrawingDimensionsEditor({
   )
   return (
     <>
-      <h3>关联尺寸</h3>
+      <h3>{ui('关联尺寸')}</h3>
       <div className="drawing-row">
         <label>
-          标注类型
+          {ui('标注类型')}
           <select
-            aria-label="标注类型"
+            aria-label={ui('标注类型')}
             value={kind}
             onChange={(e) => {
               setKind(e.target.value as DimensionKind)
@@ -73,15 +74,15 @@ export function DrawingDimensionsEditor({
           >
             {Object.entries(dimensionNames).map(([key, text]) => (
               <option key={key} value={key}>
-                {text}
+                {ui(text)}
               </option>
             ))}
           </select>
         </label>
         <label>
-          标注视图
+          {ui('标注视图')}
           <select
-            aria-label="标注视图"
+            aria-label={ui('标注视图')}
             value={view}
             onChange={(e) => {
               setView(e.target.value as Orthographic)
@@ -90,21 +91,21 @@ export function DrawingDimensionsEditor({
           >
             {drawingViews.map((option) => (
               <option key={option} value={option}>
-                {viewNames[option]}
+                {ui(viewNames[option])}
               </option>
             ))}
           </select>
         </label>
       </div>
       <label>
-        尺寸引用 A
+        {ui('尺寸引用 A')}
         <select
-          aria-label="尺寸引用 A"
+          aria-label={ui('尺寸引用 A')}
           value={first ? a : ''}
           onChange={(e) => setA(e.target.value)}
           disabled={!choices.length}
         >
-          <option value="">{choices.length ? '选择关联边' : '当前视图没有适用引用'}</option>
+          <option value="">{ui(choices.length ? '选择关联边' : '当前视图没有适用引用')}</option>
           {choices.map((item) => (
             <option key={refOption(item.ref)} value={refOption(item.ref)}>
               {item.label}
@@ -114,14 +115,14 @@ export function DrawingDimensionsEditor({
       </label>
       {kind !== 'radius' && (
         <label>
-          尺寸引用 B
+          {ui('尺寸引用 B')}
           <select
-            aria-label="尺寸引用 B"
+            aria-label={ui('尺寸引用 B')}
             value={second ? b : ''}
             onChange={(e) => setB(e.target.value)}
             disabled={!choices.length}
           >
-            <option value="">{kind === 'linear' ? '沿用 A 边，测两端间距' : '选择第二条直边'}</option>
+            <option value="">{ui(kind === 'linear' ? '沿用 A 边，测两端间距' : '选择第二条直边')}</option>
             {choices.map((item) => (
               <option key={refOption(item.ref)} value={refOption(item.ref)}>
                 {item.label}
@@ -138,7 +139,7 @@ export function DrawingDimensionsEditor({
           if (draft) change([...annotations, draft])
         }}
       >
-        添加{dimensionNames[kind]}标注
+        {formatMessage('添加{0}标注', ui(dimensionNames[kind]).toLowerCase())}
       </button>
       {targets && !!lost.length && (
         <button
@@ -149,7 +150,7 @@ export function DrawingDimensionsEditor({
               ?.focus()
           }
         >
-          定位失联尺寸（{lost.length}）
+          {ui('定位失联尺寸（')}{lost.length}）
         </button>
       )}
       {annotations.map((entry, index) => {
@@ -170,7 +171,7 @@ export function DrawingDimensionsEditor({
           const title = '重选引用 ' + side.toUpperCase()
           return (
             <label>
-              {title}
+              {ui(title)}
               <select
                 aria-label={name + ' ' + title}
                 value={current ? key : ''}
@@ -183,11 +184,11 @@ export function DrawingDimensionsEditor({
               >
                 {!current && (
                   <option value="" disabled>
-                    {targets ? '引用失联 · 请重选' : '正在加载引用'}
+                    {ui(targets ? '引用失联 · 请重选' : '正在加载引用')}
                   </option>
                 )}
                 {current && !items.some((item) => refOption(item.ref) === key) && (
-                  <option value={key}>{current.label}</option>
+                  <option value={key}>{ui(current.label)}</option>
                 )}
                 {items.map((item) => (
                   <option key={refOption(item.ref)} value={refOption(item.ref)}>
@@ -201,15 +202,15 @@ export function DrawingDimensionsEditor({
         return (
           <fieldset key={index}>
             <legend>
-              {name} · {viewNames[annotation.view]}
+              {ui(name)} · {ui(viewNames[annotation.view])}
             </legend>
             {result?.issue && (
               <small className="error" role="status">
-                {result.issue}
+                {ui(result.issue)}
               </small>
             )}
             {geometry && (
-              <output aria-label={name + ' 数值'}>
+              <output aria-label={ui(name + ' 数值')}>
                 {+geometry.value.toFixed(4)} {geometry.kind === 'angle' ? '°' : 'mm'}
               </output>
             )}
@@ -219,9 +220,9 @@ export function DrawingDimensionsEditor({
               <div className="drawing-row">
                 {annotation.ends.map((end, i) => (
                   <label key={i}>
-                    端点 {i ? 'B' : 'A'}
+                    {ui('端点 ')}{i ? 'B' : 'A'}
                     <select
-                      aria-label={name + ' 端点 ' + (i ? 'B' : 'A')}
+                      aria-label={ui(name + ' 端点 ' + (i ? 'B' : 'A'))}
                       value={end}
                       onChange={(e) => {
                         const ends = [...annotation.ends] as typeof annotation.ends
@@ -229,8 +230,8 @@ export function DrawingDimensionsEditor({
                         update({ ...annotation, ends })
                       }}
                     >
-                      <option value={0}>起端</option>
-                      <option value={1}>远端</option>
+                      <option value={0}>{ui('起端')}</option>
+                      <option value={1}>{ui('远端')}</option>
                     </select>
                   </label>
                 ))}
@@ -243,7 +244,7 @@ export function DrawingDimensionsEditor({
                   checked={annotation.supplementary}
                   onChange={(e) => update({ ...annotation, supplementary: e.target.checked })}
                 />
-                标注补角
+                {ui('标注补角')}
               </label>
             )}
             <div className="drawing-row">
@@ -251,7 +252,7 @@ export function DrawingDimensionsEditor({
                 const title = '位置 ' + (i ? 'Y' : 'X')
                 return (
                   <label key={i}>
-                    {title}（mm）
+                    {ui(title)}（mm）
                     <input
                       key={n}
                       aria-label={name + ' ' + title}
@@ -277,7 +278,7 @@ export function DrawingDimensionsEditor({
               })}
             </div>
             <button type="button" onClick={() => change(annotations.filter((_, i) => i !== index))}>
-              移除标注
+              {ui('移除标注')}
             </button>
           </fieldset>
         )

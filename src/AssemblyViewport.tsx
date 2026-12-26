@@ -1,3 +1,4 @@
+import { ui } from './i18n'
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { Focus, Home, Move, Orbit, Rotate3D } from 'lucide-react'
 import { Engine } from './engine'
@@ -129,42 +130,42 @@ export function AssemblyViewport({
     else if (!drag.moved && commit) select(drag.id)
   }
   return (
-    <section className="assembly-scene" aria-label="装配三维视口">
+    <section className="assembly-scene" aria-label={ui('装配三维视口')}>
       <div className="assembly-view-tools">
         <button
-          title="旋转视图"
-          aria-label="旋转视图"
+          title={ui('旋转视图')}
+          aria-label={ui('旋转视图')}
           aria-pressed={mode === 'orbit'}
           onClick={() => setMode('orbit')}
         >
           <Orbit size={17} />
         </button>
         <button
-          title="拖动平移实例"
-          aria-label="拖动平移实例"
+          title={ui('拖动平移实例')}
+          aria-label={ui('拖动平移实例')}
           aria-pressed={mode === 'move'}
           onClick={() => setMode('move')}
         >
           <Move size={17} />
         </button>
         <button
-          title="拖动旋转实例"
-          aria-label="拖动旋转实例"
+          title={ui('拖动旋转实例')}
+          aria-label={ui('拖动旋转实例')}
           aria-pressed={mode === 'spin'}
           onClick={() => setMode('spin')}
         >
           <Rotate3D size={17} />
         </button>
         <i />
-        <button title="适合窗口" aria-label="适合窗口" onClick={() => engine.current?.fit()}>
+        <button title={ui('适合窗口')} aria-label={ui('适合窗口')} onClick={() => engine.current?.fit()}>
           <Focus size={17} />
         </button>
-        <button title="等轴测" aria-label="等轴测" onClick={() => engine.current?.view('等轴测')}>
+        <button title={ui('等轴测')} aria-label={ui('等轴测')} onClick={() => engine.current?.view('等轴测')}>
           <Home size={17} />
         </button>
-        <select aria-label="装配视图方向" value="" onChange={(e) => engine.current?.view(e.target.value)}>
+        <select aria-label={ui('装配视图方向')} value="" onChange={(e) => engine.current?.view(e.target.value)}>
           <option value="" disabled>
-            视角
+            {ui('视角')}
           </option>
           {['前视', '后视', '左视', '右视', '上视', '下视'].map((v) => (
             <option key={v}>{v}</option>
@@ -181,9 +182,9 @@ export function AssemblyViewport({
         onLostPointerCapture={() => release(false)}
       />
       {!scene.shape.pos.length && (
-        <div className="assembly-empty">插入零件，或打开支座、轴套与导向轴示例。</div>
+        <div className="assembly-empty">{ui('插入零件，或打开支座、轴套与导向轴示例。')}</div>
       )}
-      <small className="assembly-backend">{backend || '正在初始化三维视口…'}</small>
+      <small className="assembly-backend">{ui(backend || '正在初始化三维视口…')}</small>
     </section>
   )
 }

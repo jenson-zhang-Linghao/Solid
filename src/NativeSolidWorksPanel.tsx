@@ -1,3 +1,4 @@
+import { ui } from './i18n'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   Boxes,
@@ -169,20 +170,20 @@ export function NativeSolidWorksPanel({
       <section>
         <h3>
           <FolderOpen />
-          原生文件
+          {ui('原生文件')}
         </h3>
         <p>
-          {available === undefined
+          {ui(available === undefined
             ? '正在检测本机桌面桥接器…'
             : available
               ? '本机 Windows 桥接器已启用。装配或工程图可同时选择所需的引用零件。'
-              : '本机桌面桥接器未启用。可在安装了 SolidWorks 的 Windows 电脑生成交换包，再在此打开。'}
+              : '本机桌面桥接器未启用。可在安装了 SolidWorks 的 Windows 电脑生成交换包，再在此打开。')}
         </p>
         <label>
-          主文件
+          {ui('主文件')}
           <input
             type="file"
-            aria-label="SolidWorks 主文件"
+            aria-label={ui('SolidWorks 主文件')}
             accept={acceptNative}
             disabled={busy}
             onChange={(e) => {
@@ -192,16 +193,16 @@ export function NativeSolidWorksPanel({
             }}
           />
         </label>
-        {root && <small className="native-filename">{root.name}</small>}
+        {root && <small className="native-filename">{ui(root.name)}</small>}
         {root && nativeType(root.name) !== 'sldprt' && (
           <label>
-            依赖零件与子装配
+            {ui('依赖零件与子装配')}
             <input
               type="file"
               multiple
               accept=".sldprt,.sldasm"
               disabled={busy}
-              aria-label="SolidWorks 依赖"
+              aria-label={ui('SolidWorks 依赖')}
               onChange={(e) => {
                 setDependencies(Array.from(e.target.files ?? []))
                 setError('')
@@ -211,21 +212,21 @@ export function NativeSolidWorksPanel({
         )}
         <button className="primary" disabled={!available || !root || busy} onClick={convert}>
           {busy ? <LoaderCircle className="native-spin" size={17} /> : <FileBox size={17} />}
-          {busy ? '正在读取…' : '导入原生文件'}
+          {ui(busy ? '正在读取…' : '导入原生文件')}
         </button>
       </section>
       <section>
         <h3>
           <FileBox />
-          SolidWorks 交换包
+          {ui('SolidWorks 交换包')}
         </h3>
-        <p>打开从本机桥接器保存的交换包。几何、装配层级和图纸均在浏览器中读取。</p>
+        <p>{ui('打开从本机桥接器保存的交换包。几何、装配层级和图纸均在浏览器中读取。')}</p>
         <label>
-          交换包
+          {ui('交换包')}
           <input
             type="file"
             accept=".solidworks.json,.json"
-            aria-label="SolidWorks 交换包"
+            aria-label={ui('SolidWorks 交换包')}
             disabled={busy}
             onChange={async (e) => {
               const file = e.currentTarget.files?.[0]
@@ -246,7 +247,7 @@ export function NativeSolidWorksPanel({
       </section>
       {error && (
         <p className="native-error" role="alert">
-          {error}
+          {ui(error)}
         </p>
       )}
     </div>
@@ -287,24 +288,24 @@ function ImportedNative({
           </strong>
           {(source.configuration || source.version) && (
             <small>
-              {[
+              {ui([
                 source.configuration && '配置 ' + source.configuration,
                 source.version && 'SolidWorks ' + source.version,
               ]
                 .filter(Boolean)
-                .join(' · ')}
+                .join(' · '))}
             </small>
           )}
         </div>
         <div className="native-actions">
           <button onClick={another}>
             <FolderOpen size={16} />
-            另选文件
+            {ui('另选文件')}
           </button>
           {stepFile && (
             <button onClick={() => downloadBlob(stepFile, stepFile.name)}>
               <Download size={16} />
-              下载精确 STEP
+              {ui('下载精确 STEP')}
             </button>
           )}
           <button
@@ -324,14 +325,14 @@ function ImportedNative({
             }
           >
             <Download size={16} />
-            保存交换包
+            {ui('保存交换包')}
           </button>
         </div>
       </header>
       {!!warnings.length && (
         <div className="native-warnings" role="status">
           {warnings.map((warning, i) => (
-            <p key={i}>{warning}</p>
+            <p key={i}>{ui(warning)}</p>
           ))}
         </div>
       )}
@@ -361,7 +362,7 @@ function ImportedNative({
                 onImport={(p) => onImport({ ...p, name: p.name.slice(0, 120), nativeSource: source })}
               />
             ) : (
-              <p className="native-empty">此交换包包含装配层级。可在补齐缺失引用后重新导出几何。</p>
+              <p className="native-empty">{ui('此交换包包含装配层级。可在补齐缺失引用后重新导出几何。')}</p>
             )}
           </div>
         </div>
@@ -439,14 +440,14 @@ function EditableAssembly({
   return (
     <details className="native-editable">
       <summary>
-        可编辑装配 · {plan.parts.length - plan.gaps.length} / {plan.parts.length} 个实例已绑定 STEP
+        {ui('可编辑装配 · ')}{plan.parts.length - plan.gaps.length} / {plan.parts.length}{ui(' 个实例已绑定 STEP')}
       </summary>
       {target && (
         <>
-          <p>选择当前配置在组件自身坐标系导出的 STEP。</p>
+          <p>{ui('选择当前配置在组件自身坐标系导出的 STEP。')}</p>
           <div className="native-actions">
             <label>
-              待绑定实例
+              {ui('待绑定实例')}
               <select
                 value={target.id}
                 onChange={(e) => {
@@ -464,7 +465,7 @@ function EditableAssembly({
               </select>
             </label>
             <label>
-              组件 STEP
+              {ui('组件 STEP')}
               <input
                 type="file"
                 accept=".step,.stp"
@@ -485,7 +486,7 @@ function EditableAssembly({
                 disabled={busy}
                 onChange={(e) => setRepeat(e.target.checked)}
               />
-              同时绑定文件名与配置相同的 {peers.length} 个实例
+              {ui('同时绑定文件名与配置相同的 ')}{peers.length}{ui(' 个实例')}
             </label>
           )}
         </>
@@ -497,7 +498,7 @@ function EditableAssembly({
           onClick={convert}
         >
           <Boxes size={16} />
-          转入可编辑装配
+          {ui('转入可编辑装配')}
         </button>
         {definitions.length > 0 && (
           <button
@@ -508,14 +509,14 @@ function EditableAssembly({
               setStatus('')
             }}
           >
-            撤销最后一项 STEP 绑定
+            {ui('撤销最后一项 STEP 绑定')}
           </button>
         )}
       </div>
-      {status && <p role="status">{status}</p>}
+      {status && <p role="status">{ui(status)}</p>}
       {error && (
         <p className="native-error" role="alert">
-          {error}
+          {ui(error)}
         </p>
       )}
     </details>
@@ -545,7 +546,7 @@ function ComponentTree({ components }: { components: NativeComponent[] }) {
               <div className="native-node">
                 {nested ? (
                   <button
-                    aria-label={(open ? '折叠 ' : '展开 ') + node.name}
+                    aria-label={ui((open ? '折叠 ' : '展开 ') + node.name)}
                     aria-expanded={open}
                     onClick={() =>
                       expand((old) => (open ? old.filter((id) => id !== node.id) : [...old, node.id]))
@@ -556,10 +557,10 @@ function ComponentTree({ components }: { components: NativeComponent[] }) {
                 ) : (
                   <span className="native-node-indent" />
                 )}
-                <button title={node.name} aria-pressed={selected === node.id} onClick={() => select(node.id)}>
+                <button title={ui(node.name)} aria-pressed={selected === node.id} onClick={() => select(node.id)}>
                   {node.kind === 'assembly' ? <Boxes size={15} /> : <FileBox size={15} />}
-                  <span>{node.name}</span>
-                  {node.state !== 'resolved' && <small>{componentStates[node.state]}</small>}
+                  <span>{ui(node.name)}</span>
+                  {node.state !== 'resolved' && <small>{ui(componentStates[node.state])}</small>}
                 </button>
               </div>
               {open && branch(node.id)}
@@ -573,22 +574,22 @@ function ComponentTree({ components }: { components: NativeComponent[] }) {
     <aside className="native-sidebar">
       <h3>
         <Boxes size={17} />
-        装配层级 <small>{components.length} 个组件</small>
+        {ui('装配层级 ')}<small>{components.length}{ui(' 个组件')}</small>
       </h3>
-      <nav className="native-tree" aria-label="SolidWorks 装配层级">
+      <nav className="native-tree" aria-label={ui('SolidWorks 装配层级')}>
         {branch(0)}
       </nav>
       {current && (
         <dl className="native-details">
-          <dt>文件</dt>
-          <dd>{current.file || '嵌入组件'}</dd>
-          <dt>配置</dt>
+          <dt>{ui('文件')}</dt>
+          <dd>{ui(current.file || '嵌入组件')}</dd>
+          <dt>{ui('配置')}</dt>
           <dd>{current.configuration || '—'}</dd>
-          <dt>状态</dt>
-          <dd>{componentStates[current.state]}</dd>
+          <dt>{ui('状态')}</dt>
+          <dd>{ui(componentStates[current.state])}</dd>
           {current.transform && (
             <>
-              <dt>根装配坐标</dt>
+              <dt>{ui('根装配坐标')}</dt>
               <dd>{current.transform.slice(9, 12).map(format).join(' / ')} mm</dd>
             </>
           )}
@@ -616,32 +617,32 @@ function NativeDrawing({ document }: { document: Extract<NativeDocument, { type:
       <aside className="native-sidebar">
         <h3>
           <FileText size={17} />
-          图纸 <small>{document.sheets.length} 张</small>
+          {ui('图纸 ')}<small>{document.sheets.length}{ui(' 张')}</small>
         </h3>
-        <div className="native-sheets" role="group" aria-label="工程图图纸">
+        <div className="native-sheets" role="group" aria-label={ui('工程图图纸')}>
           {document.sheets.map((s, i) => (
             <button key={s.name} aria-pressed={i === page} onClick={() => setPage(i)}>
               <FileText size={15} />
-              {s.name}
+              {ui(s.name)}
             </button>
           ))}
         </div>
         <dl className="native-details">
-          <dt>纸张</dt>
+          <dt>{ui('纸张')}</dt>
           <dd>
             {format(sheet.width)} × {format(sheet.height)} mm
           </dd>
-          <dt>比例</dt>
+          <dt>{ui('比例')}</dt>
           <dd>{sheet.scale.map(format).join('∶')}</dd>
         </dl>
         <DimensionText dimensions={sheet.dimensions} />
         {sheet.views.length > 0 && (
-          <ul className="native-views" aria-label="当前图纸视图">
+          <ul className="native-views" aria-label={ui('当前图纸视图')}>
             {sheet.views.map((view, i) => (
               <li key={i}>
-                <strong>{view.name}</strong>
+                <strong>{ui(view.name)}</strong>
                 <span>
-                  {[view.model, view.configuration, '比例 ' + format(view.scale)].filter(Boolean).join(' · ')}
+                  {ui([view.model, view.configuration, '比例 ' + format(view.scale)].filter(Boolean).join(' · '))}
                 </span>
                 <DimensionText dimensions={view.dimensions} />
               </li>
@@ -653,15 +654,15 @@ function NativeDrawing({ document }: { document: Extract<NativeDocument, { type:
         <div className="native-actions">
           {pdf && (
             <a href={pdf + '#page=' + (page + 1)} target="_blank" rel="noopener noreferrer">
-              在新标签打开 PDF
+              {ui('在新标签打开 PDF')}
             </a>
           )}
           <button onClick={() => downloadBlob(blob, name)}>
             <Download size={16} />
-            下载工程图 PDF
+            {ui('下载工程图 PDF')}
           </button>
         </div>
-        {pdf && <iframe title="SolidWorks 工程图 PDF" src={pdf + '#page=' + (page + 1)} />}
+        {pdf && <iframe title={ui('SolidWorks 工程图 PDF')} src={pdf + '#page=' + (page + 1)} />}
       </section>
     </div>
   )
@@ -672,9 +673,9 @@ function DimensionText({ dimensions }: { dimensions?: string[][] }) {
   if (!dimensions?.length) return null
   return (
     <details className="native-dimensions" onToggle={(e) => show(e.currentTarget.open)}>
-      <summary>尺寸文字（{dimensions.length}）</summary>
+      <summary>{ui('尺寸文字（')}{dimensions.length}）</summary>
       {open && (
-        <ul aria-label="原尺寸文字">
+        <ul aria-label={ui('原尺寸文字')}>
           {dimensions.map(
             ([value, upper, lower, other, otherUpper, otherLower, prefix, suffix, top, bottom], i) => (
               <li key={i}>

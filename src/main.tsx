@@ -1,3 +1,5 @@
+import { ui, useLanguage } from './i18n'
+import { LanguagePicker } from './LanguagePicker'
 import recessCase from '../examples/recess-case.json'
 import bodyPair from '../examples/body-pair.json'
 import recessCap from '../examples/recess-cap.json'
@@ -403,6 +405,7 @@ type WorkspaceProps = {
   suspended?: boolean
 }
 function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembly, suspended }: WorkspaceProps) {
+  const language = useLanguage()
   const [stepFile, setStepFile] = useState<File>()
   const [nativeFile, setNativeFile] = useState<File>()
   const [documentPart, setPart] = useState(() => restoredDraft && !isAssembly(restoredDraft.document) ?
@@ -425,7 +428,7 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
     return () => window.removeEventListener('beforeunload', warn)
   }, [cloudDirty])
   function canSwitch() {
-    return !cloudDirty || window.confirm('当前云端工作副本有未提交的修改。确定要切换工程吗？')
+    return !cloudDirty || window.confirm(ui('当前云端工作副本有未提交的修改。确定要切换工程吗？'))
   }
   const [position, seek] = useState<number>()
   const rolled = position !== undefined
@@ -777,7 +780,9 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
     localWrites.current = write.catch(() => {})
   }
   useEffect(() => {
-    document.title = part.name + ' · Solid'
+    if (!suspended) document.title = ui(part.name) + ' · Solid'
+  }, [language, part.name, suspended])
+  useEffect(() => {
     try {
       localStorage.setItem(preferenceKey, JSON.stringify(prefs))
     } catch {
@@ -1909,11 +1914,10 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
     selectFeature(next.length === 1 && next[0].kind === 'face' ? Math.max(0, next[0].owner) : 0)
     coord(hit.point.toArray())
   }
-  const commands = Object.keys(toolNames).filter(
-    (k) =>
-      toolNames[k].includes(query) ||
-      k.toLowerCase().includes(query.toLowerCase()) ||
-      (k === 'studio' && '产品图 png'.includes(query.toLowerCase())),
+  const normalizedQuery = query.trim().toLowerCase()
+  const commands = Object.keys(toolNames).filter((k) =>
+    [ui(toolNames[k]), toolNames[k], k, k === 'studio' ? ui('产品图 png') : '']
+      .some((label) => label.toLowerCase().includes(normalizedQuery)),
   )
   const active = (k: string) =>
     (mode === k && !(k === 'select' && draft)) ||
@@ -2024,15 +2028,15 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
           ) : (
             <Icon k={k} size={19} />
           )}
-          <span className="label">{label}</span>
+          <span className="label">{ui(label)}</span>
           {pattern && !graph.disabled.has(id) && (
-            <span className="rib-badge" title="阵列中实际生成的加强筋数量">
+            <span className="rib-badge" title={ui('阵列中实际生成的加强筋数量')}>
               ×{pattern.count - pattern.skip.length}
             </span>
           )}
           {f && graph.disabled.has(id) && (
             <span className="state-tag" title={graph.blocked.get(id)}>
-              {f.needsSource ? '待修复' : f.off ? '已压缩' : '联动停用'}
+              {ui(f.needsSource ? '待修复' : f.off ? '已压缩' : '联动停用')}
             </span>
           )}
           {f && id === selected && !rolled && !draft && (
@@ -2040,7 +2044,7 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
               <button
                 type="button"
                 className="rowact"
-                title="上移特征"
+                title={ui('上移特征')}
                 disabled={part.features[0]?.id === id}
                 onClick={(e) => {
                   e.stopPropagation()
@@ -2052,7 +2056,7 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
               <button
                 type="button"
                 className="rowact"
-                title="下移特征"
+                title={ui('下移特征')}
                 disabled={part.features.at(-1)?.id === id}
                 onClick={(e) => {
                   e.stopPropagation()
@@ -2092,7 +2096,7 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
           (f ? (
             <button className="child" onClick={() => editFeature(f)}>
               <Icon k="sketch" size={15} />
-              草图
+              {ui('草图')}
               {
                 part.features.filter(
                   (v) =>
@@ -2125,18 +2129,18 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
   const tree = (
     <>
       <div className="side-title">
-        <strong>设计树</strong>
+        <strong>{ui('设计树')}</strong>
         <span className="grow" />
-        <button title="折叠所有特征" onClick={() => expand([-1])}>
+        <button title={ui('折叠所有特征')} onClick={() => expand([-1])}>
           <ChevronsDownUp />
         </button>
-        <button title="隐藏设计树" onClick={() => sidebar(false)}>
+        <button title={ui('隐藏设计树')} onClick={() => sidebar(false)}>
           <PanelLeftClose />
         </button>
       </div>
       <div className="filter">
         <Search size={15} />
-        <input placeholder="过滤设计树" value={filter} onChange={(e) => filterBy(e.target.value)} />
+        <input placeholder={ui('过滤设计树')} value={filter} onChange={(e) => filterBy(e.target.value)} />
         {filter && (
           <button onClick={() => filterBy('')}>
             <X size={14} />
@@ -2148,14 +2152,14 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
           {row(-1, 'partBox', part.name)}
           {(open.includes(-1) || filter) && (
             <div className="branch">
-              {row(-5, 'folder', '实体 (' + shape.solids + ')', true)}
+              {ui(row(-5, 'folder', '实体 (' + shape.solids + ')', true))}
               {row(-3, 'material', materials[part.material].name, true)}
               {planes.map((label, i) => row(-10 - i, 'plane' + i, label, true))}
-              {row(-4, 'origin', '原点', true)}
+              {ui(row(-4, 'origin', '原点', true))}
               {part.features.map((f) => row(f.id, f.kind, f.name, true, f))}
               {!filter && (
                 <>
-                  <div className="rollback" title="当前特征位置">
+                  <div className="rollback" title={ui('当前特征位置')}>
                     <span />
                   </div>
                   {tail.map((f) => (
@@ -2163,10 +2167,10 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
                       className="later-row"
                       key={f.id}
                       onClick={() => rollTo(documentPart.features.indexOf(f) + 1)}
-                      title={'前进到 ' + f.name}
+                      title={ui('前进到 ' + f.name)}
                     >
                       <Icon k={f.kind} size={18} />
-                      {f.name}
+                      {ui(f.name)}
                     </button>
                   ))}
                 </>
@@ -2176,24 +2180,24 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
         </div>
         {chosen && (parents.length > 0 || children.length > 0 || graph.blocked.has(chosen.id)) && (
           <div ref={linksPanel} className="links">
-            <strong>特征关联</strong>
+            <strong>{ui('特征关联')}</strong>
             {graph.blocked.has(chosen.id) && <p>{graph.blocked.get(chosen.id)}</p>}
             {parents.length > 0 && (
               <div>
-                依赖于
+                {ui('依赖于')}
                 {parents.map((f) => (
                   <button key={f.id} onClick={() => select(f.id)}>
-                    {f.name}
+                    {ui(f.name)}
                   </button>
                 ))}
               </div>
             )}
             {children.length > 0 && (
               <div>
-                影响
+                {ui('影响')}
                 {children.map((f) => (
                   <button key={f.id} onClick={() => select(f.id)}>
-                    {f.name}
+                    {ui(f.name)}
                   </button>
                 ))}
               </div>
@@ -2204,27 +2208,27 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
       {!!documentPart.features.length && (
         <div className={'history-control ' + (rolled ? 'active' : '')}>
           <div>
-            <strong>特征历史</strong>
+            <strong>{ui('特征历史')}</strong>
             {chosen && !rolled && !!(parents.length + children.length) && (
               <button onClick={() => linksPanel.current?.scrollIntoView({ block: 'nearest' })}>
-                关联 {parents.length + children.length}
+                {ui('关联 ')}{parents.length + children.length}
               </button>
             )}
             <span className="grow" />
             {part.features.length} / {documentPart.features.length}
-            {rolled && <button onClick={() => rollTo(documentPart.features.length)}>回到末尾</button>}
+            {rolled && <button onClick={() => rollTo(documentPart.features.length)}>{ui('回到末尾')}</button>}
           </div>
           <input
             type="range"
-            aria-label="特征历史"
-            title="拖动回退，可在此位置插入特征"
+            aria-label={ui('特征历史')}
+            title={ui('拖动回退，可在此位置插入特征')}
             min={0}
             max={documentPart.features.length}
             step={1}
             value={part.features.length}
             onChange={(e) => rollTo(+e.target.value)}
           />
-          {rolled && <small>在此处插入 · 将检查后续 {tail.length} 个特征</small>}
+          {rolled && <small>{ui('在此处插入 · 将检查后续 ')}{tail.length}{ui(' 个特征')}</small>}
         </div>
       )}
     </>
@@ -2246,19 +2250,19 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
     >
       <div className="side-title">
         <Icon k={draft.kind} size={21} />
-        <strong>{draft.name}</strong>
+        <strong>{ui(draft.name)}</strong>
         <span className="grow" />
         <button type="button" onClick={close}>
           <X />
         </button>
       </div>
       <div className="fields">
-        <h4>{draft.imported ? 'STEP 基体' : '特征参数'}</h4>
+        <h4>{ui(draft.imported ? 'STEP 基体' : '特征参数')}</h4>
         {draft.imported && (
           <>
-            <p>原始实体 · {draft.imported.faces} 个面</p>
-            <p>体积 {draft.imported.volume.toLocaleString('zh-CN', { maximumFractionDigits: 4 })} mm³</p>
-            <p>源文件已随工程保存。原始特征历史不可编辑，可在外侧平面上添加草图或孔。</p>
+            <p>{ui('原始实体 · ')}{draft.imported.faces}{ui(' 个面')}</p>
+            <p>{ui('体积 ')}{draft.imported.volume.toLocaleString('zh-CN', { maximumFractionDigits: 4 })} mm³</p>
+            <p>{ui('源文件已随工程保存。原始特征历史不可编辑，可在外侧平面上添加草图或孔。')}</p>
             <button
               type="button"
               className="repair"
@@ -2272,7 +2276,7 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
                 setTimeout(() => URL.revokeObjectURL(a.href), 2000)
               }}
             >
-              提取源 STEP
+              {ui('提取源 STEP')}
             </button>
           </>
         )}
@@ -2389,7 +2393,7 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
         {isProfile(draft.kind) && (
           <>
             <label>
-              源草图
+              {ui('源草图')}
               <select
                 value={draft.sketchId}
                 onChange={(e) => {
@@ -2413,19 +2417,19 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
             </label>
             {isRevolve(draft.kind) && (
               <label>
-                旋转轴
+                {ui('旋转轴')}
                 <select
                   value={draft.axisId ?? ''}
                   onChange={(e) => edit({ ...draft, axisId: +e.target.value })}
                 >
                   <option disabled value="">
-                    选择构造线
+                    {ui('选择构造线')}
                   </option>
                   {profileSketch?.curves
                     .filter((c) => c.type === 'line' && c.construction)
                     .map((c) => (
                       <option key={c.id} value={c.id}>
-                        构造直线 {c.id}
+                        {ui('构造直线 ')}{c.id}
                       </option>
                     ))}
                 </select>
@@ -2441,17 +2445,17 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
             )}
             {!draft.through && (
               <label>
-                {isRevolve(draft.kind) ? '旋转方向' : '拉伸方向'}
+                {ui(isRevolve(draft.kind) ? '旋转方向' : '拉伸方向')}
                 <select
                   value={draft.reverse ? 'back' : 'forward'}
                   onChange={(e) => edit({ ...draft, reverse: e.target.value === 'back' })}
                 >
-                  <option value="forward">正向</option>
-                  <option value="back">反向</option>
+                  <option value="forward">{ui('正向')}</option>
+                  <option value="back">{ui('反向')}</option>
                 </select>
               </label>
             )}
-            <h4>选择闭环</h4>
+            <h4>{ui('选择闭环')}</h4>
             <div className="sk-profiles">
               {profileLoops.map((loop, i) => (
                 <label key={loop.id}>
@@ -2466,11 +2470,11 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
                       edit({ ...draft, loops: after.length === profileLoops.length ? undefined : after })
                     }}
                   />
-                  闭环 {i + 1}
+                  {ui('闭环 ')}{i + 1}
                 </label>
               ))}
             </div>
-            <p>同时选择内外闭环可保留内孔。</p>
+            <p>{ui('同时选择内外闭环可保留内孔。')}</p>
           </>
         )}
         {isPattern(draft.kind) && (
@@ -2485,9 +2489,9 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
             <>
               {separateKinds.has(draft.kind) && !draft.spaceSweep?.cut && (
                 <label>
-                  新建独立实体
+                  {ui('新建独立实体')}
                   <input
-                    aria-label="新建独立实体"
+                    aria-label={ui('新建独立实体')}
                     type="checkbox"
                     checked={!!draft.newBody}
                     onChange={(e) =>
@@ -2498,18 +2502,18 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
               )}
               {!draft.newBody && (sketchContext?.bodies.length ?? 0) > 1 && (
                 <label>
-                  操作目标
+                  {ui('操作目标')}
                   <select
-                    aria-label="操作目标"
+                    aria-label={ui('操作目标')}
                     value={draft.targetBody ?? ''}
                     onChange={(e) =>
                       edit({ ...draft, targetBody: e.target.value ? Number(e.target.value) : undefined })
                     }
                   >
-                    <option value="">按支撑面或默认实体</option>
+                    <option value="">{ui('按支撑面或默认实体')}</option>
                     {sketchContext?.bodies.map((b) => (
                       <option key={b.id} value={b.id}>
-                        {b.name}
+                        {ui(b.name)}
                       </option>
                     ))}
                   </select>
@@ -2517,11 +2521,11 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
               )}
             </>
           )}
-        {draft.kind === 'bevel' && <p>为底座和圆柱边缘添加等距倒角。</p>}
-        {draft.kind === 'round' && <p>调整矩形底座的四个圆角。</p>}
+        {draft.kind === 'bevel' && <p>{ui('为底座和圆柱边缘添加等距倒角。')}</p>}
+        {draft.kind === 'round' && <p>{ui('调整矩形底座的四个圆角。')}</p>}
         {['box', 'circle', 'cut'].includes(draft.kind) && (
           <label>
-            轮廓
+            {ui('轮廓')}
             <select
               value={draft.p.r !== undefined ? 'circle' : 'box'}
               onChange={(e) => {
@@ -2534,8 +2538,8 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
                 })
               }}
             >
-              <option value="box">矩形</option>
-              <option value="circle">圆形</option>
+              <option value="box">{ui('矩形')}</option>
+              <option value="circle">{ui('圆形')}</option>
             </select>
           </label>
         )}
@@ -2573,7 +2577,7 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
             if (k === 'plane' && draft.kind !== 'plane')
               return (
                 <label key={k}>
-                  草图平面
+                  {ui('草图平面')}
                   <select
                     value={draft.planeId ? 'ref' + draft.planeId : String(v)}
                     onChange={(ev) => {
@@ -2618,13 +2622,13 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
             }
             return (
               <label key={k}>
-                {draft.kind === 'drill' && k === 'h'
+                {ui(draft.kind === 'drill' && k === 'h'
                   ? '孔深'
                   : k === 'offset' && support
                     ? '相对偏移'
                     : draft.spaceSweep && k === 'diameter'
                       ? '截面直径'
-                      : labels[k]}
+                      : labels[k])}
                 {options ? (
                   <select value={v} onChange={(e) => change(+e.target.value)}>
                     {options.map((s, i) => (
@@ -2654,37 +2658,37 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
         {draft.kind === 'plane' && visiblePlane && (
           <PlaneInfo draft={draft} edit={edit} normal={normalToPlane} />
         )}
-        {error && !isLoft(draft.kind) && <p className="error">{error}</p>}
+        {error && !isLoft(draft.kind) && <p className="error">{ui(error)}</p>}
         {error && !pending && result?.repairId && (
           <button type="button" className="repair" onClick={() => accept(true)}>
-            {result.repairReference === 'face' ? '修复草图支撑面' :
-              result.repairReference === 'finish' ? '修复圆角或倒角引用' : '修复投影关联'}
+            {ui(result.repairReference === 'face' ? '修复草图支撑面' :
+              result.repairReference === 'finish' ? '修复圆角或倒角引用' : '修复投影关联')}
           </button>
         )}
         {repair && (
           <button type="button" className="repair" onClick={() => editFeature(repair)}>
-            放弃本次修改，重选支撑面
+            {ui('放弃本次修改，重选支撑面')}
           </button>
         )}
       </div>
       {error && isLoft(draft.kind) && (
         <p className="error loft-error" role="alert">
-          {error}
+          {ui(error)}
         </p>
       )}
       <div className="editor-actions">
         {draft.imported ? (
           <button type="button" onClick={close}>
-            关闭
+            {ui('关闭')}
           </button>
         ) : (
           <>
             <button type="button" onClick={close}>
-              取消
+              {ui('取消')}
             </button>
             <button className="primary" disabled={pending || !!error} type="submit">
               <Check size={16} />
-              确定
+              {ui('确定')}
             </button>
           </>
         )}
@@ -2700,7 +2704,7 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
     <>
       <button onClick={() => dialog('new')}>
         <FilePlus2 />
-        新建零件
+        {ui('新建零件')}
       </button>
       <button
         disabled={pending || !!draft || !!drawing}
@@ -2710,7 +2714,7 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
         }}
       >
         <Layers />
-        装配工作台
+        {ui('装配工作台')}
       </button>
       <button
         onClick={() => {
@@ -2722,7 +2726,7 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
         }}
       >
         <FolderOpen />
-        打开工程…
+        {ui('打开工程…')}
       </button>
       <button
         onClick={() => {
@@ -2734,11 +2738,11 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
         }}
       >
         <Box />
-        导入 STEP…
+        {ui('导入 STEP…')}
       </button>
       <button onClick={() => { setNativeFile(undefined); dialog('nativeSolidWorks') }}>
         <FileBox />
-        导入 SolidWorks…
+        {ui('导入 SolidWorks…')}
       </button>
       <button
         disabled={rolled || pending || !!draft}
@@ -2751,7 +2755,7 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
         }}
       >
         <FileBox />
-        导入 DXF 草图…
+        {ui('导入 DXF 草图…')}
       </button>
       <button
         onClick={() => {
@@ -2760,12 +2764,12 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
         }}
       >
         <Save />
-        {cloud ? '保存云端修订' : '保存到本机'}
+        {ui(cloud ? '保存云端修订' : '保存到本机')}
         <kbd>⌘ S</kbd>
       </button>
       {!publicDemo && <button onClick={() => dialog('cloud')}>
         <CloudCheck />
-        在线工程库
+        {ui('在线工程库')}
       </button>}
       {cloud && (
         <button
@@ -2774,20 +2778,20 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
           }}
         >
           <FolderClosed />
-          返回本机工程
+          {ui('返回本机工程')}
         </button>
       )}
       <button onClick={() => dialog('library')}>
         <FolderClosed />
-        本地工程库
+        {ui('本地工程库')}
       </button>
       {!cloud && <button onClick={() => dialog('recovery')}>
         <History />
-        备份与恢复
+        {ui('备份与恢复')}
       </button>}
       <button onClick={() => dialog('parameters')}>
         <Layers />
-        参数与配置
+        {ui('参数与配置')}
       </button>
       <button
         onClick={async () => {
@@ -2808,184 +2812,184 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
         }}
       >
         <Undo2 />
-        恢复上次保存
+        {ui('恢复上次保存')}
       </button>
       <button onClick={() => dialog('rename')}>
         <Pencil />
-        重命名
+        {ui('重命名')}
       </button>
       <hr />
       <button onClick={() => saveAs('json')}>
         <Download />
-        下载工程文件
+        {ui('下载工程文件')}
       </button>
       <button onClick={() => dialog('configuredBracket')}>
         <FileBox />
-        参数化双规格安装座示例
+        {ui('参数化双规格安装座示例')}
       </button>
       <button onClick={() => dialog('curvedProfile')}>
         <FileBox />
-        椭圆孔与样条端盖示例
+        {ui('椭圆孔与样条端盖示例')}
       </button>
       <button onClick={() => dialog('recessCase')}>
         <FileBox />
-        柱形沉孔电器盒示例
+        {ui('柱形沉孔电器盒示例')}
       </button>
       <button onClick={() => dialog('bodyPair')}>
         <FileBox />
-        双实体加工板示例
+        {ui('双实体加工板示例')}
       </button>
       <button onClick={() => dialog('recessCap')}>
         <FileBox />
-        锥形沉孔圆盖示例
+        {ui('锥形沉孔圆盖示例')}
       </button>
       <button onClick={() => dialog('hubCap')}>
         <FileBox />
-        柱筋联动圆盖示例
+        {ui('柱筋联动圆盖示例')}
       </button>
       <button onClick={() => dialog('hubDish')}>
         <FileBox />
-        盲孔柱锥形盘示例
+        {ui('盲孔柱锥形盘示例')}
       </button>
       <button onClick={() => dialog('postCase')}>
         <FileBox />
-        四角安装柱电器盒示例
+        {ui('四角安装柱电器盒示例')}
       </button>
       <button onClick={() => dialog('postCap')}>
         <FileBox />
-        中心柱圆盖示例
+        {ui('中心柱圆盖示例')}
       </button>
       <button onClick={() => dialog('radialCap')}>
         <FileBox />
-        六筋圆筒盖示例
+        {ui('六筋圆筒盖示例')}
       </button>
       <button onClick={() => dialog('radialDish')}>
         <FileBox />
-        扇区筋锥形盘示例
+        {ui('扇区筋锥形盘示例')}
       </button>
       <button onClick={() => dialog('patternTray')}>
         <FileBox />
-        十五格零件盘示例
+        {ui('十五格零件盘示例')}
       </button>
       <button onClick={() => dialog('patternCase')}>
         <FileBox />
-        避孔阵列仪表盒示例
+        {ui('避孔阵列仪表盒示例')}
       </button>
       <button onClick={() => dialog('ribbedTray')}>
         <FileBox />
-        分格托盘示例
+        {ui('分格托盘示例')}
       </button>
       <button onClick={() => dialog('ribbedCase')}>
         <FileBox />
-        加强筋仪表盒示例
+        {ui('加强筋仪表盒示例')}
       </button>
       <button onClick={() => dialog('draftCase')}>
         <FileBox />
-        斜壁仪表盒示例
+        {ui('斜壁仪表盒示例')}
       </button>
       <button onClick={() => dialog('conicalSleeve')}>
         <FileBox />
-        锥形套筒示例
+        {ui('锥形套筒示例')}
       </button>
       <button onClick={() => dialog('draftedBase')}>
         <FileBox />
-        拔模底座示例
+        {ui('拔模底座示例')}
       </button>
       <button onClick={() => dialog('draftedHub')}>
         <FileBox />
-        锥形轮毂示例
+        {ui('锥形轮毂示例')}
       </button>
       <button onClick={() => dialog('sleeve')}>
         <FileBox />
-        矩形套筒示例
+        {ui('矩形套筒示例')}
       </button>
       <button onClick={() => dialog('tube')}>
         <FileBox />
-        法兰圆管示例
+        {ui('法兰圆管示例')}
       </button>
       <button onClick={() => dialog('junction')}>
         <FileBox />
-        厚底接线盒示例
+        {ui('厚底接线盒示例')}
       </button>
       <button onClick={() => dialog('instrument')}>
         <FileBox />
-        仪表盒示例
+        {ui('仪表盒示例')}
       </button>
       <button onClick={() => dialog('cap')}>
         <FileBox />
-        圆筒盖示例
+        {ui('圆筒盖示例')}
       </button>
       <button onClick={() => dialog('seal')}>
         <FileBox />
-        流道密封板示例
+        {ui('流道密封板示例')}
       </button>
       <button onClick={() => dialog('channels')}>
         <FileBox />
-        回流通道块示例
+        {ui('回流通道块示例')}
       </button>
       <button onClick={() => dialog('tapered')}>
         <FileBox />
-        渐缩孔安装板示例
+        {ui('渐缩孔安装板示例')}
       </button>
       <button onClick={() => dialog('pocket')}>
         <FileBox />
-        方圆盲腔底座示例
+        {ui('方圆盲腔底座示例')}
       </button>
       <button onClick={() => dialog('venturi')}>
         <FileBox />
-        文丘里管示例
+        {ui('文丘里管示例')}
       </button>
       <button onClick={() => dialog('adapter')}>
         <FileBox />
-        双向方圆接头示例
+        {ui('双向方圆接头示例')}
       </button>
       <button onClick={() => dialog('reducer')}>
         <FileBox />
-        偏心变径接头示例
+        {ui('偏心变径接头示例')}
       </button>
       <button onClick={() => dialog('transition')}>
         <FileBox />
-        方圆过渡管示例
+        {ui('方圆过渡管示例')}
       </button>
       <button onClick={() => dialog('serpentine')}>
         <FileBox />
-        蛇形换热管示例
+        {ui('蛇形换热管示例')}
       </button>
       <button onClick={() => dialog('locator')}>
         <FileBox />
-        双凸台定位板示例
+        {ui('双凸台定位板示例')}
       </button>
       <button onClick={() => dialog('angled')}>
         <FileBox />
-        斜孔安装座示例
+        {ui('斜孔安装座示例')}
       </button>
       <button onClick={() => dialog('slotted')}>
         <FileBox />
-        长圆槽连杆示例
+        {ui('长圆槽连杆示例')}
       </button>
       <button onClick={() => dialog('flange')}>
         <FileBox />
-        六孔法兰示例
+        {ui('六孔法兰示例')}
       </button>
       <button onClick={() => dialog('advancedPaths')}>
         <FileBox />
-        空间扫描与非平行放样示例
+        {ui('空间扫描与非平行放样示例')}
       </button>
       <button onClick={() => dialog('fabrication')}>
         <FileBox />
-        曲面、钣金与焊件示例
+        {ui('曲面、钣金与焊件示例')}
       </button>
       <button onClick={() => dialog('driven')}>
         <FileBox />
-        尺寸驱动安装板示例
+        {ui('尺寸驱动安装板示例')}
       </button>
       <button onClick={() => dialog('plate')}>
         <FileBox />
-        双孔安装板示例
+        {ui('双孔安装板示例')}
       </button>
       <button onClick={() => dialog('sample')}>
         <FileBox />
-        轴承支座示例
+        {ui('轴承支座示例')}
       </button>
     </>
   )
@@ -3063,7 +3067,7 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
         }}
       >
         <Box />
-        {s}
+        {ui(s)}
         {style === i && <Check className="right" />}
       </button>
     )),
@@ -3082,7 +3086,7 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
     view: Object.keys(views).map((v) => (
       <button key={v} onClick={() => view(v)}>
         <Box />
-        {v}视图
+        {v}{ui('视图')}
       </button>
     )),
   }
@@ -3149,26 +3153,26 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
           <i />
           <div data-menu>
             <button className="fileBtn" onClick={() => toggle('file')}>
-              文件
+              {ui('文件')}
               <ChevronDown size={14} />
             </button>
             {pop('file', fileMenu)}
           </div>
           <i />
-          <button title="撤销 ⌘Z" disabled={!past.length} onClick={() => undo()}>
+          <button title={ui('撤销 ⌘Z')} disabled={!past.length} onClick={() => undo()}>
             <Undo2 />
           </button>
-          <button title="重做 ⇧⌘Z" disabled={!future.length} onClick={() => undo(true)}>
+          <button title={ui('重做 ⇧⌘Z')} disabled={!future.length} onClick={() => undo(true)}>
             <Redo2 />
           </button>
           <div className="doc" data-menu>
             <button onClick={() => toggle('doc')}>
               <Icon k="partBox" size={19} />
-              <b>{part.name}</b>
+              <b>{ui(part.name)}</b>
               <ChevronDown size={14} />
             </button>
             <button
-              title={cloud ? '保存云端修订' : saved ? '已保存到本机' : '保存到本机'}
+              title={ui(cloud ? '保存云端修订' : saved ? '已保存到本机' : '保存到本机')}
               onClick={() => {
                 save(documentPart)
               }}
@@ -3180,7 +3184,7 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
               <>
                 <button onClick={() => dialog('rename')}>
                   <Pencil />
-                  重命名
+                  {ui('重命名')}
                 </button>
                 <button
                   onClick={() => {
@@ -3194,38 +3198,39 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
                   }}
                 >
                   <Copy />
-                  创建副本
+                  {ui('创建副本')}
                 </button>
               </>,
             )}
           </div>
           <div className="grow" />
-          {!publicDemo && <button className="cloud-trigger" title="打开在线工程库" onClick={() => dialog('cloud')}>
+          <LanguagePicker />
+          {!publicDemo && <button className="cloud-trigger" title={ui('打开在线工程库')} onClick={() => dialog('cloud')}>
             <CloudCheck size={18} />
             {cloud && (
               <span>
-                修订 {cloud.revision.seq}
-                {cloudDirty && ' · 未提交'}
-                {draftStatus && <span className="cloud-draft-state" aria-label="本机工作副本状态">{draftStatus}</span>}
+                {ui('修订 ')}{cloud.revision.seq}
+                {ui(cloudDirty && ' · 未提交')}
+                {draftStatus && <span className="cloud-draft-state" aria-label={ui('本机工作副本状态')}>{ui(draftStatus)}</span>}
               </span>
             )}
           </button>}
           {cloud && (
-            <button title="实时参数协作" disabled={cloudDirty || rolled} onClick={() => dialog('live')}>
-              实时协作
+            <button title={ui('实时参数协作')} disabled={cloudDirty || rolled} onClick={() => dialog('live')}>
+              {ui('实时协作')}
             </button>
           )}
-          <button title="操作指南" onClick={() => dialog('help')}>
+          <button title={ui('操作指南')} onClick={() => dialog('help')}>
             <HelpCircle />
           </button>
-          <button title="偏好设置" onClick={() => dialog('settings')}>
+          <button title={ui('偏好设置')} onClick={() => dialog('settings')}>
             <Settings />
           </button>
           <i />
           <div data-menu>
             <button className="primary export" onClick={() => toggle('exportMenu')}>
               <Download size={16} />
-              导出
+              {ui('导出')}
               <ChevronDown size={14} />
             </button>
             {pop(
@@ -3236,7 +3241,7 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
                   onClick={() => saveAs('stl')}
                 >
                   <Box />
-                  STL 模型
+                  {ui('STL 模型')}
                 </button>
                 <button
                   disabled={rolled || pending || !!error || !shape.volume || !!draft}
@@ -3246,7 +3251,7 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
                   }}
                 >
                   <Layers />
-                  STEP 实体
+                  {ui('STEP 实体')}
                 </button>
                 <button
                   disabled={rolled || pending || !!error || !!draft || !chosen?.sketch}
@@ -3258,32 +3263,32 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
                   }}
                 >
                   <FileBox />
-                  草图 DXF
+                  {ui('草图 DXF')}
                 </button>
                 <button
                   disabled={rolled || section || pending || !!error || !!draft || !shape.volume}
                   onClick={() => run('drawing')}
                 >
                   <FileBox />
-                  工程图 PDF
+                  {ui('工程图 PDF')}
                 </button>
                 {!!flat && <button disabled={rolled || section || pending || !!error || !!draft}
-                  onClick={()=>run('sheetFlat')}><FileBox />钣金展开 DXF</button>}
+                  onClick={()=>run('sheetFlat')}><FileBox />{ui('钣金展开 DXF')}</button>}
                 {!!shape.cutItems?.length && <button disabled={rolled || section || pending || !!error || !!draft}
-                  onClick={()=>run('cutList')}><FileBox />焊件切割清单 CSV</button>}
+                  onClick={()=>run('cutList')}><FileBox />{ui('焊件切割清单 CSV')}</button>}
                 <button
                   disabled={!shape.pos.length || !!draft || pending || !!error}
                   onClick={() => run('studio')}
                 >
                   <Icon k="studio" size={17} />
-                  产品图 PNG
+                  {ui('产品图 PNG')}
                 </button>
                 <button disabled={!!draft} onClick={() => saveAs('json')}>
                   <FileBox />
-                  工程文件 JSON
+                  {ui('工程文件 JSON')}
                 </button>
-                {draft && <small>请先完成编辑</small>}
-                {rolled && <small>模型导出请先回到末尾</small>}
+                {draft && <small>{ui('请先完成编辑')}</small>}
+                {rolled && <small>{ui('模型导出请先回到末尾')}</small>}
               </>,
             )}
           </div>
@@ -3294,12 +3299,12 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
             {pop(
               'user',
               <>
-                <strong>本地工作区</strong>
-                <small>工程保存在此浏览器中</small>
+                <strong>{ui('本地工作区')}</strong>
+                <small>{ui('工程保存在此浏览器中')}</small>
                 <hr />
                 <button onClick={() => dialog('settings')}>
                   <Settings />
-                  偏好设置
+                  {ui('偏好设置')}
                 </button>
               </>,
             )}
@@ -3315,14 +3320,14 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
                 collapse(false)
               }}
             >
-              {t}
+              {ui(t)}
             </button>
           ))}
           <div className="grow" />
           <div data-menu className="cmd">
             <Search size={16} />
             <input
-              placeholder="搜索命令"
+              placeholder={ui('搜索命令')}
               value={query}
               onFocus={() => setMenu('search')}
               onClick={() => setMenu('search')}
@@ -3347,16 +3352,16 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
                 {commands.map((k) => (
                   <button key={k} onClick={() => run(k)}>
                     <Icon k={k} size={18} />
-                    {toolNames[k]}
+                    {ui(toolNames[k])}
                   </button>
                 ))}
-                {!commands.length && <small>未找到命令</small>}
+                {!commands.length && <small>{ui('未找到命令')}</small>}
               </>,
             )}
           </div>
           <button
             className="fold"
-            title={compact ? '展开工具栏' : '收起工具栏'}
+            title={ui(compact ? '展开工具栏' : '收起工具栏')}
             onClick={() => collapse(!compact)}
           >
             {compact ? <ChevronDown /> : <ChevronUp />}
@@ -3369,14 +3374,14 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
                 {group.map((k) => (
                   <button
                     key={k}
-                    title={toolNames[k]}
+                    title={ui(toolNames[k])}
                     className={active(k) ? 'active' : ''}
                     onClick={() => run(k)}
                   >
                     <span className="glyph">
                       <Icon k={k} size={29} />
                     </span>
-                    <span>{toolNames[k]}</span>
+                    <span>{ui(toolNames[k])}</span>
                   </button>
                 ))}
               </div>
@@ -3419,7 +3424,7 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
                 className="history-return floating"
                 onClick={() => rollTo(documentPart.features.length)}
               >
-                历史位置 {part.features.length} / {documentPart.features.length}　回到末尾
+                {ui('历史位置 ')}{part.features.length} / {documentPart.features.length}{ui('　回到末尾')}
               </button>
             )}
             {!hidden && eng.current && shape === eng.current.shape && (
@@ -3458,7 +3463,7 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
               </button>
             )}
             {!!picks.length && !draft && !hidden && mode !== 'measure' && (
-              <div className="context floating selection" title="Shift + 单击多选 · 面积和边长按网格估算">
+              <div className="context floating selection" title={ui('Shift + 单击多选 · 面积和边长按网格估算')}>
                 <span>{describe(picks, unit, unitScale)}</span>
                 {!section && picks.every((p) => p.kind === 'edge' && p.ref) && (
                   <>
@@ -3466,7 +3471,7 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
                     {['round', 'bevel'].map((k) => (
                       <button key={k} className="on-face" onClick={() => run(k)}>
                         <Icon k={k} size={17} />
-                        {toolNames[k]}
+                        {ui(toolNames[k])}
                       </button>
                     ))}
                   </>
@@ -3476,12 +3481,12 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
                     <i />
                     <button
                       className="on-face"
-                      title={pickedFace.issue ?? '基于所选面绘制草图'}
+                      title={ui(pickedFace.issue ?? '基于所选面绘制草图')}
                       disabled={!pickedFace.support}
                       onClick={() => run('sketch')}
                     >
                       <Icon k="sketch" size={17} />
-                      面上草绘
+                      {ui('面上草绘')}
                     </button>
                     {pickedFace.support &&
                       !pickedFace.basis &&
@@ -3491,11 +3496,11 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
                         <>
                           <button className="on-face" onClick={() => run('shell')}>
                             <Icon k="shell" size={17} />
-                            抽壳
+                            {ui('抽壳')}
                           </button>
                           <button className="on-face" onClick={() => run('draft')}>
                             <Icon k="draft" size={17} />
-                            拔模
+                            {ui('拔模')}
                           </button>
                         </>
                       )}
@@ -3503,31 +3508,31 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
                       <>
                         <button className="on-face" onClick={() => run('mountPost')}>
                           <Icon k="mountPost" size={17} />
-                          安装柱
+                          {ui('安装柱')}
                         </button>
                         <button className="on-face" onClick={() => run('shellRib')}>
                           <Icon k="shellRib" size={17} />
-                          加强筋
+                          {ui('加强筋')}
                         </button>
                       </>
                     ) : null}
                     {pickedFace.support && (
                       <button className="on-face" onClick={() => run('drill')}>
                         <Icon k="drill" size={17} />
-                        孔向导
+                        {ui('孔向导')}
                       </button>
                     )}
                   </>
                 )}
                 {chosen && (
                   <button
-                    title={chosen.imported ? '查看源实体' : '编辑特征'}
+                    title={ui(chosen.imported ? '查看源实体' : '编辑特征')}
                     onClick={() => editFeature(chosen)}
                   >
                     <Pencil />
                   </button>
                 )}
-                <button title="清空选择" onClick={() => select(0)}>
+                <button title={ui('清空选择')} onClick={() => select(0)}>
                   <X />
                 </button>
               </div>
@@ -3540,10 +3545,10 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
                 {chosen.kind === 'plane' && visiblePlane && (
                   <>
                     <button className="plane-command" onClick={() => run('sketch')}>
-                      在此草绘
+                      {ui('在此草绘')}
                     </button>
                     <button className="plane-command" onClick={normalToPlane}>
-                      正视基准面
+                      {ui('正视基准面')}
                     </button>
                     <i />
                   </>
@@ -3554,29 +3559,29 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
                       style={{ width: 'auto', padding: '0 8px', color: '#1769f6' }}
                       onClick={() => run('box')}
                     >
-                      拉伸凸台
+                      {ui('拉伸凸台')}
                     </button>
                     <button className="plane-command" onClick={() => run('loft')}>
-                      放样
+                      {ui('放样')}
                     </button>
                     <button className="plane-command" onClick={() => run('sweep')}>
-                      扫描
+                      {ui('扫描')}
                     </button>
                     {!!shape.volume && (
                       <button style={{ width: 'auto', padding: '0 8px' }} onClick={() => run('cut')}>
-                        拉伸切除
+                        {ui('拉伸切除')}
                       </button>
                     )}
                     <i />
                   </>
                 )}
-                <button title="编辑特征" onClick={() => editFeature(chosen)}>
+                <button title={ui('编辑特征')} onClick={() => editFeature(chosen)}>
                   <Pencil />
                 </button>
-                <button title={chosen.off ? '解除压缩' : '压缩特征'} onClick={() => removeOrToggle(false)}>
+                <button title={ui(chosen.off ? '解除压缩' : '压缩特征')} onClick={() => removeOrToggle(false)}>
                   {chosen.off ? <EyeOff /> : <Eye />}
                 </button>
-                <button title="删除特征" onClick={() => dialog('delete')}>
+                <button title={ui('删除特征')} onClick={() => dialog('delete')}>
                   <Trash2 />
                 </button>
               </div>
@@ -3584,23 +3589,23 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
             {mode === 'measure' && (
               <div className="context floating">
                 <Icon k="measure" size={18} />
-                {points.length < 2
+                {ui(points.length < 2
                   ? '选择第' + (points.length + 1) + '个表面点'
                   : '两点距离 ' +
                     fmt(Math.hypot(...points[0].map((x, i) => x - points[1][i])) * unitScale) +
                     ' ' +
-                    unit}
+                    unit)}
                 <button onClick={close}>
                   <X />
                 </button>
               </div>
             )}
             <div className="orientation" data-menu>
-              <button title="恢复等轴测视图" onClick={() => view('等轴测')}>
+              <button title={ui('恢复等轴测视图')} onClick={() => view('等轴测')}>
                 <Home size={17} />
               </button>
               <ViewCube axes={projection.axes} view={view} />
-              <button title="标准视图" onClick={() => toggle('view')}>
+              <button title={ui('标准视图')} onClick={() => toggle('view')}>
                 <ChevronDown size={16} />
               </button>
               {pop('view', menus.view)}
@@ -3616,23 +3621,23 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
                   ['rotate', Orbit, '旋转'],
                 ] as const
               ).map(([k, I, title]) => (
-                <button key={k} title={title} className={active(k) ? 'on' : ''} onClick={() => run(k)}>
+                <button key={k} title={ui(title)} className={active(k) ? 'on' : ''} onClick={() => run(k)}>
                   <I />
                 </button>
               ))}
               <i />
               <div data-menu>
-                <button className="split" title="显示样式" onClick={() => toggle('style')}>
+                <button className="split" title={ui('显示样式')} onClick={() => toggle('style')}>
                   <Box />
                   <ChevronDown size={12} />
                 </button>
                 {pop('style', menus.style)}
               </div>
-              <button title="剖面视图" className={section ? 'on' : ''} onClick={() => run('section')}>
+              <button title={ui('剖面视图')} className={section ? 'on' : ''} onClick={() => run('section')}>
                 <Layers />
               </button>
               <div data-menu>
-                <button className="split" title="显示或隐藏" onClick={() => toggle('eye')}>
+                <button className="split" title={ui('显示或隐藏')} onClick={() => toggle('eye')}>
                   <Eye />
                   <ChevronDown size={12} />
                 </button>
@@ -3647,7 +3652,7 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
               !part.features.some((f) => f.sketch && !graph.disabled.has(f.id)) && (
                 <div className="blank">
                   <Icon k="partBox" size={45} />
-                  <strong>创建第一个特征</strong>
+                  <strong>{ui('创建第一个特征')}</strong>
                   <button
                     className="primary"
                     onClick={() => {
@@ -3655,7 +3660,7 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
                       run('sketch')
                     }}
                   >
-                    新建草图
+                    {ui('新建草图')}
                   </button>
                 </div>
               )}
@@ -3666,7 +3671,7 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
         </div>
         <footer>
           <span className={'dot ' + (apiReady ? '' : 'waiting')} />
-          {pending ? '重建中' : draft ? '编辑特征' : mode === 'select' ? '就绪' : toolNames[mode]}
+          {ui(pending ? '重建中' : draft ? '编辑特征' : mode === 'select' ? '就绪' : toolNames[mode])}
           <i />
           <span className="backend">
             <Cpu size={14} />
@@ -3675,7 +3680,7 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
           <span className="grow" />
           {protect && (
             <button className="save-warning" onClick={() => save(documentPart)}>
-              已暂停自动覆盖 · 手动保存
+              {ui('已暂停自动覆盖 · 手动保存')}
             </button>
           )}
           <div className="coords">
@@ -3687,12 +3692,12 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
             {unit}
           </div>
           <i />
-          <button title="重置缩放" onClick={() => eng.current?.fit()}>
+          <button title={ui('重置缩放')} onClick={() => eng.current?.fit()}>
             {Math.round(projection.zoom * 100)}%
           </button>
           <i />
           <div data-menu>
-            <button title="测量与坐标显示单位" onClick={() => toggle('units')}>
+            <button title={ui('测量与坐标显示单位')} onClick={() => toggle('units')}>
               {unit === 'mm' ? 'MMGS' : unit === 'cm' ? 'CGS' : 'IPS'}
               <ChevronDown size={13} />
             </button>
@@ -3706,13 +3711,13 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
                     setMenu('')
                   }}
                 >
-                  {['毫米', '厘米', '英寸'][i]} ({u}){u === unit && <Check className="right" />}
+                  {ui(['毫米', '厘米', '英寸'][i])} ({u}){u === unit && <Check className="right" />}
                 </button>
               )),
             )}
           </div>
           <i />
-          <button onClick={() => run('full')} title="全屏">
+          <button onClick={() => run('full')} title={ui('全屏')}>
             <Maximize size={14} />
           </button>
         </footer>
@@ -3725,7 +3730,7 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
           >
             <div
               role="dialog"
-              aria-label={titles[modal]}
+              aria-label={ui(titles[modal])}
               className={
                 modal === 'parameters'
                   ? 'dialog parameter-dialog'
@@ -3749,9 +3754,9 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
               }
             >
               <div className="side-title">
-                <strong>{titles[modal]}</strong>
+                <strong>{ui(titles[modal])}</strong>
                 <span className="grow" />
-                <button aria-label="关闭" onClick={() => setModal('')}>
+                <button aria-label={ui('关闭')} onClick={() => setModal('')}>
                   <X />
                 </button>
               </div>
@@ -3829,7 +3834,7 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
                   />
                 )}
                 {modal === 'meshWorkspace' && (
-                  <Suspense fallback={<p>正在打开网格工作区…</p>}>
+                  <Suspense fallback={<p>{ui('正在打开网格工作区…')}</p>}>
                     <MeshWorkspace
                       saved={documentPart.meshCopy}
                       source={() => section ? build(part) : shape}
@@ -3839,7 +3844,7 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
                   </Suspense>
                 )}
                 {modal === 'nativeSolidWorks' && (
-                  <Suspense fallback={<p role="status">正在打开 SolidWorks 导入…</p>}>
+                  <Suspense fallback={<p role="status">{ui('正在打开 SolidWorks 导入…')}</p>}>
                     <NativeSolidWorksPanel
                       initial={nativeFile}
                       onImport={(p) => {
@@ -3889,7 +3894,7 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
                 {modal === 'settings' &&
                   (Object.keys(prefs) as (keyof typeof prefs)[]).map((k, i) => (
                     <button className="option" key={k} onClick={() => pref(k)}>
-                      {['显示点阵网格', '显示模型阴影', '显示坐标轴', '自动保存到本机'][i]}
+                      {ui(['显示点阵网格', '显示模型阴影', '显示坐标轴', '自动保存到本机'][i])}
                       <span className={'switch ' + (prefs[k] ? 'yes' : '')} />
                     </button>
                   ))}
@@ -3921,11 +3926,11 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
                       ['撤销 / 重做', '⌘ Z / ⇧ ⌘ Z'],
                     ].map(([a, b]) => (
                       <div key={a} className="option">
-                        {a}
-                        <span>{b}</span>
+                        {ui(a)}
+                        <span>{ui(b)}</span>
                       </div>
                     ))}
-                    <p>长度以毫米输入，角度以度输入。工程仅保存在本地，切换项目之前可导出 JSON 备份。</p>
+                    <p>{ui('长度以毫米输入，角度以度输入。工程仅保存在本地，切换项目之前可导出 JSON 备份。')}</p>
                   </>
                 )}
                 {modal === 'mass' &&
@@ -3949,7 +3954,7 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
                           backgroundColor: 'rgb(' + m.color.map((c) => Math.round(c * 190)).join(',') + ')',
                         }}
                       />
-                      {m.name}
+                      {ui(m.name)}
                       <span className="grow" />
                       {part.material === i ? <Check size={18} /> : m.density + ' g/cm³'}
                     </button>
@@ -3970,7 +3975,7 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
                     />
                     <div className="actions">
                       <button className="primary" disabled={!rename.trim()}>
-                        确定
+                        {ui('确定')}
                       </button>
                     </div>
                   </form>
@@ -4023,18 +4028,18 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
                 ].includes(modal) && (
                   <>
                     <p>
-                      {modal === 'delete'
+                      {ui(modal === 'delete'
                         ? '确认删除「' + chosen?.name + '」？'
-                        : titles[modal] + '将替换当前工作区。可通过撤销恢复，或先下载工程文件。'}
+                        : titles[modal] + '将替换当前工作区。可通过撤销恢复，或先下载工程文件。')}
                     </p>
                     {modal === 'delete' && children.length > 0 && (
                       <div className="cascade">
-                        <strong>将一并删除以下关联特征（{children.length}）</strong>
+                        <strong>{ui('将一并删除以下关联特征（')}{children.length}）</strong>
                         <p>{children.map((f) => f.name).join('、')}</p>
                       </div>
                     )}
                     <div className="actions">
-                      <button onClick={() => setModal('')}>取消</button>
+                      <button onClick={() => setModal('')}>{ui('取消')}</button>
                       <button
                         className="primary"
                         onClick={() => {
@@ -4085,12 +4090,12 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
                               sample,
                             }
                             const data = examples[modal]
-                            commit(data ? openProject(JSON.stringify(data)).part : newPart(), true)
+                            commit(data ? openProject(JSON.stringify(data)).part : newPart(ui('零件1')), true)
                           }
                           setModal('')
                         }}
                       >
-                        确定
+                        {ui('确定')}
                       </button>
                     </div>
                   </>
@@ -4140,6 +4145,7 @@ function cloudHash(target?: CloudTarget) {
 }
 
 function Workspace({ initial, starting }: { initial: Startup; starting?: CloudSnapshot }) {
+  useLanguage()
   const [local, keepLocal] = useState(initial)
   const [remote, setRemote] = useState<CloudPartSnapshot & { draft?: CloudDraft } | undefined>(() =>
     starting && 'part' in starting ? starting : undefined,
@@ -4190,7 +4196,7 @@ function Workspace({ initial, starting }: { initial: Startup; starting?: CloudSn
           openCloud={openCloud} openLocal={openLocal} openAssembly={openAssembly} suspended={!!assembly} />
       </div>
       {assembly && (
-        <Suspense fallback={<p role="status">正在加载装配工作台…</p>}>
+        <Suspense fallback={<p role="status">{ui('正在加载装配工作台…')}</p>}>
           <AssemblyWorkspace key={generation} source={assembly} exit={closeAssembly} openCloud={openCloud}
             localAssembly={() => { openAssembly({ part: local.part }); increment((n) => n + 1) }} />
         </Suspense>
@@ -4228,17 +4234,17 @@ ready
             ? [{ document: item.document, label: '下载待提交工程' }] : []),
         ]
         root.render(<main className="cloud-reader">
-          <p role="alert">{e instanceof Error ? e.message : '无法打开云端修订'}</p>
+          <p role="alert">{ui(e instanceof Error ? e.message : '无法打开云端修订')}</p>
           {copies.map(({ document, label }, i) => <button key={i} onClick={() =>
             downloadBlob(new Blob([JSON.stringify(document)], { type: 'application/json' }), document.name + '.json')}>
-            {label} · {document.name}
+            {ui(label)} · {ui(document.name)}
           </button>)}
-          <button onClick={() => location.reload()}>重新连接</button>
-          <button onClick={() => location.replace(location.pathname + location.search)}>打开工作台</button>
+          <button onClick={() => location.reload()}>{ui('重新连接')}</button>
+          <button onClick={() => location.replace(location.pathname + location.search)}>{ui('打开工作台')}</button>
         </main>)
       }
       return
     }
     root.render(<Workspace initial={initial} />)
   })
-  .catch(() => root.render(<p>无法加载几何内核，请刷新页面重试。</p>))
+  .catch(() => root.render(<p>{ui('无法加载几何内核，请刷新页面重试。')}</p>))

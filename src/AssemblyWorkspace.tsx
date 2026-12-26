@@ -1,3 +1,5 @@
+import { formatMessage, ui } from './i18n'
+import { LanguagePicker } from './LanguagePicker'
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import {
   Box,
@@ -147,7 +149,7 @@ function poseForm(item: Pose & { id: number; fixed?: boolean }, update: (patch: 
               max={100000}
               step="any"
               defaultValue={rounded(item.position[i])}
-              aria-label={'位置 ' + n}
+              aria-label={ui('位置 ' + n)}
             />
           </label>
         ))}
@@ -158,7 +160,7 @@ function poseForm(item: Pose & { id: number; fixed?: boolean }, update: (patch: 
           .slice(0, 3)
           .map((angle, i) => (
             <label key={i}>
-              R{names[i]}（°）
+              R{ui(names[i])}（°）
               <input
                 disabled={item.fixed}
                 name={'R' + names[i]}
@@ -166,13 +168,13 @@ function poseForm(item: Pose & { id: number; fixed?: boolean }, update: (patch: 
                 required
                 step="any"
                 defaultValue={rounded(Number(angle) / radians)}
-                aria-label={'旋转 ' + names[i]}
+                aria-label={ui('旋转 ' + names[i])}
               />
             </label>
           ))}
       </div>
       <button disabled={item.fixed} type="submit">
-        应用位置
+        {ui('应用位置')}
       </button>
     </form>
   )
@@ -546,7 +548,7 @@ export function AssemblyWorkspace({
     const under = (entry: { parent?: number }) => tree.ancestors(entry.parent).includes(group)
     const instances = doc.instances.filter((entry) => !under(entry))
     const removed = doc.instances.length - instances.length
-    if (!window.confirm('移除「' + group.name + '」及下属的 ' + removed + ' 个零件实例？')) return
+    if (!window.confirm(formatMessage('移除「{0}」及下属的 {1} 个零件实例？', group.name, removed))) return
     const ids = new Set(instances.map((entry) => entry.id))
     const groups = doc.groups?.filter((entry) => entry !== group && !under(entry))
     const mates = doc.mates.filter((mate) => ids.has(mate.a.instance) && ids.has(mate.b.instance))
@@ -557,7 +559,9 @@ export function AssemblyWorkspace({
     const mates = doc.mates.filter((m) => m.a.instance !== item.id && m.b.instance !== item.id)
     const removed = doc.mates.length - mates.length
     if (
-      !window.confirm('移除「' + item.name + '」' + (removed ? '及关联的 ' + removed + ' 项配合' : '') + '？')
+      !window.confirm(removed
+        ? formatMessage('移除「{0}」及关联的 {1} 项配合？', item.name, removed)
+        : formatMessage('移除「{0}」？', item.name))
     )
       return
     const instances = doc.instances.filter((i) => i !== item)
@@ -714,7 +718,7 @@ export function AssemblyWorkspace({
         ref={openInput}
         type="file"
         accept=".json"
-        aria-label="打开装配文件"
+        aria-label={ui('打开装配文件')}
         onChange={async (e) => {
           const file = e.currentTarget.files?.[0]
           e.currentTarget.value = ''
@@ -733,7 +737,7 @@ export function AssemblyWorkspace({
         ref={subassemblyInput}
         type="file"
         accept=".json"
-        aria-label="打开子装配文件"
+        aria-label={ui('打开子装配文件')}
         onChange={async (e) => {
           const file = e.currentTarget.files?.[0]
           e.currentTarget.value = ''
@@ -754,7 +758,7 @@ export function AssemblyWorkspace({
         ref={partInput}
         type="file"
         accept=".json"
-        aria-label="打开零件文件"
+        aria-label={ui('打开零件文件')}
         onChange={async (e) => {
           const file = e.currentTarget.files?.[0]
           e.currentTarget.value = ''
@@ -770,13 +774,13 @@ export function AssemblyWorkspace({
       <header className="assembly-header" inert={!!picking}>
         <button onClick={exit}>
           <ChevronLeft size={17} />
-          返回零件
+          {ui('返回零件')}
         </button>
         <i />
         <Layers size={20} />
-        <strong>装配体</strong>
+        <strong>{ui('装配体')}</strong>
         <input
-          aria-label="装配名称"
+          aria-label={ui('装配名称')}
           key={doc.name}
           maxLength={72}
           defaultValue={doc.name}
@@ -791,12 +795,13 @@ export function AssemblyWorkspace({
           }}
         />
         <span className="grow" />
-        <button title="撤销" aria-label="撤销" disabled={readOnly || !past.length} onClick={() => undo()}>
+        <LanguagePicker />
+        <button title={ui('撤销')} aria-label={ui('撤销')} disabled={readOnly || !past.length} onClick={() => undo()}>
           <Undo2 size={17} />
         </button>
         <button
-          title="重做"
-          aria-label="重做"
+          title={ui('重做')}
+          aria-label={ui('重做')}
           disabled={readOnly || !future.length}
           onClick={() => undo(true)}
         >
@@ -804,37 +809,37 @@ export function AssemblyWorkspace({
         </button>
         <i />
         {!target && (
-          <button disabled={loading} onClick={() => replace(newAssembly())}>
+          <button disabled={loading} onClick={() => replace({ ...newAssembly(), name: ui('装配体') })}>
             <FilePlus2 size={17} />
-            新建
+            {ui('新建')}
           </button>
         )}
         {!target && (
           <button disabled={loading} onClick={() => openInput.current?.click()}>
             <FolderOpen size={17} />
-            打开装配
+            {ui('打开装配')}
           </button>
         )}
         {!readOnly && (
           <button disabled={loading} onClick={() => (target ? show('cloud') : save(active.current, undefined, false, true))}>
             <Save size={17} />
-            {target ? '保存云端修订' : '保存'}
+            {ui(target ? '保存云端修订' : '保存')}
           </button>
         )}
-        {!target && <button disabled={loading} onClick={() => show('recovery')}>备份与恢复</button>}
+        {!target && <button disabled={loading} onClick={() => show('recovery')}>{ui('备份与恢复')}</button>}
         {!publicDemo && (!readOnly || target?.project.actor) && (
           <button disabled={loading} onClick={() => show('cloud')}>
-            在线工程库
+            {ui('在线工程库')}
           </button>
         )}
         {target && (
           <span>
-            {readOnly ? '只读修订' : '云端修订'} {target.revision.seq}
+            {ui(readOnly ? '只读修订' : '云端修订')} {target.revision.seq}
           </span>
         )}
         {hasBackup && (
           <button disabled={loading || saveStatus === '保存中…'} onClick={restorePrevious}>
-            切换上次装配
+            {ui('切换上次装配')}
           </button>
         )}
         <button
@@ -847,21 +852,21 @@ export function AssemblyWorkspace({
           }
         >
           <Download size={17} />
-          导出装配
+          {ui('导出装配')}
         </button>
       </header>
-      <nav className="assembly-tools" aria-label="装配工具" inert={!!picking}>
+      <nav className="assembly-tools" aria-label={ui('装配工具')} inert={!!picking}>
         <button
           className="primary"
           disabled={loading || readOnly || doc.instances.length >= instanceLimit}
           onClick={() => showInsert()}
         >
           <Plus size={17} />
-          插入零件
+          {ui('插入零件')}
         </button>
         <button disabled={loading || readOnly} onClick={() => subassemblyInput.current?.click()}>
           <Layers size={17} />
-          插入子装配
+          {ui('插入子装配')}
         </button>
         <button
           disabled={readOnly || doc.instances.length < 2 || doc.mates.length >= mateLimit}
@@ -871,29 +876,29 @@ export function AssemblyWorkspace({
           }}
         >
           <Link2 size={17} />
-          添加配合
+          {ui('添加配合')}
         </button>
         <button disabled={doc.instances.length < 2 || inspection?.running} onClick={checkInterference}>
           <ScanLine size={17} />
-          干涉检查
+          {ui('干涉检查')}
         </button>
         <button disabled={!doc.instances.length} onClick={() => show('bom')}>
           <ClipboardList size={17} />
-          物料清单
+          {ui('物料清单')}
         </button>
         <button disabled={!doc.instances.length && !doc.pages?.length} onClick={() => show('drawing')}>
           <FileText size={17} />
-          装配工程图
+          {ui('装配工程图')}
         </button>
         <span className="grow" />
-        <button disabled={loading || !!target} onClick={() => replace(assemblyExample())}>
-          支座与轴套示例
+        <button disabled={loading || !!target} onClick={() => replace(assemblyExample(ui))}>
+          {ui('支座与轴套示例')}
         </button>
       </nav>
       <div className="assembly-layout">
-        <aside className="assembly-tree" aria-label="装配结构">
+        <aside className="assembly-tree" aria-label={ui('装配结构')}>
           <h2>
-            零件实例 <span>{doc.instances.length}</span>
+            {ui('零件实例 ')}<span>{doc.instances.length}</span>
           </h2>
           {[...tree.entries()].map(({ entry, depth }) => {
             if (!('revisionId' in entry))
@@ -903,16 +908,16 @@ export function AssemblyWorkspace({
                   className={'assembly-row ' + (entry.id === selected ? 'chosen' : '')}
                   style={{ paddingInlineStart: 10 + depth * 12 }}
                   aria-pressed={entry.id === selected}
-                  aria-label={'选择子装配 ' + entry.name}
+                  aria-label={formatMessage('选择子装配 {0}', ui(entry.name))}
                   title={tree.path(entry).join(' / ')}
                   disabled={!!picking}
                   onClick={() => select(entry.id)}
                 >
                   <Layers size={17} />
                   <span>
-                    <b>{entry.name}</b>
+                    <b>{ui(entry.name)}</b>
                     <small>
-                      子装配{entry.nativeSource?.configuration && ' · ' + entry.nativeSource.configuration}
+                      {ui('子装配')}{entry.nativeSource?.configuration && ' · ' + entry.nativeSource.configuration}
                     </small>
                   </span>
                   {tree.hidden(entry) && <EyeOff size={14} />}
@@ -925,16 +930,16 @@ export function AssemblyWorkspace({
                 className={'assembly-row ' + (entry.id === selected ? 'chosen' : '')}
                 style={depth ? { paddingInlineStart: 10 + depth * 12 } : undefined}
                 aria-pressed={entry.id === selected}
-                aria-label={'选择实例 ' + entry.name}
+                aria-label={formatMessage('选择实例 {0}', ui(entry.name))}
                 title={tree.path(entry).join(' / ')}
                 onClick={() => chooseMateEnd(entry.id)}
               >
                 <Box size={17} />
                 <span>
-                  <b>{entry.name}</b>
+                  <b>{ui(entry.name)}</b>
                   <small>
                     {source.number} · {source.revision} ·{' '}
-                    {configurationLabel(source.part, entry.configuration)}
+                    {ui(configurationLabel(source.part, entry.configuration))}
                   </small>
                 </span>
                 {tree.hidden(entry) ? <EyeOff size={14} /> : entry.fixed ? <Lock size={14} /> : null}
@@ -942,7 +947,7 @@ export function AssemblyWorkspace({
             )
           })}
           <h2>
-            配合 <span>{doc.mates.length}</span>
+            {ui('配合 ')}<span>{doc.mates.length}</span>
           </h2>
           {doc.mates.map((mate) => {
             const a = doc.instances.find((i) => i.id === mate.a.instance)!
@@ -955,28 +960,28 @@ export function AssemblyWorkspace({
                     edit(mate)
                     show('mate')
                   }}
-                  title={'编辑配合 ' + mate.id}
+                  title={ui('编辑配合 ' + mate.id)}
                   disabled={readOnly || !!picking}
                 >
                   <Link2 size={15} />
                   <span>
                     <b>
-                      {mateNames[mate.kind]} {mate.id}{(mate.kind === 'distance' || mate.kind === 'angle') &&
+                      {ui(mateNames[mate.kind])} {mate.id}{(mate.kind === 'distance' || mate.kind === 'angle') &&
                         ' · ' + mate.value + (mate.kind === 'distance' ? ' mm' : '°')}
                     </b>
                     <small>
                       {tree.path(a).join(' / ')} ↔ {tree.path(b).join(' / ')}
                     </small>
-                    {issue && <small className="error">{issue.sides ? '引用失联 · 待修复' : issue.text}</small>}
+                    {issue && <small className="error">{ui(issue.sides ? '引用失联 · 待修复' : issue.text)}</small>}
                   </span>
                 </button>
-                <button className="icon" aria-label={'定位配合 ' + mate.id} title={'定位配合 ' + mate.id}
+                <button className="icon" aria-label={ui('定位配合 ' + mate.id)} title={ui('定位配合 ' + mate.id)}
                   aria-pressed={located === mate.id} disabled={!!picking} onClick={() => locateMate(mate)}>
                   <ScanLine size={15} />
                 </button>
                 <button
                   className="icon"
-                  aria-label={'移除配合 ' + mate.id}
+                  aria-label={ui('移除配合 ' + mate.id)}
                   disabled={readOnly || !!picking}
                   onClick={() => change({ ...doc, mates: doc.mates.filter((m) => m !== mate) })}
                 >
@@ -996,15 +1001,15 @@ export function AssemblyWorkspace({
           transform={drag}
           end={finishDrag}
         />
-        <aside className="assembly-properties" aria-label="实例属性" inert={!!picking}>
-          {locatedMate && <section className="assembly-inspection" aria-label="配合定位">
-            <h2>{mateNames[locatedMate.kind]}配合 {locatedMate.id}
-              <button aria-label="关闭配合定位" onClick={() => {
+        <aside className="assembly-properties" aria-label={ui('实例属性')} inert={!!picking}>
+          {locatedMate && <section className="assembly-inspection" aria-label={ui('配合定位')}>
+            <h2>{ui(mateNames[locatedMate.kind])}{ui('配合 ')}{locatedMate.id}
+              <button aria-label={ui('关闭配合定位')} onClick={() => {
                 setLocated(undefined)
                 setEmphasis(emptyPair)
               }}><X size={16} /></button>
             </h2>
-            {locatedIssue && <p role="status" className="error">{locatedIssue.text}</p>}
+            {locatedIssue && <p role="status" className="error">{ui(locatedIssue.text)}</p>}
             {(['a', 'b'] as const).map((side) => {
               const end = locatedMate[side]
               const instance = doc.instances.find((i) => i.id === end.instance)!
@@ -1016,9 +1021,9 @@ export function AssemblyWorkspace({
           {inspection && (
             <section className="assembly-inspection">
               <h2>
-                干涉结果{' '}
+                {ui('干涉结果')}{' '}
                 <button
-                  aria-label="关闭干涉结果"
+                  aria-label={ui('关闭干涉结果')}
                   onClick={() => {
                     stopScan()
                     setInspection(undefined)
@@ -1029,17 +1034,17 @@ export function AssemblyWorkspace({
                 </button>
               </h2>
               {inspection.running ? (
-                <p role="status">正在检查实体交叠…</p>
+                <p role="status">{ui('正在检查实体交叠…')}</p>
               ) : inspection.error ? (
                 <p role="alert" className="error">
-                  {inspection.error}
+                  {ui(inspection.error)}
                 </p>
               ) : (
                 <div role="status">
                   <p>
-                    {inspection.pairs?.length
+                    {ui(inspection.pairs?.length
                       ? `发现 ${inspection.pairs.length} 对体积干涉`
-                      : '未发现体积干涉'}
+                      : '未发现体积干涉')}
                   </p>
                   {inspection.pairs?.map(({ a, b, volume }) => {
                     const one = doc.instances.find((i) => i.id === a)!
@@ -1060,23 +1065,23 @@ export function AssemblyWorkspace({
                           {one.parent || two.parent ? ' ↔ ' : ' / '}
                           {tree.path(two).join(' / ')}
                         </b>
-                        <small>{rounded(volume)} mm³ · 定位零件对</small>
+                        <small>{rounded(volume)}{ui(' mm³ · 定位零件对')}</small>
                       </button>
                     )
                   })}
                 </div>
               )}
-              <small>Manifold 256 分段实体网格 · 含隐藏实例</small>
+              <small>{ui('Manifold 256 分段实体网格 · 含隐藏实例')}</small>
             </section>
           )}
           <fieldset disabled={readOnly} className="assembly-editor-fields">
             {item && revision ? (
               <section>
-                <h2>实例属性</h2>
+                <h2>{ui('实例属性')}</h2>
                 <label>
-                  实例名称
+                  {ui('实例名称')}
                   <input
-                    aria-label="实例名称"
+                    aria-label={ui('实例名称')}
                     key={item.id + item.name}
                     defaultValue={item.name}
                     maxLength={72}
@@ -1090,11 +1095,11 @@ export function AssemblyWorkspace({
                     }}
                   />
                 </label>
-                <button onClick={() => showInsert(true)}>登记替换修订</button>
+                <button onClick={() => showInsert(true)}>{ui('登记替换修订')}</button>
                 <label>
-                  零件修订
+                  {ui('零件修订')}
                   <select
-                    aria-label="零件修订"
+                    aria-label={ui('零件修订')}
                     value={item.revisionId}
                     onChange={(e) => {
                       const next = doc.revisions.find((r) => r.id === e.target.value)!
@@ -1114,15 +1119,15 @@ export function AssemblyWorkspace({
                   </select>
                 </label>
                 <label>
-                  零件配置
+                  {ui('零件配置')}
                   <select
-                    aria-label="零件配置"
+                    aria-label={ui('零件配置')}
                     value={item.configuration}
                     onChange={(e) => updateInstance({ configuration: e.target.value })}
                   >
                     {configurations(revision.part).map((name) => (
                       <option key={name} value={name}>
-                        {configurationLabel(revision.part, name)}
+                        {ui(configurationLabel(revision.part, name))}
                       </option>
                     ))}
                   </select>
@@ -1130,29 +1135,29 @@ export function AssemblyWorkspace({
                 <div className="assembly-item-actions">
                   <button onClick={() => updateInstance({ fixed: !item.fixed })}>
                     {item.fixed ? <Unlock size={15} /> : <Lock size={15} />}
-                    {item.fixed ? '解除固定' : '固定实例'}
+                    {ui(item.fixed ? '解除固定' : '固定实例')}
                   </button>
                   <button onClick={() => updateInstance({ hidden: !item.hidden })}>
                     {item.hidden ? <Eye size={15} /> : <EyeOff size={15} />}
-                    {item.hidden ? '显示' : '隐藏'}
+                    {ui(item.hidden ? '显示' : '隐藏')}
                   </button>
-                  <button aria-label="移除实例" onClick={deleteInstance}>
+                  <button aria-label={ui('移除实例')} onClick={deleteInstance}>
                     <Trash2 size={15} />
                   </button>
                 </div>
-                <h2>位置与自由度</h2>
-                <p className="assembly-dof" aria-label="实例剩余自由度">
-                  {item.fixed
+                <h2>{ui('位置与自由度')}</h2>
+                <p className="assembly-dof" aria-label={ui('实例剩余自由度')}>
+                  {ui(item.fixed
                     ? '已固定'
-                    : `${free.local.get(item.id)} 自由度 · ${free.linear.get(item.id)} 平移 / ${free.angular.get(item.id)} 转动`}
+                    : `${free.local.get(item.id)} 自由度 · ${free.linear.get(item.id)} 平移 / ${free.angular.get(item.id)} 转动`)}
                 </p>
                 {poseForm(item, updateInstance)}
               </section>
             ) : group ? (
               <section>
-                <h2>子装配属性</h2>
+                <h2>{ui('子装配属性')}</h2>
                 <label>
-                  子装配名称
+                  {ui('子装配名称')}
                   <input
                     key={group.id + group.name}
                     maxLength={72}
@@ -1178,39 +1183,39 @@ export function AssemblyWorkspace({
                       })
                     }
                   >
-                    {group.hidden ? '显示子装配' : '隐藏子装配'}
+                    {ui(group.hidden ? '显示子装配' : '隐藏子装配')}
                   </button>
-                  <button onClick={deleteGroup}>移除子装配</button>
+                  <button onClick={deleteGroup}>{ui('移除子装配')}</button>
                 </div>
-                <h2>子装配位置</h2>
+                <h2>{ui('子装配位置')}</h2>
                 {poseForm(group, updateGroup)}
               </section>
             ) : (
-              <p>选择实例查看修订、配置和位置。</p>
+              <p>{ui('选择实例查看修订、配置和位置。')}</p>
             )}
           </fieldset>
         </aside>
       </div>
       <footer className="assembly-footer" inert={!!picking}>
         <span>
-          {loading
+          {ui(loading
             ? '正在打开装配…'
             : target
               ? draftStatus || (readOnly ? '只读' : '已保存云端修订')
-              : saveStatus || '就绪'}
+              : saveStatus || '就绪')}
         </span>
         {status && (
           <span className="assembly-status" role="status">
-            {status}
+            {ui(status)}
           </span>
         )}
         <span className="grow" />
-        <span aria-label="装配规模" data-triangles={scene.shape.index.length / 3}
-          title={'当前可见网格 ' + (scene.shape.index.length / 3).toLocaleString() + ' 个三角面'}>
-          {doc.instances.length} / {instanceLimit} 实例
+        <span aria-label={ui('装配规模')} data-triangles={scene.shape.index.length / 3}
+          title={ui('当前可见网格 ' + (scene.shape.index.length / 3).toLocaleString() + ' 个三角面')}>
+          {doc.instances.length} / {instanceLimit}{ui(' 实例')}
         </span>
-        {!!diagnostics.size && <span aria-label="配合待处理">{diagnostics.size} 项配合待处理</span>}
-        <span aria-label="装配剩余自由度" aria-live="polite">{free.total} 装配自由度</span>
+        {!!diagnostics.size && <span aria-label={ui('配合待处理')}>{diagnostics.size}{ui(' 项配合待处理')}</span>}
+        <span aria-label={ui('装配剩余自由度')} aria-live="polite">{free.total}{ui(' 装配自由度')}</span>
         <i />
         <span>mm</span>
       </footer>
@@ -1225,11 +1230,11 @@ export function AssemblyWorkspace({
       )}
       {modal === 'cloud' && (
         <div className="overlay">
-          <div className="dialog cloud-dialog" role="dialog" aria-modal="true" aria-label="在线工程库">
+          <div className="dialog cloud-dialog" role="dialog" aria-modal="true" aria-label={ui('在线工程库')}>
             <div className="side-title">
-              <strong>在线工程库</strong>
+              <strong>{ui('在线工程库')}</strong>
               <span className="grow" />
-              <button aria-label="关闭" onClick={() => show(undefined)}>
+              <button aria-label={ui('关闭')} onClick={() => show(undefined)}>
                 <X size={17} />
               </button>
             </div>
@@ -1252,11 +1257,11 @@ export function AssemblyWorkspace({
       )}
       {modal === 'recovery' && (
         <div className="overlay">
-          <div className="dialog" role="dialog" aria-modal="true" aria-label="备份与恢复">
+          <div className="dialog" role="dialog" aria-modal="true" aria-label={ui('备份与恢复')}>
             <div className="side-title">
-              <strong>备份与恢复</strong>
+              <strong>{ui('备份与恢复')}</strong>
               <span className="grow" />
-              <button aria-label="关闭" onClick={() => show(undefined)}><X size={17} /></button>
+              <button aria-label={ui('关闭')} onClick={() => show(undefined)}><X size={17} /></button>
             </div>
             <div className="body">
               <RecoveryPanel kind="assembly" current={{ name: doc.name, data: serialize(doc) }}
@@ -1296,25 +1301,25 @@ export function AssemblyWorkspace({
               if (e.key === 'Escape' && picking) requestMatePick()
             }}
             aria-label={
-              {
+              ui({
                 insert: replacing ? '登记替换修订' : '插入零件',
                 mate: editing ? '编辑配合' : '添加配合',
                 bom: '物料清单',
-              }[modal]
+              }[modal])
             }
           >
             <div className="side-title">
               <strong>
                 {
-                  {
+                  ui({
                     insert: replacing ? '登记替换修订' : '插入零件',
                     mate: editing ? '编辑配合' : '添加配合',
                     bom: '物料清单',
-                  }[modal]
+                  }[modal])
                 }
               </strong>
               <span className="grow" />
-              <button aria-label="关闭" onClick={() => show(undefined)}>
+              <button aria-label={ui('关闭')} onClick={() => show(undefined)}>
                 <X size={17} />
               </button>
             </div>
@@ -1336,11 +1341,11 @@ export function AssemblyWorkspace({
                 <div className="assembly-form">
                   {!replacing && insertion && (
                     <fieldset>
-                      <legend>装配零件目录</legend>
+                      <legend>{ui('装配零件目录')}</legend>
                       <label>
-                        零件与修订
+                        {ui('零件与修订')}
                         <select
-                          aria-label="目录零件与修订"
+                          aria-label={ui('目录零件与修订')}
                           value={insertion.id}
                           onChange={(e) => {
                             setCatalog(e.target.value)
@@ -1349,32 +1354,32 @@ export function AssemblyWorkspace({
                         >
                           {doc.revisions.map((r) => (
                             <option key={r.id} value={r.id}>
-                              {r.part.name} · {r.number} · {r.revision}
+                              {ui(r.part.name)} · {r.number} · {r.revision}
                             </option>
                           ))}
                         </select>
                       </label>
                       <label>
-                        插入配置
+                        {ui('插入配置')}
                         <select
-                          aria-label="插入配置"
+                          aria-label={ui('插入配置')}
                           value={insertConfig}
                           onChange={(e) => setCatalogConfig(e.target.value)}
                         >
                           {configurations(insertion.part).map((n) => (
                             <option key={n} value={n}>
-                              {configurationLabel(insertion.part, n)}
+                              {ui(configurationLabel(insertion.part, n))}
                             </option>
                           ))}
                         </select>
                       </label>
                       <button className="primary" onClick={() => insertExisting(insertion.id, insertConfig)}>
-                        插入所选零件
+                        {ui('插入所选零件')}
                       </button>
                     </fieldset>
                   )}
                   <fieldset>
-                    <legend>登记零件修订</legend>
+                    <legend>{ui('登记零件修订')}</legend>
                     <div className="assembly-item-actions">
                       <button
                         onClick={() => {
@@ -1390,18 +1395,18 @@ export function AssemblyWorkspace({
                           }
                         }}
                       >
-                        从当前零件
+                        {ui('从当前零件')}
                       </button>
-                      <button onClick={() => partInput.current?.click()}>从零件 JSON</button>
+                      <button onClick={() => partInput.current?.click()}>{ui('从零件 JSON')}</button>
                     </div>
                     {!!versions.length && (
                       <div className="assembly-item-actions">
                         <select
-                          aria-label="本机零件版本"
+                          aria-label={ui('本机零件版本')}
                           value={versionId}
                           onChange={(e) => setVersionId(e.target.value)}
                         >
-                          <option value="">本机零件版本</option>
+                          <option value="">{ui('本机零件版本')}</option>
                           {versions.map((v) => (
                             <option key={v.id} value={v.id}>
                               {v.name} · {v.label}
@@ -1423,15 +1428,15 @@ export function AssemblyWorkspace({
                             }
                           }}
                         >
-                          选择
+                          {ui('选择')}
                         </button>
                       </div>
                     )}
                     {incoming && (
                       <>
-                        <b>{incoming.part.name}</b>
+                        <b>{ui(incoming.part.name)}</b>
                         <label>
-                          零件编号
+                          {ui('零件编号')}
                           <input
                             maxLength={64}
                             value={replacing ? (revision?.number ?? incoming.number) : incoming.number}
@@ -1440,7 +1445,7 @@ export function AssemblyWorkspace({
                           />
                         </label>
                         <label>
-                          修订号
+                          {ui('修订号')}
                           <input
                             maxLength={64}
                             value={incoming.revision}
@@ -1449,7 +1454,7 @@ export function AssemblyWorkspace({
                           />
                         </label>
                         <button className="primary" onClick={insertNew}>
-                          {replacing ? '登记并替换' : '登记并插入'}
+                          {ui(replacing ? '登记并替换' : '登记并插入')}
                         </button>
                       </>
                     )}
@@ -1464,18 +1469,18 @@ export function AssemblyWorkspace({
               {modal === 'bom' && (
                 <>
                   <label className="assembly-bom-mode">
-                    清单视图
+                    {ui('清单视图')}
                     <select
-                      aria-label="清单视图"
+                      aria-label={ui('清单视图')}
                       value={layered ? 'tree' : 'flat'}
                       onChange={(e) => setLayered(e.target.value === 'tree')}
                     >
-                      <option value="flat">汇总</option>
-                      <option value="tree">分层</option>
+                      <option value="flat">{ui('汇总')}</option>
+                      <option value="tree">{ui('分层')}</option>
                     </select>
                   </label>
                   <div className="assembly-bom-scroll">
-                    <table aria-label="装配物料清单">
+                    <table aria-label={ui('装配物料清单')}>
                       <thead>
                         <tr>
                           {[
@@ -1493,9 +1498,9 @@ export function AssemblyWorkspace({
                       <tbody>
                         {(layered ? hierarchicalBom(doc) : bom(doc)).map((row, i) => (
                           <tr key={i}>
-                            {layered && <td>{'path' in row ? String(row.path) || '根装配' : ''}</td>}
+                            {layered && <td>{ui('path' in row ? String(row.path) || '根装配' : '')}</td>}
                             <td>{row.number}</td>
-                            <td>{row.name}</td>
+                            <td>{ui(row.name)}</td>
                             <td>{row.revision}</td>
                             <td>{row.configuration}</td>
                             <td>{row.quantity}</td>
@@ -1504,7 +1509,7 @@ export function AssemblyWorkspace({
                       </tbody>
                       <tfoot>
                         <tr>
-                          <th colSpan={layered ? 5 : 4}>实例合计</th>
+                          <th colSpan={layered ? 5 : 4}>{ui('实例合计')}</th>
                           <td>{doc.instances.length}</td>
                         </tr>
                       </tfoot>
@@ -1521,7 +1526,7 @@ export function AssemblyWorkspace({
                       }
                     >
                       <Download size={16} />
-                      下载 CSV
+                      {ui('下载 CSV')}
                     </button>
                   </div>
                 </>

@@ -1,3 +1,4 @@
+import { ui } from './i18n'
 import { useMemo, useState, useRef } from 'react'
 import { build, type Feature, type Part, type EdgeRef } from './model'
 import { surfaceKey, topology } from './topology'
@@ -39,11 +40,11 @@ export function FinishFields({ part, draft, edit }: Props) {
             }
           >
             <Icon k={kind} size={20} />
-            {i ? '等距倒角' : '等半径圆角'}
+            {ui(i ? '等距倒角' : '等半径圆角')}
           </button>
         ))}
       </div>
-      <h4>目标边 · {selected.length}</h4>
+      <h4>{ui('目标边 · ')}{selected.length}</h4>
       <div className="target-list">
         {[...all].map(([id, ref]) => {
           const checked = selected.some((v) => edgeKey(v) === id)
@@ -61,13 +62,13 @@ export function FinishFields({ part, draft, edit }: Props) {
               />
               <span>{edgeName(ref)}</span>
               <small>
-                {targets.has(id) ? part.features.find((f) => f.id === ref.owner)?.name : '已失效'}
+                {ui(targets.has(id) ? part.features.find((f) => f.id === ref.owner)?.name : '已失效')}
               </small>
             </label>
           )
         })}
       </div>
-      <p>{round ? '半径' : '倒角距离'}应用到勾选的外边。可在列表中增减目标。</p>
+      <p>{ui(round ? '半径' : '倒角距离')}{ui('应用到勾选的外边。可在列表中增减目标。')}</p>
     </>
   )
 }
@@ -121,7 +122,7 @@ export function DrillFields({
   return (
     <>
       <label>
-        支撑面
+        {ui('支撑面')}
         <select
           className="support-select"
           value={surfaceKey(draft.face!, p.plane)}
@@ -137,7 +138,7 @@ export function DrillFields({
           ))}
         </select>
       </label>
-      <svg className="hole-diagram" viewBox="0 0 200 94" aria-label="孔型示意图">
+      <svg className="hole-diagram" viewBox="0 0 200 94" aria-label={ui('孔型示意图')}>
         {[1, -1].map((sign) => (
           <path
             key={sign}
@@ -155,7 +156,7 @@ export function DrillFields({
         </text>
       </svg>
       <label>
-        孔型
+        {ui('孔型')}
         <select
           value={draft.thread ? 'thread' : draft.clearance ? 'clearance' : p.form}
           onChange={(ev) => {
@@ -170,19 +171,19 @@ export function DrillFields({
               })
           }}
         >
-          <option value="1">直孔</option>
-          <option value="2">柱形沉孔</option>
-          <option value="3">锥形沉孔 90°</option>
-          <option value="thread">公制螺纹孔</option>
-          <option value="clearance">公制间隙孔</option>
+          <option value="1">{ui('直孔')}</option>
+          <option value="2">{ui('柱形沉孔')}</option>
+          <option value="3">{ui('锥形沉孔 90°')}</option>
+          <option value="thread">{ui('公制螺纹孔')}</option>
+          <option value="clearance">{ui('公制间隙孔')}</option>
         </select>
       </label>
       {draft.thread && spec ? (
         <>
           <label>
-            螺纹规格
+            {ui('螺纹规格')}
             <select
-              aria-label="螺纹规格"
+              aria-label={ui('螺纹规格')}
               value={draft.thread.size}
               onChange={(e) => selectThread(e.target.value)}
             >
@@ -194,17 +195,17 @@ export function DrillFields({
             </select>
           </label>
           <p>
-            底孔 Ø{spec.bore} mm · 螺距 {spec.pitch} mm ·{' '}
+            {ui('底孔 Ø')}{spec.bore}{ui(' mm · 螺距 ')}{spec.pitch} mm ·{' '}
             <a href="https://www.iso.org/standard/4165.html" target="_blank" rel="noreferrer">
-              ISO 261:1998 粗牙
+              {ui('ISO 261:1998 粗牙')}
             </a>{' '}
-            · 规格表 v1
+            {ui('· 规格表 v1')}
           </p>
           <label>
-            螺纹有效深度{' '}
+            {ui('螺纹有效深度')}{' '}
             <span className="number">
               <input
-                aria-label="螺纹有效深度"
+                aria-label={ui('螺纹有效深度')}
                 type="number"
                 min="0.001"
                 step="any"
@@ -221,7 +222,7 @@ export function DrillFields({
       ) : draft.clearance ? (
         <>
           <label>
-            螺栓规格{' '}
+            {ui('螺栓规格')}{' '}
             <select value={draft.clearance.size} onChange={(e) => selectClearance(e.target.value)}>
               {Object.entries(clearanceSizes).map(([size, value]) => (
                 <option value={size} key={size}>
@@ -234,12 +235,12 @@ export function DrillFields({
             <a href="https://www.iso.org/standard/4183.html" target="_blank" rel="noreferrer">
               ISO 273:1979
             </a>{' '}
-            中等系列 · 规格表 v1
+            {ui('中等系列 · 规格表 v1')}
           </p>
         </>
       ) : (
         <label>
-          尺寸预设
+          {ui('尺寸预设')}
           <select
             value={presets.findIndex(
               ([d, h, s]) =>
@@ -251,7 +252,7 @@ export function DrillFields({
             }}
           >
             <option disabled value="-1">
-              自定义
+              {ui('自定义')}
             </option>
             {presets.map(([d], i) => (
               <option key={d} value={i}>
@@ -262,16 +263,16 @@ export function DrillFields({
         </label>
       )}
       <label>
-        孔心定位
+        {ui('孔心定位')}
         <select value={polar ? 'polar' : 'xy'} onChange={(e) => setPolar(e.target.value === 'polar')}>
-          <option value="xy">水平 / 垂直</option>
-          <option value="polar">节圆 / 角度</option>
+          <option value="xy">{ui('水平 / 垂直')}</option>
+          <option value="polar">{ui('节圆 / 角度')}</option>
         </select>
       </label>
       {polar ? (
         <div className="pitch-position">
           <label>
-            节圆直径
+            {ui('节圆直径')}
             <span className="number">
               <input
                 type="number"
@@ -286,7 +287,7 @@ export function DrillFields({
             </span>
           </label>
           <label>
-            起始角度
+            {ui('起始角度')}
             <span className="number">
               <input
                 type="number"
@@ -303,7 +304,7 @@ export function DrillFields({
       ) : (
         ['x', 'y'].map((k) => (
           <label key={k}>
-            {k === 'x' ? '水平位置' : '垂直位置'}
+            {ui(k === 'x' ? '水平位置' : '垂直位置')}
             <span className="number">
               <input
                 type="number"
@@ -318,13 +319,13 @@ export function DrillFields({
         ))
       )}
       <label>
-        终止条件
+        {ui('终止条件')}
         <select
           value={draft.through ? 'all' : 'depth'}
           onChange={(ev) => edit({ ...draft, through: ev.target.value === 'all' })}
         >
-          <option value="all">贯穿全部</option>
-          <option value="depth">给定深度</option>
+          <option value="all">{ui('贯穿全部')}</option>
+          <option value="depth">{ui('给定深度')}</option>
         </select>
       </label>
     </>

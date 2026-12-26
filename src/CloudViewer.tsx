@@ -1,3 +1,5 @@
+import { ui } from './i18n'
+import { LanguagePicker } from './LanguagePicker'
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { Cloud, LockKeyhole, Maximize } from 'lucide-react'
 import { type CloudPartSnapshot } from './cloud'
@@ -65,34 +67,35 @@ export function CloudViewer({ snapshot, exit }: { snapshot: CloudPartSnapshot; e
         <Cloud size={23} />
         <strong>Solid</strong>
         <span className="grow" />
-        <button onClick={exit}>打开工作台</button>
+        <LanguagePicker />
+        <button onClick={exit}>{ui('打开工作台')}</button>
       </header>
       {!document ? (
         <p className="cloud-reader-message" role={message ? 'alert' : 'status'}>
-          {message || '正在打开分享修订…'}
+          {ui(message || '正在打开分享修订…')}
         </p>
       ) : (
         <div className="cloud-reader-layout">
           <aside>
             <div className="cloud-reader-role">
-              <LockKeyhole size={16} /> 只读修订 {document.revision.seq}
+              <LockKeyhole size={16} />{ui(' 只读修订 ')}{document.revision.seq}
             </div>
-            <h1>{document.part.name}</h1>
+            <h1>{ui(document.part.name)}</h1>
             <p>
               {document.project.owner} · {document.part.unit}
             </p>
-            <h2>特征树</h2>
+            <h2>{ui('特征树')}</h2>
             <ol>
               {document.part.features.map((f) => (
                 <li key={f.id}>
                   {f.name}
-                  {f.off && ' · 已压缩'}
+                  {ui(f.off && ' · 已压缩')}
                 </li>
               ))}
             </ol>
-            <button onClick={download}>下载工程副本</button>
+            <button onClick={download}>{ui('下载工程副本')}</button>
           </aside>
-          <section className="cloud-reader-stage" aria-label="只读三维视图">
+          <section className="cloud-reader-stage" aria-label={ui('只读三维视图')}>
             <div
               ref={pane}
               className="cloud-reader-viewport"
@@ -110,8 +113,8 @@ export function CloudViewer({ snapshot, exit }: { snapshot: CloudPartSnapshot; e
               onWheel={(e) => engine.current?.magnify(e.deltaY < 0 ? 1.12 : 0.89)}
             />
             <div className="cloud-reader-tools">
-              <span>{message || backend || '正在生成视图…'}</span>
-              <button title="适合窗口" onClick={() => engine.current?.fit()}>
+              <span>{ui(message || backend || '正在生成视图…')}</span>
+              <button title={ui('适合窗口')} onClick={() => engine.current?.fit()}>
                 <Maximize size={16} />
               </button>
             </div>

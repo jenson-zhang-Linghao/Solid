@@ -1,3 +1,4 @@
+import { currentLanguage, formatMessage, ui } from './i18n'
 import {
   drawingScales,
   drawingTarget,
@@ -95,6 +96,7 @@ export function makeSheet(
     titleTop = height - 29
   rect(frame, frame, width - 2 * frame, height - 2 * frame)
   const titleX = width - 160
+  const english = currentLanguage() === 'en'
   rect(titleX, titleTop, width - frame - titleX, 21)
   line([
     [titleX, titleTop + 11],
@@ -105,18 +107,18 @@ export function makeSheet(
       [x, titleTop + 11],
       [x, height - frame],
     ])
-  text([titleX + 3, titleTop + 4], (sheet.title || partName).slice(0, 38), 3.6)
+  text([titleX + 3, titleTop + 4], (sheet.title || ui(partName)).slice(0, 38), 3.6)
   text(
     [titleX + 3, titleTop + 9],
-    '图号 ' + sheet.number.slice(0, 32) + '   版本 ' + sheet.revision.slice(0, 8),
+    formatMessage('图号 {0}   版本 {1}', sheet.number.slice(0, 32), sheet.revision.slice(0, 8)),
     2.65,
   )
-  text([titleX + 3, titleTop + 17], ('绘制 ' + sheet.author).slice(0, 16), 2.65)
-  text([titleX + 49, titleTop + 17], '比例', 2.65)
-  text([titleX + 55, titleTop + 17], `${sheet.scale} · mm`, 2.65)
+  text([titleX + 3, titleTop + 17], `${ui('绘制')} ${sheet.author.slice(0, 13)}`, 2.65)
+  text([titleX + 49, titleTop + 17], ui('比例'), 2.65)
+  text([titleX + (english ? 60 : 55), titleTop + 17], `${sheet.scale} · mm`, 2.65)
   text([titleX + 89, titleTop + 17], `${sheet.paper} · ${pagination}`, 2.65)
-  text([titleX + 120, titleTop + 17], '第三角法', 2.65)
-  text([frame + 4, height - 13], '剖面位置 Y = ' + fmt(data.sectionY) + ' mm', 2.65)
+  text([titleX + 120, titleTop + 17], ui('第三角法'), 2.65)
+  text([frame + 4, height - 13], formatMessage('剖面位置 Y = {0} mm', fmt(data.sectionY)), 2.65)
 
   const [xmin, ymin, zmin] = data.min,
     [xmax, ymax, zmax] = data.max
@@ -163,7 +165,7 @@ export function makeSheet(
           view,
         )
     for (const path of visible) line(path, 0.36, undefined, view)
-    text([box.left, box.top + box.h + 6], viewNames[view], 3)
+    text([box.left, box.top + box.h + 6], ui(viewNames[view]), 3)
   }
   if (data.views.section.visible.length) {
     const [x1, yy] = paper('top', [xmin, data.sectionY]),

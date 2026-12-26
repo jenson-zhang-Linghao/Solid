@@ -1,3 +1,4 @@
+import { ui } from './i18n'
 import { useState } from 'react'
 import type { UV, XYZ } from './advancedSpec'
 import type { Shape } from './model'
@@ -19,9 +20,9 @@ function Points<P extends UV | XYZ>({
   const [text, setText] = useState(() => value.map((p) => p.join(', ')).join('\n'))
   return (
     <label className="manufacturing-field">
-      {label}
+      {ui(label)}
       <textarea
-        aria-label={label}
+        aria-label={ui(label)}
         rows={4}
         value={text}
         onChange={(e) => {
@@ -59,10 +60,10 @@ export function ManufacturingFields({
   const { p, kind } = draft
   const number = (key: string, label: string, step = 'any') => (
     <label className="manufacturing-field" key={key}>
-      {label}
+      {ui(label)}
       <input
         type="number"
-        aria-label={label}
+        aria-label={ui(label)}
         step={step}
         value={Number.isFinite(p[key]) ? p[key] : ''}
         onChange={(e) => edit({ ...draft, p: { ...p, [key]: e.target.valueAsNumber } })}
@@ -76,11 +77,11 @@ export function ManufacturingFields({
     onChange: (n: number) => void,
   ) => (
     <label className="manufacturing-field">
-      {label}
-      <select aria-label={label} value={value} onChange={(e) => onChange(+e.target.value)}>
+      {ui(label)}
+      <select aria-label={ui(label)} value={value} onChange={(e) => onChange(+e.target.value)}>
         {options.map(([id, name]) => (
           <option key={id} value={id}>
-            {name}
+            {ui(name)}
           </option>
         ))}
       </select>
@@ -93,8 +94,8 @@ export function ManufacturingFields({
   const report = shape?.surfaceReports?.[draft.id]
   const summary = report && (
     <p className="manufacturing-summary">
-      面积 {report.area.toFixed(2)} mm² ·
-      {report.freeEdges ? ' 自由边总长 ' + report.perimeter.toFixed(2) + ' mm' : ' 边界闭合'}
+      {ui('面积 ')}{report.area.toFixed(2)} mm² ·
+      {ui(report.freeEdges ? ' 自由边总长 ' + report.perimeter.toFixed(2) + ' mm' : ' 边界闭合')}
     </p>
   )
 
@@ -103,11 +104,11 @@ export function ManufacturingFields({
     return (
       <>
         <Points
-          label="边界角点 XYZ（mm）"
+          label={ui('边界角点 XYZ（mm）')}
           value={boundary.corners}
           onChange={(corners) => edit({ ...draft, boundary: { ...boundary, corners } })}
         />
-        <small>沿曲面边界依次输入四个角点，每行一个 XYZ 坐标。</small>
+        <small>{ui('沿曲面边界依次输入四个角点，每行一个 XYZ 坐标。')}</small>
         <label className="manufacturing-check">
           <input
             type="checkbox"
@@ -127,31 +128,31 @@ export function ManufacturingFields({
               })
             }
           />
-          指定曲线边中点
+          {ui('指定曲线边中点')}
         </label>
         {boundary.mids && (
           <Points
-            label="边界中点 XYZ（mm）"
+            label={ui('边界中点 XYZ（mm）')}
             value={boundary.mids}
             onChange={(mids) => edit({ ...draft, boundary: { ...boundary, mids } })}
           />
         )}
-        {summary}
+        {ui(summary)}
       </>
     )
   }
   if (kind === 'surfaceTrim' || kind === 'surfaceThicken')
     return (
       <>
-        {select(
+        {ui(select(
           '输入曲面',
           draft.surfaces![0],
           inputs.map((f) => [f.id, f.name]),
           (id) => edit({ ...draft, surfaces: [id] }),
-        )}
+        ))}
         {kind === 'surfaceTrim' ? (
           <>
-            {select(
+            {ui(select(
               '修剪基准',
               draft.surfacePlane ?? 0,
               [
@@ -161,36 +162,36 @@ export function ManufacturingFields({
                   .map((f) => [f.id, f.name] as [number, string]),
               ],
               (id) => edit({ ...draft, surfacePlane: id || undefined, p: { ...p, offset: 0 } }),
-            )}
-            {!draft.surfacePlane &&
+            ))}
+            {ui(!draft.surfacePlane &&
               parameter('axis', '修剪平面法向', [
                 [0, 'X'],
                 [1, 'Y'],
                 [2, 'Z'],
-              ])}
-            {number('offset', draft.surfacePlane ? '相对基准面偏移（mm）' : '修剪平面位置（mm）')}
-            {parameter('keepSide', '保留方向', [
+              ]))}
+            {ui(number('offset', draft.surfacePlane ? '相对基准面偏移（mm）' : '修剪平面位置（mm）'))}
+            {ui(parameter('keepSide', '保留方向', [
               [1, '坐标大于平面位置'],
               [2, '坐标小于平面位置'],
-            ])}
+            ]))}
           </>
         ) : (
           <>
-            {number('thickness', '加厚量（mm）')}
-            {parameter('side', '加厚方向', [
+            {ui(number('thickness', '加厚量（mm）'))}
+            {ui(parameter('side', '加厚方向', [
               [1, '沿法向'],
               [2, '反法向'],
               [3, '双侧均分'],
-            ])}
+            ]))}
           </>
         )}
-        {summary}
+        {ui(summary)}
       </>
     )
   if (kind === 'surfaceSew')
     return (
       <>
-        <div className="manufacturing-inputs" aria-label="缝合曲面来源">
+        <div className="manufacturing-inputs" aria-label={ui('缝合曲面来源')}>
           {inputs.map((f) => (
             <label className="manufacturing-check" key={f.id}>
               <input
@@ -209,34 +210,34 @@ export function ManufacturingFields({
             </label>
           ))}
         </div>
-        {number('tolerance', '缝合公差（mm）')}
-        {summary}
+        {ui(number('tolerance', '缝合公差（mm）'))}
+        {ui(summary)}
       </>
     )
   if (kind === 'sheetBase')
     return (
       <>
-        {number('w', '板宽（mm）')}
-        {number('d', '基体直段长度（mm）')}
-        {number('thickness', '板厚（mm）')}
-        {number('kFactor', 'K 因子')}
+        {ui(number('w', '板宽（mm）'))}
+        {ui(number('d', '基体直段长度（mm）'))}
+        {ui(number('thickness', '板厚（mm）'))}
+        {ui(number('kFactor', 'K 因子'))}
       </>
     )
   if (kind === 'sheetBend')
     return (
       <>
-        {select(
+        {ui(select(
           '前一法兰',
           draft.sheetParent!,
           earlier.filter((f) => isSheet(f.kind) && !f.off).map((f) => [f.id, f.name]),
           (sheetParent) => edit({ ...draft, sheetParent }),
-        )}
-        {number('length', '折弯后直段长度（mm）')}
-        {number('bendRadius', '内弯半径（mm）')}
-        {number('bendAngle', '折弯角（°）')}
-        <small>折弯跨整个板宽。角度的正负表示折弯方向。</small>
+        ))}
+        {ui(number('length', '折弯后直段长度（mm）'))}
+        {ui(number('bendRadius', '内弯半径（mm）'))}
+        {ui(number('bendAngle', '折弯角（°）'))}
+        <small>{ui('折弯跨整个板宽。角度的正负表示折弯方向。')}</small>
         {shape?.sheetPatterns?.[draft.id] && (
-          <p className="manufacturing-summary">展开长 {shape.sheetPatterns[draft.id].length.toFixed(3)} mm</p>
+          <p className="manufacturing-summary">{ui('展开长 ')}{shape.sheetPatterns[draft.id].length.toFixed(3)} mm</p>
         )}
       </>
     )
@@ -252,34 +253,34 @@ export function ManufacturingFields({
     const flanges = earlier.filter((f) => isFlange(f.kind) && chain.has(f.id))
     return (
       <>
-        {select(
+        {ui(select(
           kind === 'sheetHole' ? '孔所在直法兰' : '切口所在直法兰',
           draft.sheetFlange!,
           flanges.map((f) => [f.id, f.name]),
           (sheetFlange) => edit({ ...draft, sheetFlange }),
-        )}
-        {number('x', '距直段起点（mm）')}
-        {number('y', '距板宽中心（mm）')}
-        {kind === 'sheetHole' && number('diameter', '圆孔直径（mm）')}
+        ))}
+        {ui(number('x', '距直段起点（mm）'))}
+        {ui(number('y', '距板宽中心（mm）'))}
+        {ui(kind === 'sheetHole' && number('diameter', '圆孔直径（mm）'))}
         {kind === 'sheetSlot' && (
           <>
-            {number('length', '长圆孔总长（mm）')}
-            {number('diameter', '长圆孔宽度（mm）')}
-            {number('clock', '长圆孔转角（°）')}
+            {ui(number('length', '长圆孔总长（mm）'))}
+            {ui(number('diameter', '长圆孔宽度（mm）'))}
+            {ui(number('clock', '长圆孔转角（°）'))}
           </>
         )}
         {kind === 'sheetCut' && (
           <>
             <Points
-              label="切口顶点 XY（mm）"
+              label={ui('切口顶点 XY（mm）')}
               value={draft.sheetContour!}
               axes={2}
               onChange={(sheetContour) => edit({ ...draft, sheetContour })}
             />
-            <small>坐标相对切口原点，依次输入各顶点，末点自动连接首点。</small>
+            <small>{ui('坐标相对切口原点，依次输入各顶点，末点自动连接首点。')}</small>
           </>
         )}
-        {pattern && <small>板宽 {pattern.width} mm，切口沿所选法兰法向贯穿。</small>}
+        {pattern && <small>{ui('板宽 ')}{pattern.width}{ui(' mm，切口沿所选法兰法向贯穿。')}</small>}
       </>
     )
   }
@@ -297,19 +298,19 @@ export function ManufacturingFields({
     )
     return (
       <>
-        {parameter('profile', '型材截面', [
+        {ui(parameter('profile', '型材截面', [
           [1, '矩形管'],
           [2, '圆管'],
           [3, '矩形实心'],
-        ])}
-        {number('w', p.profile === 2 ? '外径（mm）' : '截面宽（mm）')}
-        {p.profile !== 2 && number('d', '截面高（mm）')}
-        {p.profile !== 3 && number('wall', '管壁厚度（mm）')}
-        {number('clock', '截面转角（°）')}
+        ]))}
+        {ui(number('w', p.profile === 2 ? '外径（mm）' : '截面宽（mm）'))}
+        {ui(p.profile !== 2 && number('d', '截面高（mm）'))}
+        {ui(p.profile !== 3 && number('wall', '管壁厚度（mm）'))}
+        {ui(number('clock', '截面转角（°）'))}
         <label className="manufacturing-field">
-          骨架来源
+          {ui('骨架来源')}
           <select
-            aria-label="骨架来源"
+            aria-label={ui('骨架来源')}
             value={path.line ? path.line.sketch + '/' + path.line.curve : ''}
             onChange={(e) => {
               const item = choices.find((c) => c.key === e.target.value)
@@ -319,17 +320,17 @@ export function ManufacturingFields({
               })
             }}
           >
-            <option value="">输入空间直线</option>
+            <option value="">{ui('输入空间直线')}</option>
             {choices.map((c) => (
               <option key={c.key} value={c.key}>
-                {c.label}
+                {ui(c.label)}
               </option>
             ))}
           </select>
         </label>
         {!path.line && (
           <Points
-            label="骨架端点 XYZ（mm）"
+            label={ui('骨架端点 XYZ（mm）')}
             value={path.points}
             onChange={(points) => edit({ ...draft, memberPath: { ...path, points: points as [XYZ, XYZ] } })}
           />
@@ -342,7 +343,7 @@ export function ManufacturingFields({
     const others = members.filter((f) => f.id !== end.member)
     return (
       <>
-        {select(
+        {ui(select(
           '待裁切型材',
           end.member,
           members.map((f) => [f.id, f.name]),
@@ -355,8 +356,8 @@ export function ManufacturingFields({
                 other: end.other === member ? members.find((f) => f.id !== member)?.id : end.other,
               },
             }),
-        )}
-        {select(
+        ))}
+        {ui(select(
           '裁切方法',
           end.other === undefined ? 1 : 2,
           [[1, '单端修短'], ...(others.length ? [[2, '公共端点斜接'] as [number, string]] : [])],
@@ -367,10 +368,10 @@ export function ManufacturingFields({
               endTrim:
                 mode === 1 ? { member: end.member, end: 'end' } : { member: end.member, other: others[0].id },
             }),
-        )}
+        ))}
         {end.other === undefined ? (
           <>
-            {select(
+            {ui(select(
               '修短端',
               end.end === 'start' ? 1 : 2,
               [
@@ -378,8 +379,8 @@ export function ManufacturingFields({
                 [2, '末端'],
               ],
               (value) => edit({ ...draft, endTrim: { ...end, end: value === 1 ? 'start' : 'end' } }),
-            )}
-            {number('length', '修短长度（mm）')}
+            ))}
+            {ui(number('length', '修短长度（mm）'))}
           </>
         ) : (
           select(

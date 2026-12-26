@@ -1,3 +1,4 @@
+import { ui } from './i18n'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   CloudError,
@@ -262,23 +263,23 @@ export function LiveParameters({
     }
   }
   return (
-    <section className="cloud-live" aria-label="实时参数协作">
+    <section className="cloud-live" aria-label={ui('实时参数协作')}>
       <p>
-        {online ? '已连接' : '离线'} · 最新修订 {head.revision.seq} · 待提交 {queue?.items.length ?? 0} 项
+        {ui(online ? '已连接' : '离线')}{ui(' · 最新修订 ')}{head.revision.seq}{ui(' · 待提交 ')}{queue?.items.length ?? 0}{ui(' 项')}
       </p>
-      <h3>在线成员</h3>
+      <h3>{ui('在线成员')}</h3>
       {members.length ? (
-        <ul aria-label="在线成员">
+        <ul aria-label={ui('在线成员')}>
           {members.map((member) => (
             <li key={member.tab}>
               {member.username}
-              {member.tab === tab ? '（本窗口）' : ''} ·{' '}
-              {head.part.features.find((entry) => entry.id === member.selection)?.name ?? '未选择特征'}
+              {ui(member.tab === tab ? '（本窗口）' : '')} ·{' '}
+              {ui(head.part.features.find((entry) => entry.id === member.selection)?.name ?? '未选择特征')}
             </li>
           ))}
         </ul>
       ) : (
-        <p>正在等待成员状态</p>
+        <p>{ui('正在等待成员状态')}</p>
       )}
       <form
         onSubmit={(e) => {
@@ -289,20 +290,20 @@ export function LiveParameters({
       >
         <fieldset disabled={!queue || !permitted || submitting || !!queue.blocked}>
           <label>
-            参数类型
+            {ui('参数类型')}
             <select
-              aria-label="参数类型"
+              aria-label={ui('参数类型')}
               value={category}
               onChange={(e) => setCategory(e.target.value === 'variable' ? 'variable' : 'dimension')}
             >
-              <option value="dimension">特征尺寸</option>
-              <option value="variable">数值全局变量</option>
+              <option value="dimension">{ui('特征尺寸')}</option>
+              <option value="variable">{ui('数值全局变量')}</option>
             </select>
           </label>
           <label>
-            特征
-            <select aria-label="协作特征" value={feature} onChange={(e) => setFeature(+e.target.value)}>
-              <option value={0}>未选择</option>
+            {ui('特征')}
+            <select aria-label={ui('协作特征')} value={feature} onChange={(e) => setFeature(+e.target.value)}>
+              <option value={0}>{ui('未选择')}</option>
               {head.part.features.map((entry) => (
                 <option key={entry.id} value={entry.id}>
                   {entry.name}
@@ -311,16 +312,16 @@ export function LiveParameters({
             </select>
           </label>
           <label>
-            参数
+            {ui('参数')}
             <select
-              aria-label="协作参数"
+              aria-label={ui('协作参数')}
               value={operation ? name(operation) : ''}
               onChange={(e) => {
                 setField(e.target.value)
                 setValue('')
               }}
             >
-              {!operation && <option value="">没有可编辑的数值参数</option>}
+              {!operation && <option value="">{ui('没有可编辑的数值参数')}</option>}
               {options.map((op) => (
                 <option key={name(op)} value={name(op)}>
                   {op.kind === 'variable' ? op.name : (labels[op.key] ?? op.key)}
@@ -328,11 +329,11 @@ export function LiveParameters({
               ))}
             </select>
           </label>
-          {operation && <p>当前值 {readParameter(head.part, operation)}</p>}
+          {operation && <p>{ui('当前值 ')}{readParameter(head.part, operation)}</p>}
           <label>
-            新数值
+            {ui('新数值')}
             <input
-              aria-label="新数值"
+              aria-label={ui('新数值')}
               type="number"
               step="any"
               required
@@ -341,12 +342,12 @@ export function LiveParameters({
             />
           </label>
           <button className="primary" disabled={!operation}>
-            提交参数修改
+            {ui('提交参数修改')}
           </button>
         </fieldset>
       </form>
       {!!queue?.items.length && (
-        <ol aria-label="待提交操作">
+        <ol aria-label={ui('待提交操作')}>
           {queue.items.map((item) => (
             <li key={item.requestId}>
               {name(item.operation)} · {item.before} → {item.operation.value}
@@ -356,7 +357,7 @@ export function LiveParameters({
       )}
       <div className="cloud-actions">
         {!!queue?.items.length && !queue.blocked && (
-          <button onClick={() => retry.current()}>重试待提交操作</button>
+          <button onClick={() => retry.current()}>{ui('重试待提交操作')}</button>
         )}
         <button
           disabled={!permitted || submitting || !queue?.receipt || !!queue.items.length || !!queue.blocked}
@@ -365,18 +366,18 @@ export function LiveParameters({
             if (last) void submit({ ...last.item.operation, value: last.item.before }, last)
           }}
         >
-          撤销我的上次修改
+          {ui('撤销我的上次修改')}
         </button>
         {queue?.blocked && (
           <button disabled={!permitted || !online} onClick={resume}>
-            核对最新修订后恢复队列
+            {ui('核对最新修订后恢复队列')}
           </button>
         )}
         {!!queue?.items.length && (
           <button
             disabled={submitting}
             onClick={async () => {
-              if (!window.confirm('清除本机尚未提交的参数操作？')) return
+              if (!window.confirm(ui('清除本机尚未提交的参数操作？'))) return
               try {
                 setQueue(await write((state) => ({ ...state, items: [], blocked: undefined })))
                 setMessage('已清除本机待提交操作')
@@ -385,7 +386,7 @@ export function LiveParameters({
               }
             }}
           >
-            清除待提交操作
+            {ui('清除待提交操作')}
           </button>
         )}
         {!!queue?.items.length && (
@@ -401,13 +402,13 @@ export function LiveParameters({
               setTimeout(() => URL.revokeObjectURL(url), 2000)
             }}
           >
-            下载待提交操作
+            {ui('下载待提交操作')}
           </button>
         )}
-        <button onClick={openLibrary}>打开修订历史</button>
+        <button onClick={openLibrary}>{ui('打开修订历史')}</button>
       </div>
       {(message || queue?.blocked) && (
-        <p role="status">{message || '队列因冲突暂停 · 修订 ' + queue?.blocked?.seq}</p>
+        <p role="status">{ui(message || '队列因冲突暂停 · 修订 ' + queue?.blocked?.seq)}</p>
       )}
     </section>
   )

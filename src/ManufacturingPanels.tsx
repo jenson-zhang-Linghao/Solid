@@ -1,3 +1,4 @@
+import { ui } from './i18n'
 import { useState } from 'react'
 import { Download } from 'lucide-react'
 import { exportFlatDxf } from './dxf'
@@ -26,7 +27,7 @@ export function FlatPanel({ pattern, name }: { pattern: FlatPattern; name: strin
       <div className="flat-preview">
         <svg
           role="img"
-          aria-label="钣金展开预览"
+          aria-label={ui('钣金展开预览')}
           viewBox={`-${pad} -${pad} ${length + 2 * pad} ${width + 2 * pad}`}
         >
           <rect
@@ -50,7 +51,7 @@ export function FlatPanel({ pattern, name }: { pattern: FlatPattern; name: strin
           {pattern.cuts.map((cut) => (
             <path
               key={cut.id}
-              aria-label={cut.name}
+              aria-label={ui(cut.name)}
               data-cut={cut.id}
               fill="none"
               stroke="#22334b"
@@ -74,19 +75,19 @@ export function FlatPanel({ pattern, name }: { pattern: FlatPattern; name: strin
         </svg>
       </div>
       <p className="manufacturing-summary">
-        {name} · {fmt(length)} × {fmt(width)} mm · 板厚 {fmt(pattern.thickness)} mm
-        {!!pattern.holes.length && ' · ' + pattern.holes.length + ' 个圆孔'}
-        {!!pattern.cuts.length && ' · ' + pattern.cuts.length + ' 个长圆孔或闭合切口'}
+        {ui(name)} · {fmt(length)} × {fmt(width)}{ui(' mm · 板厚 ')}{fmt(pattern.thickness)} mm
+        {ui(!!pattern.holes.length && ' · ' + pattern.holes.length + ' 个圆孔')}
+        {ui(!!pattern.cuts.length && ' · ' + pattern.cuts.length + ' 个长圆孔或闭合切口')}
       </p>
       {!!pattern.bends.length && (
         <div className="manufacturing-table">
-          <table aria-label="折弯余量">
+          <table aria-label={ui('折弯余量')}>
             <thead>
               <tr>
-                <th>折弯角</th>
-                <th>内弯半径（mm）</th>
-                <th>折弯余量（mm）</th>
-                <th>折弯线位置（mm）</th>
+                <th>{ui('折弯角')}</th>
+                <th>{ui('内弯半径（mm）')}</th>
+                <th>{ui('折弯余量（mm）')}</th>
+                <th>{ui('折弯线位置（mm）')}</th>
               </tr>
             </thead>
             <tbody>
@@ -105,7 +106,7 @@ export function FlatPanel({ pattern, name }: { pattern: FlatPattern; name: strin
       <div className="actions">
         <label className="manufacturing-check">
           <input type="checkbox" checked={withBends} onChange={(e) => setWithBends(e.target.checked)} />
-          包含折弯线
+          {ui('包含折弯线')}
         </label>
         <button
           className="primary"
@@ -117,7 +118,7 @@ export function FlatPanel({ pattern, name }: { pattern: FlatPattern; name: strin
           }
         >
           <Download size={16} />
-          下载展开 DXF
+          {ui('下载展开 DXF')}
         </button>
       </div>
     </>
@@ -128,7 +129,7 @@ export function CutListPanel({ items, name }: { items: CutItem[]; name: string }
   return (
     <>
       <div className="manufacturing-table">
-        <table aria-label="焊件切割清单">
+        <table aria-label={ui('焊件切割清单')}>
           <thead>
             <tr>
               {[
@@ -174,7 +175,7 @@ export function CutListPanel({ items, name }: { items: CutItem[]; name: string }
           }
         >
           <Download size={16} />
-          下载切割清单 CSV
+          {ui('下载切割清单 CSV')}
         </button>
       </div>
     </>

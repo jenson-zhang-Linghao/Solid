@@ -39,14 +39,22 @@ function shaft(height: number): Part {
     },
   }
 }
-export function assemblyExample(): Assembly {
+export function assemblyExample(partName = (name: string) => name): Assembly {
   const revisions: AssemblyRevision[] = [
     { id: 'fixture-a', family: 'fixture', number: 'ASM-101', revision: 'A', part: support },
     { id: 'bushing-a', family: 'bushing', number: 'ASM-102', revision: 'A', part: bush },
     { id: 'shaft-a', family: 'shaft', number: 'ASM-103', revision: 'A', part: shaft(41) },
     { id: 'shaft-b', family: 'shaft', number: 'ASM-103', revision: 'B', part: shaft(49) },
   ]
-  const instances: Instance[] = revisions.slice(0, 3).map((r, i) => ({
+  const localized = revisions.map((revision) => ({
+    ...revision,
+    part: {
+      ...revision.part,
+      name: partName(revision.part.name),
+      features: revision.part.features.map((feature) => ({ ...feature, name: partName(feature.name) })),
+    },
+  }))
+  const instances: Instance[] = localized.slice(0, 3).map((r, i) => ({
     id: i + 1,
     revisionId: r.id,
     name: r.part.name,
@@ -59,9 +67,9 @@ export function assemblyExample(): Assembly {
   const end = (instance: number, ref: string) => ({ instance, ref })
   return {
     ...newAssembly(),
-    name: '支座、轴套与导向轴',
+    name: partName('支座、轴套与导向轴'),
     next: 7,
-    revisions,
+    revisions: localized,
     instances,
     mates: [
       { id: 4, kind: 'concentric', a: end(1, 'edge:2/2/0/entry'), b: end(2, 'edge:1/2/0'), opposite: false },

@@ -1,3 +1,4 @@
+import { ui } from './i18n'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Download, FilePlus2, X } from 'lucide-react'
 import { assemblyTree, configuredPart, pageLimit, type Assembly, type AssemblyPage } from './assembly'
@@ -100,7 +101,7 @@ function project(model: ReturnType<typeof modelFor>, page: AssemblyPage, signal:
 
 export function DrawingPreview({ scene }: { scene: SheetScene }) {
   return (
-    <svg aria-label="工程图纸预览" role="img" viewBox={`0 0 ${scene.width} ${scene.height}`}>
+    <svg aria-label={ui('工程图纸预览')} role="img" viewBox={`0 0 ${scene.width} ${scene.height}`}>
       <rect width={scene.width} height={scene.height} fill="white" />
       <g fill="none" stroke="black" strokeLinejoin="round" strokeLinecap="round">
         {scene.strokes.map((line, index) => (
@@ -122,7 +123,7 @@ export function DrawingPreview({ scene }: { scene: SheetScene }) {
             fontSize={label.size}
             data-annotation={label.annotation}
           >
-            {label.value}
+            {ui(label.value)}
           </text>
         ))}
       </g>
@@ -302,90 +303,90 @@ export function AssemblyDrawings({
         if (e.currentTarget === e.target) close()
       }}
     >
-      <div className="dialog drawing-dialog" role="dialog" aria-modal="true" aria-label="装配工程图">
+      <div className="dialog drawing-dialog" role="dialog" aria-modal="true" aria-label={ui('装配工程图')}>
         <div className="side-title">
-          <strong>装配工程图</strong>
+          <strong>{ui('装配工程图')}</strong>
           <span className="grow" />
-          <button aria-label="关闭装配工程图" onClick={close}>
+          <button aria-label={ui('关闭装配工程图')} onClick={close}>
             <X size={17} />
           </button>
         </div>
         <div className="body">
           <div className="assembly-drawing-actions">
-            <select aria-label="图页" value={selected ?? ''} onChange={(e) => select(Number(e.target.value))}>
-              {!pages.length && <option value="">尚无图页</option>}
+            <select aria-label={ui('图页')} value={selected ?? ''} onChange={(e) => select(Number(e.target.value))}>
+              {!pages.length && <option value="">{ui('尚无图页')}</option>}
               {pages.map((p, i) => (
                 <option key={p.id} value={p.id}>
                   {i + 1} ·{' '}
-                  {p.sheet.title ||
+                  {ui(p.sheet.title ||
                     (p.instance === undefined
                       ? '总装图'
-                      : (doc.instances.find((entry) => entry.id === p.instance)?.name ?? '关联实例已移除'))}
+                      : (doc.instances.find((entry) => entry.id === p.instance)?.name ?? '关联实例已移除')))}
                 </option>
               ))}
             </select>
             <button onClick={addPage} disabled={readOnly || exporting || pages.length >= pageLimit}>
               <FilePlus2 size={16} />
-              添加图页
+              {ui('添加图页')}
             </button>
             <button onClick={() => reorder(-1)} disabled={readOnly || exporting || index < 1}>
-              上移
+              {ui('上移')}
             </button>
             <button
               onClick={() => reorder(1)}
               disabled={readOnly || exporting || index < 0 || index >= pages.length - 1}
             >
-              下移
+              {ui('下移')}
             </button>
             <button onClick={remove} disabled={readOnly || exporting || !page}>
-              删除当前图页
+              {ui('删除当前图页')}
             </button>
             <button className="primary" disabled={!pages.length || exporting} onClick={download}>
               <Download size={16} />
-              导出整套 PDF
+              {ui('导出整套 PDF')}
             </button>
           </div>
-          {exportStatus && <p role="status">{exportStatus}</p>}
+          {exportStatus && <p role="status">{ui(exportStatus)}</p>}
           {page && (
             <div className="drawing-workspace">
               <div>
                 <div className="drawing-stage">
                   {typeof model === 'string' || current?.error ? (
-                    <p role="alert">{typeof model === 'string' ? model : current?.error}</p>
+                    <p role="alert">{ui(typeof model === 'string' ? model : current?.error)}</p>
                   ) : scene ? (
                     <DrawingPreview scene={scene} />
                   ) : (
-                    <p role="status">正在计算关联视图…</p>
+                    <p role="status">{ui('正在计算关联视图…')}</p>
                   )}
                 </div>
                 {!!scene?.issues.length && (
                   <ul className="drawing-issues">
                     {scene.issues.map((issue) => (
-                      <li key={issue}>{issue}</li>
+                      <li key={issue}>{ui(issue)}</li>
                     ))}
                   </ul>
                 )}
               </div>
               <fieldset className="drawing-settings assembly-sheet-settings" disabled={readOnly || exporting}>
                 <label>
-                  图页来源
+                  {ui('图页来源')}
                   <select
-                    aria-label="图页来源"
+                    aria-label={ui('图页来源')}
                     value={instance ?? ''}
                     onChange={(e) => {
                       const target = e.currentTarget.value ? Number(e.currentTarget.value) : undefined
                       if (
                         page.sheet.annotations.length &&
-                        !window.confirm('切换关联实例会清除本页现有标注。继续切换？')
+                        !window.confirm(ui('切换关联实例会清除本页现有标注。继续切换？'))
                       )
                         return
                       change({ instance: target, sheet: { ...page.sheet, annotations: [] } })
                     }}
                   >
-                    <option value="">总装 · 可见实例</option>
+                    <option value="">{ui('总装 · 可见实例')}</option>
                     {instance !== undefined && !doc.instances.some((item) => item.id === instance) && (
                       <option value={instance} disabled>
-                        关联实例已移除
+                        {ui('关联实例已移除')}
                       </option>
                     )}
                     {doc.instances.map((item) => (
@@ -397,9 +398,9 @@ export function AssemblyDrawings({
                 </label>
                 <div className="drawing-row">
                   <label>
-                    纸张
+                    {ui('纸张')}
                     <select
-                      aria-label="纸张"
+                      aria-label={ui('纸张')}
                       value={page.sheet.paper}
                       onChange={(e) => sheet({ paper: e.target.value as DrawingSheet['paper'] })}
                     >
@@ -409,9 +410,9 @@ export function AssemblyDrawings({
                     </select>
                   </label>
                   <label>
-                    出图比例
+                    {ui('出图比例')}
                     <select
-                      aria-label="出图比例"
+                      aria-label={ui('出图比例')}
                       value={page.sheet.scale}
                       onChange={(e) => sheet({ scale: e.target.value as DrawingSheet['scale'] })}
                     >
@@ -422,7 +423,7 @@ export function AssemblyDrawings({
                   </label>
                 </div>
                 <label>
-                  剖切 Y（mm）
+                  {ui('剖切 Y（mm）')}
                   <input
                     key={page.id + '/' + page.sheet.sectionY}
                     type="number"
@@ -450,7 +451,7 @@ export function AssemblyDrawings({
                     checked={page.sheet.hidden}
                     onChange={(e) => sheet({ hidden: e.target.checked })}
                   />
-                  显示隐藏线
+                  {ui('显示隐藏线')}
                 </label>
                 {(
                   [
@@ -461,7 +462,7 @@ export function AssemblyDrawings({
                   ] as const
                 ).map(([field, label]) => (
                   <label key={field}>
-                    {label}
+                    {ui(label)}
                     <input
                       key={page.id + '/' + page.sheet[field]}
                       maxLength={48}
@@ -478,14 +479,14 @@ export function AssemblyDrawings({
                 {instance !== undefined && (holes.length > 0 || page.sheet.annotations.some(isCircular)) && (
                   <>
                     <label>
-                      关联圆边
+                      {ui('关联圆边')}
                       <select
                         value={holes.some((hole) => hole.edge === edge) ? edge : (holes[0]?.edge ?? '')}
                         onChange={(e) => setEdge(e.target.value)}
                       >
                         {holes.map((hole) => (
                           <option key={hole.edge} value={hole.edge}>
-                            {hole.label}
+                            {ui(hole.label)}
                           </option>
                         ))}
                       </select>
@@ -495,13 +496,13 @@ export function AssemblyDrawings({
                         disabled={!holes.length || page.sheet.annotations.length >= 32}
                         onClick={() => addAnnotation('diameter', edge)}
                       >
-                        添加孔径
+                        {ui('添加孔径')}
                       </button>
                       <button
                         disabled={!holes.length || page.sheet.annotations.length >= 32}
                         onClick={() => addAnnotation('center', edge)}
                       >
-                        添加中心线
+                        {ui('添加中心线')}
                       </button>
                     </div>
                     {page.sheet.annotations.map((a, i) => {
@@ -510,27 +511,27 @@ export function AssemblyDrawings({
                       return (
                         <div key={i} className="drawing-row">
                           <label>
-                            {a.kind === 'diameter' ? '孔径' : '中心线'}
+                            {ui(a.kind === 'diameter' ? '孔径' : '中心线')}
                             <select
-                              aria-label={'关联标注 ' + (i + 1)}
+                              aria-label={ui('关联标注 ' + (i + 1))}
                               value={match?.edge ?? ''}
                               onChange={(e) => {
                                 const hole = holes.find((h) => h.edge === e.target.value)
                                 if (hole) updateAnnotation(i, { edge: hole.edge, view: hole.view })
                               }}
                             >
-                              {!match && <option value="">引用失联 · 请重新关联</option>}
+                              {!match && <option value="">{ui('引用失联 · 请重新关联')}</option>}
                               {match && !holes.some((h) => h.edge === match.edge) && (
-                                <option value={match.edge}>{match.label}</option>
+                                <option value={match.edge}>{ui(match.label)}</option>
                               )}
                               {holes.map((hole) => (
                                 <option key={hole.edge} value={hole.edge}>
-                                  {hole.label}
+                                  {ui(hole.label)}
                                 </option>
                               ))}
                             </select>
                           </label>
-                          <button onClick={() => updateAnnotation(i)}>移除标注</button>
+                          <button onClick={() => updateAnnotation(i)}>{ui('移除标注')}</button>
                         </div>
                       )
                     })}

@@ -1,3 +1,4 @@
+import { ui } from './i18n'
 import { useState, useEffect, useRef } from 'react'
 import {
   Aperture,
@@ -267,11 +268,11 @@ export function PhotoStudio({
   }
   const unavailable = available ? faces.filter((f) => !available.has(f.face)) : []
   const materialSelect = (
-    <select aria-label="渲染材质" value={materialId} onChange={(ev) => selectMaterial(+ev.target.value)}>
-      <option value={0}>零件默认材质</option>
+    <select aria-label={ui('渲染材质')} value={materialId} onChange={(ev) => selectMaterial(+ev.target.value)}>
+      <option value={0}>{ui('零件默认材质')}</option>
       {materials.map((m) => (
         <option key={m.id} value={m.id}>
-          {m.name}
+          {ui(m.name)}
         </option>
       ))}
     </select>
@@ -286,21 +287,21 @@ export function PhotoStudio({
   ) {
     return (
       <label className="photo-range">
-        {label}
+        {ui(label)}
         <input
           type="range"
           min={min}
           max={max}
           step={step}
-          aria-label={label}
+          aria-label={ui(label)}
           value={photo[key]}
           disabled={key === 'shadow' && backgrounds[photo.background].base === 'transparent'}
           onChange={(ev) => update({ [key]: ev.target.valueAsNumber })}
         />
         <output>
-          {key === 'shadow' && backgrounds[photo.background].base === 'transparent'
+          {ui(key === 'shadow' && backgrounds[photo.background].base === 'transparent'
             ? '关闭'
-            : photo[key] + unit}
+            : photo[key] + unit)}
         </output>
       </label>
     )
@@ -310,23 +311,23 @@ export function PhotoStudio({
     <div className={'photo-layout' + (tab === 'nodes' ? ' photo-layout-nodes' : '')}>
       <div className="photo-preview">
         <div className="photo-toolbar">
-          <strong title={name}>
-            {name}
-            {section ? ' · 剖视' : ''}
+          <strong title={ui(name)}>
+            {ui(name)}
+            {ui(section ? ' · 剖视' : '')}
           </strong>
           <span className="grow" />
-          <button title="缩小预览" onClick={() => engine.current?.magnify(0.8)}>
+          <button title={ui('缩小预览')} onClick={() => engine.current?.magnify(0.8)}>
             <Minus size={15} />
           </button>
           <output>{zoom}%</output>
-          <button title="放大预览" onClick={() => engine.current?.magnify(1.25)}>
+          <button title={ui('放大预览')} onClick={() => engine.current?.magnify(1.25)}>
             <Plus size={15} />
           </button>
-          <button title="适应画幅" onClick={() => engine.current?.fit()}>
+          <button title={ui('适应画幅')} onClick={() => engine.current?.fit()}>
             <Focus size={16} />
           </button>
           <button
-            title="恢复建模视角"
+            title={ui('恢复建模视角')}
             onClick={() => {
               const e = engine.current
               if (e) {
@@ -370,19 +371,19 @@ export function PhotoStudio({
               onPointerUp={clickedFace}
               onLostPointerCapture={() => (drag.current = null)}
             />
-            {!backend && <span>{error || '正在准备预览…'}</span>}
+            {!backend && <span>{ui(error || '正在准备预览…')}</span>}
           </div>
         </div>
         <div className="photo-caption">
           <span>{backend}</span>
-          {picking ? '点选实体表面 · Shift + 拖动平移' : '拖动旋转 · Shift + 拖动平移 · 滚轮缩放'}
+          {ui(picking ? '点选实体表面 · Shift + 拖动平移' : '拖动旋转 · Shift + 拖动平移 · 滚轮缩放')}
         </div>
       </div>
       <div className="photo-controls">
-        <div className="photo-tabs" role="group" aria-label="渲染设置">
+        <div className="photo-tabs" role="group" aria-label={ui('渲染设置')}>
           <button aria-pressed={tab === 'scene'} onClick={() => setTab('scene')}>
             <Layers3 />
-            场景
+            {ui('场景')}
           </button>
           <button
             aria-pressed={tab === 'nodes'}
@@ -393,7 +394,7 @@ export function PhotoStudio({
             }}
           >
             <GitFork />
-            材质节点
+            {ui('材质节点')}
           </button>
         </div>
         <div key={tab} className="photo-scroll">
@@ -403,13 +404,13 @@ export function PhotoStudio({
                 {materialSelect}
                 <button disabled={materials.length >= materialLimit} onClick={addMaterial}>
                   <Plus />
-                  新建材质
+                  {ui('新建材质')}
                 </button>
               </div>
               {selectedMaterial && (
                 <div className="photo-material-row">
                   <input
-                    aria-label="材质名称"
+                    aria-label={ui('材质名称')}
                     maxLength={40}
                     key={selectedMaterial.id}
                     defaultValue={selectedMaterial.name}
@@ -426,13 +427,13 @@ export function PhotoStudio({
                       if (ev.key === 'Enter') ev.currentTarget.blur()
                     }}
                   />
-                  <button onClick={removeMaterial} aria-label="删除材质">
+                  <button onClick={removeMaterial} aria-label={ui('删除材质')}>
                     <Trash2 />
                   </button>
                 </div>
               )}
               {selectedMaterial && !faces.some((face) => face.material === materialId) && (
-                <small className="photo-note">在场景中把此材质指定给一个面即可预览。</small>
+                <small className="photo-note">{ui('在场景中把此材质指定给一个面即可预览。')}</small>
               )}
               <MaterialNodes key={materialId} graph={graph} change={editGraph} />
             </>
@@ -440,11 +441,11 @@ export function PhotoStudio({
             <>
               <div className="photo-head">
                 <Palette />
-                表面外观
+                {ui('表面外观')}
                 <span className="grow" />
                 <button onClick={() => setDraft((d) => ({ ...d, photo: initialPhoto(material) }))}>
                   <RotateCcw />
-                  重置外观
+                  {ui('重置外观')}
                 </button>
               </div>
               <div className="photo-swatches">
@@ -456,7 +457,7 @@ export function PhotoStudio({
                 ))}
               </div>
               <label className="photo-color">
-                表面颜色
+                {ui('表面颜色')}
                 <span className="grow" />
                 <input
                   type="color"
@@ -465,11 +466,11 @@ export function PhotoStudio({
                 />
                 {photo.color.toUpperCase()}
               </label>
-              {slider('metal', '金属度')}
-              {slider('rough', '粗糙度')}
+              {ui(slider('metal', '金属度'))}
+              {ui(slider('rough', '粗糙度'))}
               <div className="photo-head">
                 <Crosshair />
-                逐面材质
+                {ui('逐面材质')}
                 <span className="grow" />
                 <button
                   aria-pressed={picking}
@@ -479,12 +480,12 @@ export function PhotoStudio({
                     setError('')
                   }}
                 >
-                  {picking ? '退出选面' : '选取表面'}
+                  {ui(picking ? '退出选面' : '选取表面')}
                 </button>
               </div>
               {picking && (
                 <p className="photo-note">
-                  {section ? '剖切面为显示辅助面。请选择原实体表面。' : '点选预览中的实体表面。'}
+                  {ui(section ? '剖切面为显示辅助面。请选择原实体表面。' : '点选预览中的实体表面。')}
                 </p>
               )}
               <div className="photo-material-row">
@@ -499,21 +500,21 @@ export function PhotoStudio({
                   }}
                 >
                   <Plus />
-                  新建材质
+                  {ui('新建材质')}
                 </button>
               </div>
               {picked && (
                 <div className="photo-face-actions">
                   <output>
-                    {picked.plane === undefined
+                    {ui(picked.plane === undefined
                       ? '特征 ' + picked.owner + ' 表面'
-                      : faceName(picked.plane, picked.sign)}
+                      : faceName(picked.plane, picked.sign))}
                   </output>
                   <button
                     disabled={!selectedMaterial || (!repairing && !assignment && faces.length >= faceLimit)}
                     onClick={assign}
                   >
-                    {repairing ? '替换材质绑定' : '应用到选中面'}
+                    {ui(repairing ? '替换材质绑定' : '应用到选中面')}
                   </button>
                   {assignment && (
                     <button
@@ -521,13 +522,13 @@ export function PhotoStudio({
                         setDraft((d) => ({ ...d, faces: d.faces.filter((f) => f.face !== assignment.face) }))
                       }
                     >
-                      清除面材质
+                      {ui('清除面材质')}
                     </button>
                   )}
                 </div>
               )}
               {!!faces.length && (
-                <div className="photo-bindings" aria-label="已分配的表面">
+                <div className="photo-bindings" aria-label={ui('已分配的表面')}>
                   {faces.map((binding, i) => {
                     const match = available?.get(binding.face)
                     return (
@@ -540,7 +541,7 @@ export function PhotoStudio({
                             selectMaterial(binding.material)
                           }}
                         >
-                          面 {i + 1} · {materials.find((m) => m.id === binding.material)?.name}
+                          {ui('面 ')}{i + 1} · {ui(materials.find((m) => m.id === binding.material)?.name)}
                         </button>
                         {!match && !section && available && (
                           <button
@@ -551,11 +552,11 @@ export function PhotoStudio({
                               pickFaces(true)
                             }}
                           >
-                            重选表面
+                            {ui('重选表面')}
                           </button>
                         )}
                         <button
-                          aria-label={'移除面 ' + (i + 1) + ' 的材质'}
+                          aria-label={ui('移除面 ' + (i + 1) + ' 的材质')}
                           onClick={() =>
                             setDraft((d) => ({
                               ...d,
@@ -572,24 +573,24 @@ export function PhotoStudio({
               )}
               {repairing && (
                 <p className="photo-note" role="status">
-                  点选替代面，再确认材质绑定。
-                  <button onClick={() => repairFace('')}>取消重选</button>
+                  {ui('点选替代面，再确认材质绑定。')}
+                  <button onClick={() => repairFace('')}>{ui('取消重选')}</button>
                 </p>
               )}
               {!!unavailable.length && (
                 <p className="photo-note">
-                  {unavailable.length} 个面当前不可定位。可在完整模型中检查，或选取新面重新分配。
+                  {unavailable.length}{ui(' 个面当前不可定位。可在完整模型中检查，或选取新面重新分配。')}
                 </p>
               )}
               <div className="photo-head">
                 <Sun />
-                灯光与背景
+                {ui('灯光与背景')}
               </div>
-              {slider('light', '主光角度', -180, 180, '°')}
-              {slider('keyPower', '主光强度', 0, 200)}
-              {slider('fillPower', '补光强度', 0, 200)}
-              {slider('exposure', '曝光', -2, 2, ' EV', 0.1)}
-              {slider('shadow', '阴影')}
+              {ui(slider('light', '主光角度', -180, 180, '°'))}
+              {ui(slider('keyPower', '主光强度', 0, 200))}
+              {ui(slider('fillPower', '补光强度', 0, 200))}
+              {ui(slider('exposure', '曝光', -2, 2, ' EV', 0.1))}
+              {ui(slider('shadow', '阴影'))}
               <div className="photo-scenes">
                 {backgrounds.map((bg, i) => (
                   <button
@@ -606,13 +607,13 @@ export function PhotoStudio({
                     >
                       {i === photo.background && <Check size={14} />}
                     </i>
-                    {bg.name}
+                    {ui(bg.name)}
                   </button>
                 ))}
               </div>
               <div className="photo-head">
                 <Aperture />
-                画幅与分辨率
+                {ui('画幅与分辨率')}
               </div>
               <div className="photo-ratios">
                 {ratios.map(([w, h], i) => (
@@ -626,7 +627,7 @@ export function PhotoStudio({
                 ))}
               </div>
               <select
-                aria-label="图片分辨率"
+                aria-label={ui('图片分辨率')}
                 value={size}
                 onChange={(e) => setDraft((d) => ({ ...d, size: +e.target.value }))}
               >
@@ -640,25 +641,25 @@ export function PhotoStudio({
           )}
         </div>
         <div className="photo-footer">
-          {error && <div role="alert">{error}</div>}
+          {error && <div role="alert">{ui(error)}</div>}
           {status && (
             <div className="photo-save-status" role="status">
-              {status}
+              {ui(status)}
             </div>
           )}
           <div className="photo-save-actions">
             <button disabled={!backend || busy} onClick={saveScene}>
               <Save size={15} />
-              保存场景
+              {ui('保存场景')}
             </button>
             <button disabled={!saved || !backend || busy} onClick={restoreScene}>
               <RotateCcw size={15} />
-              恢复已保存场景
+              {ui('恢复已保存场景')}
             </button>
           </div>
           <button className="primary" disabled={!backend || busy} onClick={download}>
             <Download size={16} />
-            {busy ? '正在导出…' : '导出 PNG'}
+            {ui(busy ? '正在导出…' : '导出 PNG')}
           </button>
         </div>
       </div>

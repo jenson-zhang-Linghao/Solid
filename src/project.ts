@@ -354,10 +354,10 @@ export const canCopy = (f: Feature) =>
     'sketch',
   ].includes(f.kind)
 export const nextFeatureId = (part: Part) => Math.max(part.nextId ?? 1, ...part.features.map((f) => f.id + 1))
-export const newPart = (): Part => ({
+export const newPart = (name = '零件1'): Part => ({
   schemaVersion: 2,
   unit: 'mm',
-  name: '零件1',
+  name,
   features: [],
   material: 0,
 })

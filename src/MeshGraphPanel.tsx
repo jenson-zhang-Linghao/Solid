@@ -1,3 +1,4 @@
+import { ui } from './i18n'
 import { useState } from 'react'
 import { Boxes, GitFork, Plus, Trash2 } from 'lucide-react'
 import type { XYZ } from './advancedSpec'
@@ -40,10 +41,10 @@ export function MeshNumber({
   const [typed, setTyped] = useState<string>()
   return (
     <label className="mesh-number">
-      <span>{label}</span>
+      <span>{ui(label)}</span>
       <input
         type="number"
-        aria-label={label}
+        aria-label={ui(label)}
         min={min}
         max={max}
         step={step}
@@ -74,11 +75,11 @@ export function MeshAxisSelect({
 }) {
   return (
     <label className="mesh-number">
-      <span>{label}</span>
-      <select aria-label={label} value={axis} onChange={(e) => change(+e.target.value as MeshAxis)}>
+      <span>{ui(label)}</span>
+      <select aria-label={ui(label)} value={axis} onChange={(e) => change(+e.target.value as MeshAxis)}>
         {['X', 'Y', 'Z'].map((name, i) => (
           <option key={name} value={i}>
-            {name}
+            {ui(name)}
           </option>
         ))}
       </select>
@@ -104,9 +105,9 @@ export function MeshGraphPanel({
     )
     return (
       <label className="mesh-port" key={p}>
-        <span>{meshPortNames[p]}</span>
+        <span>{ui(meshPortNames[p])}</span>
         <select
-          aria-label={meshNodeNames[n.kind] + ' ' + n.id + ' · ' + meshPortNames[p]}
+          aria-label={ui(meshNodeNames[n.kind] + ' ' + n.id + ' · ' + meshPortNames[p])}
           value={n.inputs?.[p] ?? 0}
           onChange={(e) => {
             const id = +e.target.value
@@ -116,10 +117,10 @@ export function MeshGraphPanel({
             edit({ ...n, inputs })
           }}
         >
-          <option value={0}>{p === 'mesh' ? '修改后网格' : '使用节点参数'}</option>
+          <option value={0}>{ui(p === 'mesh' ? '修改后网格' : '使用节点参数')}</option>
           {sources.map((m) => (
             <option value={m.id} key={m.id}>
-              {meshNodeNames[m.kind]} {m.id}
+              {ui(meshNodeNames[m.kind])} {m.id}
             </option>
           ))}
         </select>
@@ -158,7 +159,7 @@ export function MeshGraphPanel({
     const prefix = meshNodeNames[n.kind] + ' ' + n.id + ' · '
     const count = (key: 'count' | 'rows' | 'columns', value: number) => (
       <MeshNumber
-        label={prefix + meshPortNames[key]}
+        label={ui(prefix + meshPortNames[key])}
         value={value}
         min={1}
         max={meshLimits.instances}
@@ -171,7 +172,7 @@ export function MeshGraphPanel({
       case 'number':
         return (
           <MeshNumber
-            label={prefix + '常量'}
+            label={ui(prefix + '常量')}
             value={n.value}
             min={-100000}
             max={100000}
@@ -185,7 +186,7 @@ export function MeshGraphPanel({
         return (
           <>
             {count('count', n.count)}
-            {vector(prefix + '间距', n.step, (step) => edit({ ...n, step }), n.inputs?.step !== undefined)}
+            {ui(vector(prefix + '间距', n.step, (step) => edit({ ...n, step }), n.inputs?.step !== undefined))}
           </>
         )
       case 'grid':
@@ -193,13 +194,13 @@ export function MeshGraphPanel({
           <>
             {count('rows', n.rows)}
             {count('columns', n.columns)}
-            {vector(
+            {ui(vector(
               prefix + '间距',
               n.step,
               (step) => edit({ ...n, step }),
               n.inputs?.step !== undefined,
               'grid',
-            )}
+            ))}
           </>
         )
       case 'radial':
@@ -207,7 +208,7 @@ export function MeshGraphPanel({
           <>
             {count('count', n.count)}
             <MeshNumber
-              label={prefix + '半径（mm）'}
+              label={ui(prefix + '半径（mm）')}
               value={n.radius}
               min={0}
               max={100000}
@@ -216,7 +217,7 @@ export function MeshGraphPanel({
               change={(radius) => edit({ ...n, radius })}
             />
             <MeshNumber
-              label={prefix + '分布角（°）'}
+              label={ui(prefix + '分布角（°）')}
               value={n.angle}
               min={-360}
               max={360}
@@ -224,14 +225,14 @@ export function MeshGraphPanel({
               disabled={n.inputs?.angle !== undefined}
               change={(angle) => edit({ ...n, angle })}
             />
-            <MeshAxisSelect label={prefix + '环绕轴'} axis={n.axis} change={(axis) => edit({ ...n, axis })} />
+            <MeshAxisSelect label={ui(prefix + '环绕轴')} axis={n.axis} change={(axis) => edit({ ...n, axis })} />
             <label className="mesh-check">
               <input
                 type="checkbox"
                 checked={n.rotate}
                 onChange={(e) => edit({ ...n, rotate: e.target.checked })}
               />
-              实例随角度转动
+              {ui('实例随角度转动')}
             </label>
           </>
         )
@@ -241,13 +242,13 @@ export function MeshGraphPanel({
     <div className="mesh-graph">
       <div className="mesh-actions">
         <select
-          aria-label="新几何节点类型"
+          aria-label={ui('新几何节点类型')}
           value={kind}
           onChange={(e) => setKind(e.target.value as MeshNode['kind'])}
         >
           {Object.entries(meshNodeNames).map(([k, name]) => (
             <option key={k} value={k}>
-              {name}
+              {ui(name)}
             </option>
           ))}
         </select>
@@ -256,24 +257,24 @@ export function MeshGraphPanel({
           onClick={() => change(addMeshNode(graph, kind, step))}
         >
           <Plus size={16} />
-          添加节点
+          {ui('添加节点')}
         </button>
       </div>
-      <div className="mesh-node-board" aria-label="几何节点图">
+      <div className="mesh-node-board" aria-label={ui('几何节点图')}>
         <div className="mesh-node mesh-source">
           <header>
             <Boxes size={15} />
-            修改后网格
+            {ui('修改后网格')}
           </header>
         </div>
         {graph.nodes.map((node) => (
-          <section key={node.id} aria-label={meshNodeNames[node.kind] + ' ' + node.id} className="mesh-node">
+          <section key={node.id} aria-label={ui(meshNodeNames[node.kind] + ' ' + node.id)} className="mesh-node">
             <header>
               <GitFork size={15} />
-              {meshNodeNames[node.kind]} {node.id}
+              {ui(meshNodeNames[node.kind])} {node.id}
               <span className="grow" />
               <button
-                aria-label={'删除节点 ' + node.id}
+                aria-label={ui('删除节点 ' + node.id)}
                 onClick={() => change(removeMeshNode(graph, node.id))}
               >
                 <Trash2 size={14} />
@@ -288,20 +289,20 @@ export function MeshGraphPanel({
         <section className="mesh-node mesh-output">
           <header>
             <Boxes size={15} />
-            几何输出
+            {ui('几何输出')}
           </header>
           <div className="mesh-node-fields">
             <label className="mesh-port">
-              <span>输出来源</span>
+              <span>{ui('输出来源')}</span>
               <select
-                aria-label="几何输出来源"
+                aria-label={ui('几何输出来源')}
                 value={graph.output}
                 onChange={(e) => change({ ...graph, output: +e.target.value })}
               >
-                <option value={0}>修改后网格</option>
+                <option value={0}>{ui('修改后网格')}</option>
                 {graph.nodes.filter(isMeshGeometry).map((n) => (
                   <option key={n.id} value={n.id}>
-                    {meshNodeNames[n.kind]} {n.id}
+                    {ui(meshNodeNames[n.kind])} {n.id}
                   </option>
                 ))}
               </select>

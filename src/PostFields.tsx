@@ -1,3 +1,4 @@
+import { ui } from './i18n'
 import type { PointerEvent } from 'react'
 import { ScanEye, Slice } from 'lucide-react'
 import type { Feature } from './project'
@@ -24,8 +25,8 @@ function EntryDiagram({ p, through, length }: { p: Feature['p']; through: boolea
     (through ? '' : ' H 39 V 68') +
     ' H 7 Z'
   return (
-    <svg role="img" aria-label="柱顶孔型剖面示意" viewBox="0 0 78 78">
-      <title>孔口剖面示意，轴向按孔深缩放</title>
+    <svg role="img" aria-label={ui('柱顶孔型剖面示意')} viewBox="0 0 78 78">
+      <title>{ui('孔口剖面示意，轴向按孔深缩放')}</title>
       <g fill="#dbe9ff" stroke="#547bb4" strokeWidth="1.1">
         <path d={profile} />
         <path d={profile} transform="translate(78 0) scale(-1 1)" />
@@ -92,12 +93,12 @@ export function PostFields({ draft, edit, shell, report, edges, ribs, section, o
   }
   const input = (key: string, label: string) => (
     <label>
-      {label}
+      {ui(label)}
       <span className="number">
         <input
           type="number"
           required
-          aria-label={label}
+          aria-label={ui(label)}
           step="any"
           value={Number.isFinite(p[key]) ? p[key] : ''}
           onChange={(e) => set({ [key]: e.target.valueAsNumber })}
@@ -121,14 +122,14 @@ export function PostFields({ draft, edit, shell, report, edges, ribs, section, o
   return (
     <div className={'shell-fields rib-fields patterned post-fields' + (recessed ? ' recessed' : '')}>
       {!shell?.circular && (
-        <div className="finish-mode" role="group" aria-label="安装柱布局">
+        <div className="finish-mode" role="group" aria-label={ui('安装柱布局')}>
           <button
             type="button"
             className={!corners ? 'on' : ''}
             aria-pressed={!corners}
             onClick={() => changeLayout(false)}
           >
-            单柱
+            {ui('单柱')}
           </button>
           <button
             type="button"
@@ -136,53 +137,53 @@ export function PostFields({ draft, edit, shell, report, edges, ribs, section, o
             aria-pressed={corners}
             onClick={() => changeLayout(true)}
           >
-            四角联动
+            {ui('四角联动')}
           </button>
         </div>
       )}
       <div className="post-values">
-        {input('diameter', '柱外径')}
-        {input('bore', '孔径')}
-        {input('x', corners ? '横向边距' : '横向偏移')}
-        {input('y', corners ? '纵向边距' : '纵向偏移')}
-        {input('h', '柱高')}
+        {ui(input('diameter', '柱外径'))}
+        {ui(input('bore', '孔径'))}
+        {ui(input('x', corners ? '横向边距' : '横向偏移'))}
+        {ui(input('y', corners ? '纵向边距' : '纵向偏移'))}
+        {ui(input('h', '柱高'))}
         {draft.through ? (
           <div className="post-depth">
-            贯穿深度<b>{report ? fmt(report.length) + ' mm' : '—'}</b>
+            {ui('贯穿深度')}<b>{report ? fmt(report.length) + ' mm' : '—'}</b>
           </div>
         ) : (
           input('depth', '盲孔深度')
         )}
       </div>
       <label className="post-entry">
-        孔口类型
-        <select aria-label="孔口类型" value={form} onChange={(ev) => changeEntry(+ev.target.value)}>
-          <option value={1}>直孔</option>
-          <option value={2}>柱形沉孔</option>
-          <option value={3}>锥形沉孔 90°</option>
+        {ui('孔口类型')}
+        <select aria-label={ui('孔口类型')} value={form} onChange={(ev) => changeEntry(+ev.target.value)}>
+          <option value={1}>{ui('直孔')}</option>
+          <option value={2}>{ui('柱形沉孔')}</option>
+          <option value={3}>{ui('锥形沉孔 90°')}</option>
         </select>
       </label>
       {recessed && (
         <div className="post-values">
-          {input('head', '沉孔直径')}
+          {ui(input('head', '沉孔直径'))}
           {form === 2 ? (
             input('recess', '沉孔深度')
           ) : (
-            <div className="post-depth" title="90° 锥形沉孔深度等于直径差的一半">
-              锥深（自动）
+            <div className="post-depth" title={ui('90° 锥形沉孔深度等于直径差的一半')}>
+              {ui('锥深（自动）')}
               <b>{p.head > p.bore ? fmt(recessDepth(form, p.bore, p.head, p.recess)) + ' mm' : '—'}</b>
             </div>
           )}
         </div>
       )}
-      <div className="finish-mode" role="group" aria-label="孔终止条件">
+      <div className="finish-mode" role="group" aria-label={ui('孔终止条件')}>
         <button
           type="button"
           aria-pressed={!draft.through}
           className={!draft.through ? 'on' : ''}
           onClick={() => hole(false)}
         >
-          盲孔
+          {ui('盲孔')}
         </button>
         <button
           type="button"
@@ -190,14 +191,14 @@ export function PostFields({ draft, edit, shell, report, edges, ribs, section, o
           className={draft.through ? 'on' : ''}
           onClick={() => hole(true)}
         >
-          贯穿底板
+          {ui('贯穿底板')}
         </button>
       </div>
       {shell && (
         <div className="wall-diagram post-diagram">
           <svg
             role="img"
-            aria-label="安装柱在内底面上的布置"
+            aria-label={ui('安装柱在内底面上的布置')}
             viewBox="0 0 212 120"
             onPointerDown={(e) => {
               if (e.button !== 0) return
@@ -208,7 +209,7 @@ export function PostFields({ draft, edit, shell, report, edges, ribs, section, o
               if (e.currentTarget.hasPointerCapture(e.pointerId)) move(e)
             }}
           >
-            <title>点击或拖动定位柱心</title>
+            <title>{ui('点击或拖动定位柱心')}</title>
             <g transform={`translate(106 60) scale(${scale} ${-scale})`}>
               <g fill="white" stroke="#4174ae" strokeWidth={1.5 / scale}>
                 {shell.circular ? (
@@ -263,19 +264,19 @@ export function PostFields({ draft, edit, shell, report, edges, ribs, section, o
       )}
       <div className="rib-summary">
         <span>
-          {count
+          {ui(count
             ? '已连 ' + count + ' 根筋 · 柱高 ≥ ' + fmt(Math.max(...ribs.map((f) => f.p.h))) + ' mm'
             : corners
               ? '拖动任一柱心同步定位'
-              : '拖动柱心定位'}
+              : '拖动柱心定位')}
         </span>
         {!corners ? (
           <button type="button" onClick={() => set({ x: 0, y: 0 })}>
-            居中
+            {ui('居中')}
           </button>
         ) : (
           <button type="button" onClick={() => set({ y: p.x })}>
-            边距相等
+            {ui('边距相等')}
           </button>
         )}
       </div>
@@ -283,28 +284,28 @@ export function PostFields({ draft, edit, shell, report, edges, ribs, section, o
         <div className="shell-views">
           <button type="button" aria-pressed={section} onClick={onSection}>
             <Slice size={15} />
-            沿柱剖视
+            {ui('沿柱剖视')}
           </button>
           <button type="button" onClick={onNormal}>
             <ScanEye size={15} />
-            正视开口
+            {ui('正视开口')}
           </button>
         </div>
         {report && (
           <>
             <div>
-              {recessed ? '最小柱壁厚度' : '柱壁厚度'}
+              {ui(recessed ? '最小柱壁厚度' : '柱壁厚度')}
               <b>{fmt(report.wall)} mm</b>
             </div>
             <div>
-              距开口<b>{fmt(report.clearance)} mm</b>
+              {ui('距开口')}<b>{fmt(report.clearance)} mm</b>
             </div>
             <div>
-              {draft.through ? '柱外缘到内壁' : '孔底余厚'}
+              {ui(draft.through ? '柱外缘到内壁' : '孔底余厚')}
               <b>{fmt(draft.through ? report.gap : report.remaining)} mm</b>
             </div>
             <div>
-              净体积变化<b>{fmt(report.net / 1000)} cm³</b>
+              {ui('净体积变化')}<b>{fmt(report.net / 1000)} cm³</b>
             </div>
           </>
         )}

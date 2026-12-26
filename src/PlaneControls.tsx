@@ -1,3 +1,4 @@
+import { ui } from './i18n'
 import { Axis3d, RotateCcw, Scan } from 'lucide-react'
 import type { Feature } from './project'
 import { planeFrame, toView } from './frame'
@@ -12,7 +13,7 @@ export function PlaneMode({ draft, edit }: Props) {
         className={tilt === undefined ? 'on' : ''}
         onClick={() => edit({ ...draft, p: { plane, offset } })}
       >
-        平行偏移
+        {ui('平行偏移')}
       </button>
       <button
         type="button"
@@ -21,7 +22,7 @@ export function PlaneMode({ draft, edit }: Props) {
           if (tilt === undefined) edit({ ...draft, p: { plane, offset, tilt: 30, azimuth: 0 } })
         }}
       >
-        角度基准面
+        {ui('角度基准面')}
       </button>
     </div>
   )
@@ -45,13 +46,13 @@ export function PlaneInfo({ draft, edit, normal }: Props & { normal: () => void 
               </button>
             ))}
           </div>
-          <p>方位角从草图横轴 U 向纵轴 V 计量。偏移距离沿倾斜后的法线计算。</p>
+          <p>{ui('方位角从草图横轴 U 向纵轴 V 计量。偏移距离沿倾斜后的法线计算。')}</p>
         </>
       )}
       <div className="plane-vector">
         <strong>
           <Axis3d size={15} />
-          法线方向
+          {ui('法线方向')}
         </strong>
         <div>
           {direction.map((n, i) => (
@@ -65,12 +66,12 @@ export function PlaneInfo({ draft, edit, normal }: Props & { normal: () => void 
       <div className="plane-buttons">
         <button type="button" onClick={normal}>
           <Scan size={15} />
-          正视基准面
+          {ui('正视基准面')}
         </button>
         {tilt !== undefined && (
           <button type="button" onClick={() => edit({ ...draft, p: { ...draft.p, tilt: -tilt } })}>
             <RotateCcw size={14} />
-            反向倾斜
+            {ui('反向倾斜')}
           </button>
         )}
       </div>

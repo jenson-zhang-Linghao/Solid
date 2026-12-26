@@ -302,6 +302,29 @@ kbd {
   box-shadow: 0 2px 5px #22365b05;
   z-index: 2;
 }
+.language-picker {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  color: #455570;
+}
+.language-picker select {
+  padding: 4px 2px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+:lang(en) .ribbon .group button {
+  width: 74px;
+  flex-shrink: 0;
+  font-size: 11px;
+  line-height: 12px;
+  white-space: normal;
+}
 .group {
   position: relative;
   gap: clamp(2px, 0.23vw, 10px);

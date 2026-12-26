@@ -1,3 +1,4 @@
+import { ui } from './i18n'
 import { Slice, ScanEye, ArrowDownUp } from 'lucide-react'
 import { useRef } from 'react'
 import { surfaceKey, faceName } from './topology'
@@ -33,7 +34,7 @@ function WallDiagram({ report, wall }: { report: ShellReport; wall: number }) {
     `M${106 + side * outside} ${y}H${106 + side * w}L${106 + side * v} ${y + h}H${106 + side * foot}Z`
   return (
     <div className="wall-diagram">
-      <svg viewBox="0 0 212 118" role="img" aria-label={bottom ? '抽壳纵剖面与壁厚' : '双端开口纵剖面'}>
+      <svg viewBox="0 0 212 118" role="img" aria-label={ui(bottom ? '抽壳纵剖面与壁厚' : '双端开口纵剖面')}>
         <defs>
           <pattern
             id="shellHatch"
@@ -73,11 +74,11 @@ function WallDiagram({ report, wall }: { report: ShellReport; wall: number }) {
             {fmt(width)} mm
           </text>
           <text x="106" y="112">
-            {bottom
+            {ui(bottom
               ? '底厚 ' + fmt(bottom) + ' mm'
               : taper
                 ? (report.circular ? 'Ø ' : '') + fmt(taper.far[0]) + ' mm'
-                : '两端贯通'}
+                : '两端贯通')}
           </text>
         </g>
         {bottom ? (
@@ -134,7 +135,7 @@ export function ShellFields({ draft, edit, features, faces, report, section, onS
     <span className="number">
       <input
         type="number"
-        aria-label={field === 'wall' ? wallLabel : '底厚'}
+        aria-label={ui(field === 'wall' ? wallLabel : '底厚')}
         required
         step="any"
         value={Number.isFinite(n) ? n : ''}
@@ -145,14 +146,14 @@ export function ShellFields({ draft, edit, features, faces, report, section, onS
   )
   return (
     <div className="shell-fields">
-      <div className="finish-mode" role="group" aria-label="开口方式">
+      <div className="finish-mode" role="group" aria-label={ui('开口方式')}>
         <button
           type="button"
           aria-pressed={!draft.through}
           className={!draft.through ? 'on' : ''}
           onClick={() => mode(false)}
         >
-          单端开口
+          {ui('单端开口')}
         </button>
         <button
           type="button"
@@ -160,13 +161,13 @@ export function ShellFields({ draft, edit, features, faces, report, section, onS
           className={draft.through ? 'on' : ''}
           onClick={() => mode(true)}
         >
-          双端开口
+          {ui('双端开口')}
         </button>
       </div>
       <label>
-        {draft.through ? '开口方向' : '开口面'}
+        {ui(draft.through ? '开口方向' : '开口面')}
         <select
-          aria-label={draft.through ? '开口方向' : '开口面'}
+          aria-label={ui(draft.through ? '开口方向' : '开口面')}
           value={key}
           onChange={(e) => {
             const next = openings.find((s) => s.key === e.target.value)!
@@ -175,12 +176,12 @@ export function ShellFields({ draft, edit, features, faces, report, section, onS
         >
           {!openings.some((f) => f.key === key) && (
             <option value={key} disabled>
-              已失效
+              {ui('已失效')}
             </option>
           )}
           {openings.map((f) => (
             <option value={f.key} key={f.key} title={f.name}>
-              {draft.through ? ['前后贯通', '上下贯通', '左右贯通'][f.plane] : faceName(f.plane, f.face.sign)}
+              {ui(draft.through ? ['前后贯通', '上下贯通', '左右贯通'][f.plane] : faceName(f.plane, f.face.sign))}
             </option>
           ))}
         </select>
@@ -205,18 +206,18 @@ export function ShellFields({ draft, edit, features, faces, report, section, onS
                 edit({ ...draft, p })
               }}
             />
-            独立底厚
+            {ui('独立底厚')}
           </label>
-          {independent ? <label aria-label="底厚">{input('bottom', bottom)}</label> : <span>跟随壁厚</span>}
+          {independent ? <label aria-label={ui('底厚')}>{input('bottom', bottom)}</label> : <span>{ui('跟随壁厚')}</span>}
         </div>
       )}
       {affected.length > 0 && (
         <details className="shell-affected">
-          <summary>内底面移除，联动停用 {affected.length} 项</summary>
+          <summary>{ui('内底面移除，联动停用 ')}{affected.length}{ui(' 项')}</summary>
           {affected.map((f) => (
             <div key={f.id}>{f.name}</div>
           ))}
-          <div>切回原开口可恢复，手动压缩状态不变。</div>
+          <div>{ui('切回原开口可恢复，手动压缩状态不变。')}</div>
         </details>
       )}
       {report && <WallDiagram report={report} wall={wall} />}
@@ -224,62 +225,62 @@ export function ShellFields({ draft, edit, features, faces, report, section, onS
         <div className="shell-views">
           <button type="button" aria-pressed={section} onClick={onSection}>
             <Slice size={15} />
-            中心剖视
+            {ui('中心剖视')}
           </button>
           <button type="button" onClick={onNormal}>
             <ScanEye size={15} />
-            正视开口
+            {ui('正视开口')}
           </button>
         </div>
         {report && (
           <>
             <div>
-              {report.taper
+              {ui(report.taper
                 ? (draft.through ? end(draft.face!.sign) : '开口') + (report.circular ? '内径' : '净尺寸')
                 : report.circular
                   ? '内径'
-                  : '内腔尺寸'}
+                  : '内腔尺寸')}
               <b>{size(report.width, report.length)}</b>
             </div>
             {report.taper && (
               <>
                 <div>
-                  {draft.through ? end(-draft.face!.sign) : '内底'}
-                  {report.circular ? '内径' : '净尺寸'}
+                  {ui(draft.through ? end(-draft.face!.sign) : '内底')}
+                  {ui(report.circular ? '内径' : '净尺寸')}
                   <b>{size(...report.taper.far)}</b>
                 </div>
-                <div title="同一截面内沿宽度或半径方向量取的单侧厚度">
-                  截面单侧厚度<b>{fmt(report.taper.inset)} mm</b>
+                <div title={ui('同一截面内沿宽度或半径方向量取的单侧厚度')}>
+                  {ui('截面单侧厚度')}<b>{fmt(report.taper.inset)} mm</b>
                 </div>
-                <div title="按两端净尺寸和底厚计算，不含后续加工限制">
-                  抽壳壁厚极限<b>约 {fmt(report.taper.limit)} mm</b>
+                <div title={ui('按两端净尺寸和底厚计算，不含后续加工限制')}>
+                  {ui('抽壳壁厚极限')}<b>{ui('约 ')}{fmt(report.taper.limit)} mm</b>
                 </div>
               </>
             )}
             <div>
-              {draft.through ? '贯通长度' : '内腔深度'}
+              {ui(draft.through ? '贯通长度' : '内腔深度')}
               <b>{fmt(report.depth)} mm</b>
             </div>
             {!!sizes.length && (
               <div>
-                内圆角<b>R {sizes.join(' / ')} mm</b>
+                {ui('内圆角')}<b>R {sizes.join(' / ')} mm</b>
               </div>
             )}
-            <div title="仅计算抽壳特征，不含后续加工">
-              {draft.through ? '移除体积' : '内腔容积'}
+            <div title={ui('仅计算抽壳特征，不含后续加工')}>
+              {ui(draft.through ? '移除体积' : '内腔容积')}
               <b>{+(report.removed / 1000).toFixed(3)} cm³</b>
             </div>
           </>
         )}
       </div>
       <p className="sweep-note">
-        {report?.taper
+        {ui(report?.taper
           ? '拔模 ' + fmt(report.taper.angle) + '°，壁厚沿斜壁法线量取。'
           : draft.through
             ? '沿选定方向贯穿两端，保留外形与侧壁。'
             : independent
               ? '底厚从开口对面的外表面向内量取。'
-              : '侧壁与底壁等厚。可在内底面草绘和打孔。'}
+              : '侧壁与底壁等厚。可在内底面草绘和打孔。')}
       </p>
     </div>
   )

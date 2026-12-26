@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 2,
+  "unit": "mm",
+  "name": "折弯法兰长圆孔与闭合切口",
+  "material": 0,
+  "features": [
+    { "id": 1, "kind": "sheetBase", "name": "基体法兰", "p": { "w": 60, "d": 45, "thickness": 2, "kFactor": 0.42 } },
+    { "id": 2, "kind": "sheetHole", "name": "基体圆孔", "sheetParent": 1, "sheetFlange": 1,
+      "p": { "x": 12, "y": -8, "diameter": 5 } },
+    { "id": 3, "kind": "sheetBend", "name": "第一折弯", "sheetParent": 2,
+      "p": { "length": 24, "bendRadius": 4, "bendAngle": 90 } },
+    { "id": 4, "kind": "sheetSlot", "name": "第一法兰长圆孔", "sheetParent": 3, "sheetFlange": 3,
+      "p": { "x": 12, "y": 11, "length": 13, "diameter": 5, "clock": 25 } },
+    { "id": 5, "kind": "sheetBend", "name": "第二折弯", "sheetParent": 4,
+      "p": { "length": 26, "bendRadius": 3, "bendAngle": -55 } },
+    { "id": 6, "kind": "sheetCut", "name": "末端闭合切口", "sheetParent": 5, "sheetFlange": 5,
+      "p": { "x": 13, "y": -9 }, "sheetContour": [[-4,-5],[4,-5],[2,-1],[4,3],[0,5],[-4,3]] }
+  ]
+}

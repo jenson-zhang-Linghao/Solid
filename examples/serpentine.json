@@ -1,0 +1,170 @@
+{
+  "name": "蛇形换热管",
+  "schemaVersion": 2,
+  "unit": "mm",
+  "material": 2,
+  "features": [
+    {
+      "id": 1,
+      "name": "管路中心线",
+      "kind": "sketch",
+      "p": {
+        "plane": 1,
+        "offset": 0
+      },
+      "sketch": {
+        "next": 16,
+        "points": {
+          "1": [-54, -72],
+          "2": [-54, 60],
+          "3": [-18, 60],
+          "4": [-18, -42],
+          "5": [18, -42],
+          "6": [18, 60],
+          "7": [54, 60],
+          "8": [54, -72]
+        },
+        "curves": [
+          {
+            "id": 9,
+            "type": "line",
+            "a": 1,
+            "b": 2
+          },
+          {
+            "id": 10,
+            "type": "line",
+            "a": 2,
+            "b": 3
+          },
+          {
+            "id": 11,
+            "type": "line",
+            "a": 3,
+            "b": 4
+          },
+          {
+            "id": 12,
+            "type": "line",
+            "a": 4,
+            "b": 5
+          },
+          {
+            "id": 13,
+            "type": "line",
+            "a": 5,
+            "b": 6
+          },
+          {
+            "id": 14,
+            "type": "line",
+            "a": 6,
+            "b": 7
+          },
+          {
+            "id": 15,
+            "type": "line",
+            "a": 7,
+            "b": 8
+          }
+        ],
+        "rules": [
+          {
+            "kind": "vertical",
+            "a": 1,
+            "b": 2
+          },
+          {
+            "kind": "horizontal",
+            "a": 2,
+            "b": 3
+          },
+          {
+            "kind": "vertical",
+            "a": 3,
+            "b": 4
+          },
+          {
+            "kind": "horizontal",
+            "a": 4,
+            "b": 5
+          },
+          {
+            "kind": "vertical",
+            "a": 5,
+            "b": 6
+          },
+          {
+            "kind": "horizontal",
+            "a": 6,
+            "b": 7
+          },
+          {
+            "kind": "vertical",
+            "a": 7,
+            "b": 8
+          },
+          {
+            "kind": "x",
+            "a": 1,
+            "value": -54
+          },
+          {
+            "kind": "y",
+            "a": 1,
+            "value": -72
+          },
+          {
+            "kind": "length",
+            "a": 1,
+            "b": 2,
+            "value": 132
+          },
+          {
+            "kind": "length",
+            "a": 2,
+            "b": 3,
+            "value": 36
+          },
+          {
+            "kind": "length",
+            "a": 3,
+            "b": 4,
+            "value": 102
+          },
+          {
+            "kind": "equalLength",
+            "a": 9,
+            "b": 15
+          },
+          {
+            "kind": "equalLength",
+            "a": 10,
+            "b": 12
+          },
+          {
+            "kind": "equalLength",
+            "a": 10,
+            "b": 14
+          },
+          {
+            "kind": "equalLength",
+            "a": 11,
+            "b": 13
+          }
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "name": "管路扫描",
+      "kind": "sweep",
+      "sketchId": 1,
+      "p": {
+        "diameter": 16,
+        "wall": 2,
+        "bend": 16
+      }
+    }
+  ]
+}

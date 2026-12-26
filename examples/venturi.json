@@ -1,0 +1,181 @@
+{
+  "name": "文丘里管",
+  "schemaVersion": 2,
+  "unit": "mm",
+  "material": 0,
+  "features": [
+    {
+      "id": 1,
+      "name": "入口截面",
+      "kind": "sketch",
+      "p": {
+        "plane": 1,
+        "offset": 0
+      },
+      "sketch": {
+        "next": 3,
+        "points": {
+          "1": [0, 0]
+        },
+        "curves": [
+          {
+            "id": 2,
+            "type": "circle",
+            "a": 1,
+            "r": 40
+          }
+        ],
+        "rules": [
+          {
+            "kind": "x",
+            "a": 1,
+            "value": 0
+          },
+          {
+            "kind": "y",
+            "a": 1,
+            "value": 0
+          },
+          {
+            "kind": "radius",
+            "a": 2,
+            "value": 40
+          }
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "name": "喉部起点",
+      "kind": "sketch",
+      "p": {
+        "plane": 1,
+        "offset": 36
+      },
+      "sketch": {
+        "next": 3,
+        "points": {
+          "1": [0, 0]
+        },
+        "curves": [
+          {
+            "id": 2,
+            "type": "circle",
+            "a": 1,
+            "r": 18
+          }
+        ],
+        "rules": [
+          {
+            "kind": "x",
+            "a": 1,
+            "value": 0
+          },
+          {
+            "kind": "y",
+            "a": 1,
+            "value": 0
+          },
+          {
+            "kind": "radius",
+            "a": 2,
+            "value": 18
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "name": "喉部终点",
+      "kind": "sketch",
+      "p": {
+        "plane": 1,
+        "offset": 54
+      },
+      "sketch": {
+        "next": 3,
+        "points": {
+          "1": [0, 0]
+        },
+        "curves": [
+          {
+            "id": 2,
+            "type": "circle",
+            "a": 1,
+            "r": 18
+          }
+        ],
+        "rules": [
+          {
+            "kind": "x",
+            "a": 1,
+            "value": 0
+          },
+          {
+            "kind": "y",
+            "a": 1,
+            "value": 0
+          },
+          {
+            "kind": "radius",
+            "a": 2,
+            "value": 18
+          }
+        ]
+      }
+    },
+    {
+      "id": 4,
+      "name": "出口截面",
+      "kind": "sketch",
+      "p": {
+        "plane": 1,
+        "offset": 116
+      },
+      "sketch": {
+        "next": 3,
+        "points": {
+          "1": [0, 0]
+        },
+        "curves": [
+          {
+            "id": 2,
+            "type": "circle",
+            "a": 1,
+            "r": 36
+          }
+        ],
+        "rules": [
+          {
+            "kind": "x",
+            "a": 1,
+            "value": 0
+          },
+          {
+            "kind": "y",
+            "a": 1,
+            "value": 0
+          },
+          {
+            "kind": "radius",
+            "a": 2,
+            "value": 36
+          }
+        ]
+      }
+    },
+    {
+      "id": 5,
+      "name": "管身放样",
+      "kind": "loft",
+      "sketchId": 1,
+      "middleSketchIds": [2, 3],
+      "endSketchId": 4,
+      "p": {
+        "wall": 3,
+        "inlet": 14,
+        "outlet": 12
+      }
+    }
+  ]
+}

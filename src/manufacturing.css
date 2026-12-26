@@ -1,0 +1,68 @@
+.manufacturing-field {
+  display: grid;
+  gap: 4px;
+}
+.manufacturing-field textarea {
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
+  width: 100%;
+  resize: vertical;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: inherit;
+  padding: 7px;
+}
+.editor .manufacturing-check,
+.manufacturing-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.manufacturing-inputs {
+  display: grid;
+  padding: 6px;
+  gap: 5px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+}
+.manufacturing-summary {
+  padding: 8px;
+  border-radius: 6px;
+  background: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+.manufacturing-dialog {
+  width: min(930px, 94vw);
+}
+.flat-preview {
+  display: grid;
+  place-items: center;
+  background: var(--soft);
+  border-radius: 8px;
+  padding: 14px;
+}
+.flat-preview svg {
+  width: 100%;
+  max-height: min(46vh, 450px);
+}
+.manufacturing-table {
+  overflow: auto;
+}
+.manufacturing-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.manufacturing-table th,
+.manufacturing-table td {
+  text-align: left;
+  padding: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.manufacturing-table th {
+  background: var(--soft);
+}
+.manufacturing-dialog .actions {
+  margin-top: 12px;
+}

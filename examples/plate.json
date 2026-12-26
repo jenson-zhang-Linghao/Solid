@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 2,
+  "unit": "mm",
+  "name": "双孔安装板",
+  "material": 0,
+  "features": [
+    { "id": 1, "name": "安装基准面", "kind": "plane", "p": { "plane": 1, "offset": 20 } },
+    {
+      "id": 2,
+      "name": "底板",
+      "kind": "box",
+      "planeId": 1,
+      "p": { "plane": 1, "x": 0, "y": 0, "w": 80, "d": 40, "offset": 0, "h": 10 }
+    },
+    {
+      "id": 3,
+      "name": "安装孔",
+      "kind": "cut",
+      "planeId": 1,
+      "p": { "plane": 1, "x": -20, "y": 0, "r": 4, "offset": -1, "h": 120 }
+    },
+    { "id": 4, "name": "孔阵列", "kind": "linear", "sourceId": 3, "p": { "axis": 0, "step": 40, "count": 2 } }
+  ]
+}

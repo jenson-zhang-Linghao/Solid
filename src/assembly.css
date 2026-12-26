@@ -1,0 +1,386 @@
+.assembly-app {
+  background: white;
+  color: #202a3a;
+}
+.assembly-header,
+.assembly-tools,
+.assembly-footer {
+  gap: 9px;
+  padding-inline: 16px;
+}
+.assembly-header > button,
+.assembly-tools > button:not(.fold) {
+  width: auto;
+  height: 34px;
+  padding-inline: 9px;
+  border-radius: 6px;
+}
+.assembly-tools > button.primary:not(.fold) {
+  color: white;
+}
+.assembly-tools > button.primary:not(.fold):hover {
+  background: #0f59dd;
+}
+.assembly-tools > button:not(.fold):disabled {
+  color: #8795ab;
+}
+.assembly-tools > button.primary:not(.fold):disabled {
+  background: #b8c8d9;
+  color: white;
+}
+.assembly-header > input {
+  margin-left: 7px;
+  width: clamp(100px, 23vw, 280px);
+  min-width: 100px;
+  height: 31px;
+  border: 1px solid var(--line);
+  padding: 0 8px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+.assembly-header > strong {
+  white-space: nowrap;
+}
+.assembly-header > i,
+.assembly-footer > i,
+.assembly-view-tools > i {
+  width: 1px;
+  height: 20px;
+  background: var(--line);
+}
+.assembly-tools {
+  min-height: 52px;
+  border-bottom: 1px solid var(--line);
+}
+.assembly-layout {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(192px, 228px) minmax(0, 1fr) minmax(240px, 288px);
+}
+.assembly-tree,
+.assembly-properties {
+  width: auto;
+  min-width: 0;
+  overflow: auto;
+  padding: 12px;
+  background: white;
+}
+.assembly-tree {
+  border-right: 1px solid var(--line);
+}
+.assembly-properties {
+  border-left: 1px solid var(--line);
+}
+.assembly-app h2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  margin: 7px 0 9px;
+  font-size: 13px;
+}
+.assembly-app h2 > span,
+.assembly-app p,
+.assembly-app small {
+  color: var(--muted);
+}
+.assembly-tree h2:not(:first-child) {
+  margin-top: 19px;
+}
+.assembly-row,
+.assembly-mate-row button {
+  justify-content: start;
+  min-height: 42px;
+  text-align: left;
+  min-width: 0;
+  gap: 8px;
+  border-radius: 6px;
+  padding: 4px 6px;
+}
+.assembly-row {
+  width: 100%;
+}
+.assembly-row span,
+.assembly-mate-row span {
+  display: grid;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+.assembly-row b,
+.assembly-row small,
+.assembly-mate-row b,
+.assembly-mate-row small {
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.assembly-row.chosen {
+  background: #e9f1ff;
+  color: #1555a9;
+}
+.assembly-mate-row {
+  display: flex;
+  align-items: center;
+}
+.assembly-mate-row button:first-child {
+  flex: 1;
+}
+.assembly-mate-row .icon {
+  width: 24px;
+  min-height: 28px;
+  justify-content: center;
+}
+.assembly-scene {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 46% 39%, #fbfcff, #e5ecf6);
+}
+.assembly-viewport {
+  touch-action: none;
+}
+.assembly-viewport.move {
+  cursor: move;
+}
+.assembly-viewport.spin {
+  cursor: grab;
+}
+.assembly-viewport.spin:active {
+  cursor: grabbing;
+}
+.assembly-viewport.assembly-pick-face {
+  cursor: crosshair;
+}
+.assembly-view-tools {
+  z-index: 2;
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 12px;
+  background: #ffffffec;
+  padding: 3px;
+  border-radius: 7px;
+  box-shadow: 0 1px 5px #18325423;
+}
+.assembly-view-tools button {
+  width: 32px;
+  height: 30px;
+}
+.assembly-view-tools button[aria-pressed='true'] {
+  background: #e6efff;
+  color: #1762d1;
+}
+.assembly-view-tools select {
+  border: 0;
+  width: 66px;
+  background: none;
+}
+.assembly-empty {
+  position: absolute;
+  bottom: 50%;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--muted);
+  text-align: center;
+  pointer-events: none;
+}
+.assembly-backend {
+  position: absolute;
+  bottom: 11px;
+  left: 13px;
+  pointer-events: none;
+}
+.assembly-properties section {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  background: none;
+  overflow: visible;
+  flex: none;
+}
+.assembly-properties label,
+.assembly-form label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  font-size: 12px;
+}
+.assembly-properties input,
+.assembly-properties select,
+.assembly-form input:not([type='checkbox']),
+.assembly-form select {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 5px 7px;
+  background: white;
+}
+.assembly-properties input:disabled {
+  background: var(--soft);
+}
+.assembly-item-actions,
+.assembly-coordinate-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.assembly-coordinate-row label,
+.assembly-item-actions select {
+  flex: 1;
+}
+.assembly-item-actions button,
+.assembly-form button {
+  border: 1px solid var(--line);
+  padding: 5px 8px;
+  min-height: 31px;
+}
+.assembly-form {
+  display: grid;
+  gap: 10px;
+}
+.assembly-form fieldset {
+  display: grid;
+  gap: 8px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  min-width: 0;
+}
+.assembly-form .assembly-check {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.assembly-dof {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.assembly-inspection {
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.assembly-inspection h2 {
+  margin-bottom: 0;
+}
+.assembly-inspection p {
+  margin: 3px 0;
+}
+.assembly-conflict {
+  display: grid;
+  justify-content: start;
+  text-align: left;
+  padding: 7px;
+  gap: 4px;
+  border: 1px solid #ecc4ba;
+  width: 100%;
+  margin: 3px 0;
+  color: #a33320;
+}
+.assembly-conflict[aria-pressed='true'] {
+  background: #fff0ec;
+}
+.assembly-footer {
+  min-height: 27px;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+}
+.assembly-status {
+  color: #83501b;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.assembly-dialog {
+  width: min(510px, 94vw);
+}
+.assembly-picking {
+  pointer-events: none;
+  background: none;
+  justify-items: end;
+  padding-inline-end: 14px;
+}
+.assembly-picking .assembly-dialog {
+  pointer-events: auto;
+  width: min(340px, 48vw);
+}
+.assembly-form fieldset > button[aria-pressed='true'],
+.assembly-mate-row .icon[aria-pressed='true'] {
+  background: #e6efff;
+  color: #1762d1;
+}
+.assembly-bom {
+  width: min(780px, 94vw);
+}
+.assembly-bom-scroll {
+  overflow: auto;
+}
+.assembly-bom table {
+  border-collapse: collapse;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+.assembly-bom th,
+.assembly-bom td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+.assembly-bom th:last-child,
+.assembly-bom td:last-child {
+  text-align: right;
+}
+.assembly-bom thead,
+.assembly-bom tfoot {
+  background: #f0f4fa;
+}
+.assembly-bom .actions {
+  margin-top: 15px;
+}
+@media (max-width: 850px) {
+  .assembly-layout {
+    grid-template-columns: minmax(154px, 185px) minmax(0, 1fr) minmax(195px, 220px);
+  }
+  .assembly-header,
+  .assembly-tools {
+    overflow-x: auto;
+  }
+  .assembly-header > button,
+  .assembly-tools > button {
+    flex-shrink: 0;
+  }
+}
+@media (max-width: 650px) {
+  .assembly-layout {
+    overflow: auto;
+    grid-template-columns: minmax(125px, 0.75fr) minmax(170px, 1fr);
+    grid-template-rows: minmax(240px, 52vh) auto;
+  }
+  .assembly-scene {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  .assembly-tree,
+  .assembly-properties {
+    overflow: visible;
+  }
+}
+.assembly-bom-mode {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.assembly-editor-fields {
+  min-width: 0;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}

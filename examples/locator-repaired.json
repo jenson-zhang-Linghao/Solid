@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 2,
+  "unit": "mm",
+  "name": "定位板 · 右侧定位孔",
+  "material": 0,
+  "features": [
+    {
+      "id": 1,
+      "kind": "box",
+      "name": "定位底板",
+      "p": {
+        "plane": 1,
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "d": 50,
+        "offset": 0,
+        "h": 10
+      }
+    },
+    {
+      "id": 2,
+      "kind": "circle",
+      "name": "左定位台",
+      "p": {
+        "plane": 1,
+        "x": -23,
+        "y": 0,
+        "r": 14,
+        "offset": 10,
+        "h": 8
+      }
+    },
+    {
+      "id": 3,
+      "kind": "circle",
+      "name": "右定位台",
+      "p": {
+        "plane": 1,
+        "x": 23,
+        "y": 0,
+        "r": 12,
+        "offset": 10,
+        "h": 8
+      }
+    },
+    {
+      "id": 4,
+      "kind": "cut",
+      "name": "侧边避让孔",
+      "p": {
+        "plane": 1,
+        "x": -36,
+        "y": 0,
+        "r": 4,
+        "offset": 8,
+        "h": 14
+      },
+      "off": false
+    },
+    {
+      "id": 5,
+      "kind": "sketch",
+      "name": "定位孔草图",
+      "p": {
+        "plane": 1,
+        "offset": 18
+      },
+      "sketch": {
+        "next": 4,
+        "points": {
+          "1": [23, 0]
+        },
+        "curves": [
+          {
+            "id": 2,
+            "type": "circle",
+            "a": 1,
+            "r": 12,
+            "construction": true,
+            "sourceEdge": {
+              "owner": 3,
+              "a": 2,
+              "b": 0
+            }
+          },
+          {
+            "id": 3,
+            "type": "circle",
+            "a": 1,
+            "r": 5
+          }
+        ],
+        "rules": [
+          {
+            "kind": "radius",
+            "a": 3,
+            "value": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": 6,
+      "kind": "profileCut",
+      "name": "定位通孔",
+      "baseId": 1,
+      "sketchId": 5,
+      "through": true,
+      "p": {
+        "h": 20
+      }
+    }
+  ]
+}

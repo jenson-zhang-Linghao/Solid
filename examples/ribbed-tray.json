@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 2,
+  "unit": "mm",
+  "name": "分格托盘",
+  "material": 3,
+  "features": [
+    {
+      "id": 1,
+      "kind": "box",
+      "name": "托盘毛坯",
+      "p": {
+        "plane": 1,
+        "w": 144,
+        "d": 94,
+        "h": 32,
+        "x": 0,
+        "y": 0,
+        "offset": 0
+      }
+    },
+    {
+      "id": 2,
+      "name": "外角圆角",
+      "kind": "round",
+      "p": {
+        "r": 10
+      }
+    },
+    {
+      "id": 3,
+      "kind": "shell",
+      "name": "托盘抽壳",
+      "face": {
+        "owner": 1,
+        "sign": 1
+      },
+      "p": {
+        "plane": 1,
+        "wall": 3,
+        "bottom": 4
+      }
+    },
+    {
+      "id": 4,
+      "name": "横向隔筋",
+      "kind": "shellRib",
+      "baseId": 3,
+      "p": {
+        "axis": 0,
+        "thickness": 3,
+        "h": 20,
+        "offset": 0
+      }
+    },
+    {
+      "id": 5,
+      "name": "左侧隔筋",
+      "kind": "shellRib",
+      "baseId": 3,
+      "p": {
+        "axis": 1,
+        "thickness": 3,
+        "h": 20,
+        "offset": -23
+      }
+    },
+    {
+      "id": 6,
+      "name": "右侧隔筋",
+      "kind": "shellRib",
+      "baseId": 3,
+      "p": {
+        "axis": 1,
+        "thickness": 3,
+        "h": 20,
+        "offset": 23
+      }
+    }
+  ]
+}

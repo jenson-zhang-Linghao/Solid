@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 2,
+  "unit": "mm",
+  "name": "参数化双规格安装座",
+  "material": 0,
+  "features": [
+    {
+      "id": 1,
+      "name": "安装底板",
+      "kind": "box",
+      "p": { "plane": 1, "x": 0, "y": 0, "w": 100, "d": 60, "h": 6, "offset": 0 }
+    },
+    {
+      "id": 2,
+      "name": "定位挡块",
+      "kind": "box",
+      "p": { "plane": 1, "x": 18, "y": 0, "w": 14, "d": 44, "h": 12, "offset": 6 }
+    }
+  ],
+  "parameters": {
+    "variables": [{ "name": "壁厚", "expression": "6" }],
+    "bindings": [
+      { "feature": 1, "parameter": "h", "expression": "壁厚" },
+      { "feature": 2, "parameter": "h", "expression": "壁厚 * 2" },
+      { "feature": 2, "parameter": "offset", "expression": "壁厚" }
+    ]
+  },
+  "designTable": {
+    "active": "标准",
+    "options": [
+      { "name": "标准", "values": { "1": { "p": { "w": 100 } }, "2": { "p": { "w": 14 } } } },
+      { "name": "窄型", "values": { "1": { "p": { "w": 78 } }, "2": { "p": { "w": 14 }, "off": true } } }
+    ]
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "unit": "mm",
+  "name": "双法兰带孔钣金",
+  "material": 0,
+  "features": [
+    {
+      "p": {
+        "w": 60,
+        "d": 45,
+        "thickness": 2,
+        "kFactor": 0.42
+      },
+      "id": 1,
+      "kind": "sheetBase",
+      "name": "基体法兰"
+    },
+    {
+      "sheetParent": 1,
+      "sheetFlange": 1,
+      "p": {
+        "x": 12,
+        "y": -8,
+        "diameter": 5
+      },
+      "id": 2,
+      "kind": "sheetHole",
+      "name": "基体圆孔"
+    },
+    {
+      "sheetParent": 2,
+      "p": {
+        "length": 24,
+        "bendRadius": 4,
+        "bendAngle": 90
+      },
+      "id": 3,
+      "kind": "sheetBend",
+      "name": "折弯法兰"
+    },
+    {
+      "sheetParent": 3,
+      "sheetFlange": 3,
+      "p": {
+        "x": 12,
+        "y": 8,
+        "diameter": 6
+      },
+      "id": 4,
+      "kind": "sheetHole",
+      "name": "折弯后圆孔"
+    }
+  ]
+}

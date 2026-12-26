@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 2,
+  "unit": "mm",
+  "name": "四角安装柱电器盒",
+  "material": 3,
+  "features": [
+    {
+      "id": 1,
+      "kind": "box",
+      "name": "盒体外形",
+      "p": {
+        "plane": 1,
+        "x": 0,
+        "y": 0,
+        "w": 116,
+        "d": 74,
+        "h": 40,
+        "offset": 0
+      }
+    },
+    {
+      "id": 2,
+      "kind": "draft",
+      "name": "外壁拔模",
+      "face": {
+        "owner": 1,
+        "sign": -1
+      },
+      "reverse": true,
+      "p": {
+        "plane": 1,
+        "angle": 10
+      }
+    },
+    {
+      "id": 3,
+      "name": "斜壁抽壳",
+      "kind": "shell",
+      "face": {
+        "owner": 1,
+        "sign": 1
+      },
+      "p": {
+        "plane": 1,
+        "wall": 3.5,
+        "bottom": 8
+      }
+    },
+    {
+      "id": 12,
+      "name": "内底沉孔",
+      "kind": "drill",
+      "face": {
+        "owner": 3,
+        "sign": 1
+      },
+      "through": true,
+      "p": {
+        "plane": 1,
+        "x": -30,
+        "y": 0,
+        "diameter": 12,
+        "form": 2,
+        "head": 18,
+        "depth": 4,
+        "h": 10
+      }
+    },
+    {
+      "id": 13,
+      "name": "沉孔镜像",
+      "kind": "mirror",
+      "sourceId": 12,
+      "p": {
+        "axis": 0,
+        "offset": 0
+      }
+    },
+    {
+      "kind": "shellRib",
+      "id": 14,
+      "name": "内底隔筋",
+      "baseId": 3,
+      "p": {
+        "axis": 1,
+        "thickness": 2.5,
+        "h": 10,
+        "offset": 0
+      },
+      "ribPattern": {
+        "mode": "center",
+        "count": 2,
+        "step": 28,
+        "skip": []
+      }
+    },
+    {
+      "kind": "mountPost",
+      "id": 15,
+      "name": "四角安装柱",
+      "baseId": 3,
+      "through": false,
+      "p": {
+        "layout": 4,
+        "x": 11.5,
+        "y": 11.5,
+        "diameter": 14,
+        "bore": 6,
+        "h": 22,
+        "depth": 17
+      }
+    }
+  ]
+}

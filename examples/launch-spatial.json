@@ -1,0 +1,207 @@
+{
+  "schemaVersion": 2,
+  "unit": "mm",
+  "name": "空间切除与双内环放样",
+  "material": 0,
+  "features": [
+    {
+      "id": 1,
+      "kind": "box",
+      "name": "空间切除毛坯",
+      "p": {
+        "plane": 1,
+        "x": 0,
+        "y": 0,
+        "offset": 0,
+        "w": 50,
+        "d": 40,
+        "h": 18
+      }
+    },
+    {
+      "id": 2,
+      "kind": "spaceSweep",
+      "name": "非共面样条扫描切除",
+      "targetBody": 1,
+      "p": {
+        "diameter": 6,
+        "bend": 10,
+        "scale": 1
+      },
+      "spaceSweep": {
+        "cut": true,
+        "curve": "spline",
+        "path": [
+          [
+            -32,
+            -5,
+            8
+          ],
+          [
+            0,
+            -4,
+            9
+          ],
+          [
+            32,
+            3,
+            10
+          ]
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "kind": "sketch",
+      "name": "双内环截面 3",
+      "p": {
+        "plane": 1,
+        "offset": 0
+      },
+      "sketch": {
+        "next": 7,
+        "points": {
+          "1": [
+            75,
+            0
+          ],
+          "2": [
+            70,
+            0
+          ],
+          "3": [
+            80,
+            0
+          ]
+        },
+        "rules": [],
+        "curves": [
+          {
+            "id": 4,
+            "type": "circle",
+            "a": 1,
+            "r": 13
+          },
+          {
+            "id": 5,
+            "type": "circle",
+            "a": 2,
+            "r": 2.5
+          },
+          {
+            "id": 6,
+            "type": "circle",
+            "a": 3,
+            "r": 3.5
+          }
+        ]
+      }
+    },
+    {
+      "id": 4,
+      "kind": "sketch",
+      "name": "双内环截面 4",
+      "p": {
+        "plane": 1,
+        "offset": 25
+      },
+      "sketch": {
+        "next": 7,
+        "points": {
+          "1": [
+            75,
+            0
+          ],
+          "2": [
+            70,
+            0
+          ],
+          "3": [
+            80,
+            0
+          ]
+        },
+        "rules": [],
+        "curves": [
+          {
+            "id": 4,
+            "type": "circle",
+            "a": 1,
+            "r": 14
+          },
+          {
+            "id": 5,
+            "type": "circle",
+            "a": 2,
+            "r": 3
+          },
+          {
+            "id": 6,
+            "type": "circle",
+            "a": 3,
+            "r": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": 5,
+      "kind": "guidedLoft",
+      "newBody": true,
+      "name": "双引导双内环放样",
+      "p": {},
+      "guidedLoft": {
+        "sections": [
+          3,
+          4
+        ],
+        "start": 1,
+        "end": 2,
+        "guide": [
+          [
+            88,
+            0,
+            0
+          ],
+          [
+            88,
+            0,
+            4
+          ],
+          [
+            89,
+            0,
+            21
+          ],
+          [
+            89,
+            0,
+            25
+          ]
+        ],
+        "secondGuide": [
+          [
+            62,
+            0,
+            0
+          ],
+          [
+            62,
+            0,
+            4
+          ],
+          [
+            61,
+            0,
+            21
+          ],
+          [
+            61,
+            0,
+            25
+          ]
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 2,
+  "unit": "mm",
+  "name": "空间扫描与非平行放样样件",
+  "material": 0,
+  "features": [
+    {
+      "id": 1, "kind": "sketch", "name": "底端矩形截面", "p": { "plane": 1, "offset": 0 },
+      "sketch": {
+        "next": 9, "points": { "1": [-10,-7], "2": [10,-7], "3": [10,7], "4": [-10,7] },
+        "curves": [
+          { "id": 5, "type": "line", "a": 1, "b": 2 },
+          { "id": 6, "type": "line", "a": 2, "b": 3 },
+          { "id": 7, "type": "line", "a": 3, "b": 4 },
+          { "id": 8, "type": "line", "a": 4, "b": 1 }
+        ], "rules": []
+      }
+    },
+    { "id": 2, "kind": "plane", "name": "倾斜出口基准", "p": { "plane": 1, "offset": 42, "tilt": 24, "azimuth": 0 } },
+    {
+      "id": 3, "kind": "sketch", "name": "倾斜椭圆截面", "planeId": 2, "p": { "plane": 1, "offset": 0 },
+      "sketch": {
+        "next": 5, "points": { "1": [0,0], "2": [7,0], "3": [0,5] },
+        "curves": [{ "id": 4, "type": "ellipse", "a": 1, "b": 2, "via": 3 }], "rules": []
+      }
+    },
+    {
+      "id": 4, "kind": "guidedLoft", "name": "椭圆过渡体", "p": {},
+      "guidedLoft": { "sections": [1,3], "start": 1, "end": 2 }
+    },
+    {
+      "id": 5, "kind": "spaceSweep", "name": "变截面空间扫掠", "newBody": true,
+      "p": { "diameter": 9, "bend": 15, "scale": 1.5 },
+      "spaceSweep": { "path": [[32,-27,0],[32,-27,45],[72,-27,45],[72,13,45]] }
+    }
+  ]
+}

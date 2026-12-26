@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 2,
+  "unit": "mm",
+  "name": "双实体加工板",
+  "material": 0,
+  "features": [
+    {
+      "id": 1,
+      "kind": "box",
+      "name": "左板坯",
+      "p": { "plane": 1, "x": -28, "y": 0, "w": 40, "d": 34, "h": 12, "offset": 0 }
+    },
+    {
+      "id": 2,
+      "kind": "box",
+      "name": "右板坯",
+      "newBody": true,
+      "p": { "plane": 1, "x": 28, "y": 0, "w": 36, "d": 28, "h": 16, "offset": 0 }
+    }
+  ],
+  "bodyOptions": { "1": { "name": "左侧安装板" }, "2": { "name": "右侧加工板" } }
+}

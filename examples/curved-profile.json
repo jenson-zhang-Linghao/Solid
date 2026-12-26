@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 2,
+  "unit": "mm",
+  "name": "椭圆孔与样条端盖",
+  "material": 0,
+  "features": [
+    {
+      "id": 1,
+      "name": "端盖曲线轮廓",
+      "kind": "sketch",
+      "p": { "plane": 1, "offset": 0 },
+      "sketch": {
+        "next": 11,
+        "points": {
+          "1": [-30, 0],
+          "2": [30, 0],
+          "3": [-25, 32],
+          "4": [25, 32],
+          "7": [0, 12],
+          "8": [8, 12],
+          "9": [0, 16]
+        },
+        "curves": [
+          { "id": 5, "type": "spline", "a": 1, "b": 2, "via": 3, "control": 4 },
+          { "id": 6, "type": "line", "a": 2, "b": 1 },
+          { "id": 10, "type": "ellipse", "a": 7, "b": 8, "via": 9 }
+        ],
+        "rules": [{ "kind": "horizontal", "a": 2, "b": 1 }]
+      }
+    },
+    { "id": 2, "name": "端盖实体", "kind": "profileBoss", "sketchId": 1, "p": { "h": 5 } }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "unit": "mm",
+  "name": "空心圆环",
+  "features": [
+    {
+      "id": 1,
+      "name": "草图1",
+      "kind": "sketch",
+      "sketch": {
+        "next": 3,
+        "points": {
+          "1": [0, 0]
+        },
+        "curves": [
+          {
+            "type": "circle",
+            "a": 1,
+            "r": 30,
+            "id": 2,
+            "construction": false
+          }
+        ],
+        "rules": []
+      },
+      "p": {
+        "plane": 1,
+        "offset": 0
+      },
+      "off": false
+    },
+    {
+      "id": 2,
+      "kind": "sweep",
+      "name": "扫描1",
+      "p": {
+        "diameter": 12,
+        "wall": 2,
+        "bend": 15
+      },
+      "sketchId": 1,
+      "off": false
+    }
+  ],
+  "material": 0
+}

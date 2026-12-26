@@ -1,0 +1,270 @@
+.dialog.mesh-dialog {
+  width: min(1190px, 96vw);
+  max-height: 96vh;
+  overflow: hidden;
+}
+.mesh-dialog .body {
+  padding: 0;
+}
+.mesh-start-error {
+  padding: 20px;
+}
+.mesh-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(326px, 35%);
+  height: min(745px, calc(96vh - 54px));
+}
+.mesh-preview,
+.mesh-sidebar {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.mesh-preview {
+  background: #edf2f9;
+  color: #375275;
+}
+.mesh-preview-toolbar,
+.mesh-preview-footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 43px;
+  padding: 0 14px;
+  font-size: 12px;
+}
+.mesh-preview-toolbar {
+  border-bottom: 1px solid #dce5f2;
+}
+.mesh-preview-toolbar strong {
+  max-width: 48%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mesh-preview-toolbar button {
+  width: 27px;
+  height: 28px;
+}
+.mesh-preview-footer {
+  border-top: 1px solid #dce5f2;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-variant-numeric: tabular-nums;
+}
+.mesh-canvas {
+  position: relative;
+  background: radial-gradient(ellipse at 43% 38%, #fafcff, #e1eaf5);
+  cursor: grab;
+  flex: 1;
+  min-height: 0;
+  touch-action: none;
+}
+.mesh-canvas:active {
+  cursor: grabbing;
+}
+.mesh-canvas canvas,
+.mesh-viewport-wait {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+}
+.mesh-viewport-wait {
+  display: grid;
+  place-items: center;
+}
+.mesh-sidebar {
+  border-left: 1px solid var(--line);
+}
+.mesh-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+}
+.mesh-tabs button,
+.mesh-segment button {
+  min-height: 32px;
+  font-size: 12px;
+  gap: 5px;
+  white-space: nowrap;
+  border-radius: 6px;
+  color: #4d607e;
+}
+.mesh-tabs button[aria-pressed='true'],
+.mesh-segment button[aria-pressed='true'] {
+  background: #e8f1ff;
+  color: #1754ba;
+}
+.mesh-sidebar-tools,
+.mesh-actions,
+.mesh-segment {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.mesh-sidebar-tools {
+  border-bottom: 1px solid var(--line);
+  padding: 7px 11px;
+}
+.mesh-sidebar-tools button,
+.mesh-actions button,
+.mesh-action {
+  min-height: 29px;
+  border: 1px solid #d2dceb;
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-size: 12px;
+  gap: 5px;
+  white-space: nowrap;
+}
+.mesh-segment button {
+  flex: 1;
+  background: #f2f5fa;
+}
+.mesh-sidebar-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px 13px;
+}
+.mesh-help {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 6px 0 10px;
+}
+.mesh-number,
+.mesh-port {
+  display: grid;
+  grid-template-columns: minmax(85px, 1fr) minmax(74px, 0.9fr);
+  align-items: center;
+  font-size: 12px;
+  gap: 6px;
+  margin: 4px 0;
+}
+.mesh-workspace input[type='number'],
+.mesh-workspace select {
+  width: 100%;
+  min-width: 0;
+  height: 29px;
+  padding: 3px 6px;
+  border: 1px solid #cfdbec;
+  background-color: #fff;
+  border-radius: 5px;
+  color: #334c6d;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+}
+.mesh-workspace input:disabled {
+  background-color: #eef2f7;
+  color: #596d89;
+}
+.mesh-fields {
+  display: grid;
+  gap: 4px;
+  padding: 7px 8px;
+  margin-top: 7px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+}
+.mesh-selection {
+  color: #225daa;
+  font-size: 12px;
+}
+.mesh-stack,
+.mesh-node-board {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+}
+.mesh-node-board {
+  padding: 9px;
+  background: radial-gradient(#b4c2d6 0.7px, transparent 0.7px) #edf2f8;
+  background-size: 12px 12px;
+  border: 1px solid #dae3ee;
+  border-radius: 8px;
+}
+.mesh-node {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #d3dfef;
+  background: #fff;
+  border-radius: 7px;
+}
+.mesh-node header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #385a84;
+  background: #e9f1fa;
+  padding: 3px 8px;
+  min-height: 31px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.mesh-source header,
+.mesh-output header {
+  color: #186c63;
+  background: #e0f3ef;
+}
+.mesh-node-fields {
+  display: grid;
+  gap: 2px;
+  padding: 6px 8px;
+}
+.mesh-port {
+  color: #1f558d;
+}
+.mesh-port span::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: #568cc9;
+}
+.mesh-check {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+}
+.mesh-footer {
+  border-top: 1px solid var(--line);
+  padding: 8px 12px 11px;
+  display: grid;
+  gap: 5px;
+  font-size: 12px;
+}
+.mesh-footer [role='alert'],
+.mesh-start-error {
+  color: #a53824;
+}
+.mesh-footer-status {
+  color: var(--muted);
+}
+.mesh-footer .primary {
+  min-height: 33px;
+  gap: 6px;
+}
+@media (max-width: 760px) {
+  .mesh-workspace {
+    grid-template-columns: 100%;
+    grid-template-rows: 45% 55%;
+  }
+  .mesh-sidebar {
+    border-left: 0;
+  }
+  .mesh-preview-toolbar,
+  .mesh-preview-footer {
+    min-height: 32px;
+    gap: 7px;
+    padding: 0 7px;
+  }
+}

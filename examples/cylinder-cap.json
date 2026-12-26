@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 2,
+  "unit": "mm",
+  "material": 0,
+  "name": "圆筒盖",
+  "features": [
+    {
+      "id": 1,
+      "name": "圆筒外形",
+      "kind": "circle",
+      "p": { "plane": 1, "x": 0, "y": 0, "r": 46, "h": 28, "offset": 0 }
+    },
+    {
+      "id": 2,
+      "name": "端面抽壳",
+      "kind": "shell",
+      "face": { "owner": 1, "sign": 1 },
+      "p": { "plane": 1, "wall": 4 }
+    },
+    {
+      "id": 3,
+      "name": "底部安装孔",
+      "kind": "drill",
+      "through": true,
+      "face": { "owner": 2, "sign": 1 },
+      "p": { "plane": 1, "x": 29, "y": 0, "diameter": 7, "head": 10, "form": 1, "depth": 2, "h": 3 }
+    },
+    {
+      "id": 4,
+      "kind": "polar",
+      "name": "六孔阵列",
+      "sourceId": 3,
+      "p": { "axis": 1, "count": 6, "angle": 360 }
+    },
+    {
+      "id": 5,
+      "kind": "sketch",
+      "name": "座柱截面",
+      "face": { "owner": 2, "sign": 1 },
+      "p": { "plane": 1, "offset": 0 },
+      "sketch": {
+        "next": 4,
+        "points": { "1": [0, 0] },
+        "curves": [
+          { "id": 2, "a": 1, "type": "circle", "r": 14 },
+          { "id": 3, "a": 1, "type": "circle", "r": 8 }
+        ],
+        "rules": [
+          { "kind": "x", "a": 1, "value": 0 },
+          { "kind": "y", "a": 1, "value": 0 },
+          { "kind": "radius", "a": 2, "value": 14 },
+          { "kind": "radius", "a": 3, "value": 8 }
+        ]
+      }
+    },
+    { "id": 6, "name": "内底座柱", "kind": "profileBoss", "sketchId": 5, "p": { "h": 10 } }
+  ]
+}

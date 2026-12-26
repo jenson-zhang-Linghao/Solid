@@ -1,0 +1,23 @@
+[Unit]
+Description=Solid production workbench
+After=network.target
+
+[Service]
+Type=simple
+User=solid
+Group=solid
+EnvironmentFile=/etc/solid/production.env
+WorkingDirectory=/opt/solid/current
+ExecStart=/usr/bin/node server/start.mjs
+Restart=on-failure
+TimeoutStopSec=20
+UMask=0077
+StateDirectory=solid
+StateDirectoryMode=0700
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+
+[Install]
+WantedBy=multi-user.target

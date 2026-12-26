@@ -1,0 +1,110 @@
+{
+  "name": "偏心变径接头",
+  "schemaVersion": 2,
+  "unit": "mm",
+  "material": 0,
+  "features": [
+    {
+      "id": 1,
+      "name": "大端截面",
+      "kind": "sketch",
+      "p": {
+        "plane": 1,
+        "offset": 0
+      },
+      "sketch": {
+        "next": 3,
+        "points": {
+          "1": [0, 0]
+        },
+        "curves": [
+          {
+            "id": 2,
+            "type": "circle",
+            "a": 1,
+            "r": 42
+          }
+        ],
+        "rules": [
+          {
+            "kind": "x",
+            "a": 1,
+            "value": 0
+          },
+          {
+            "kind": "y",
+            "a": 1,
+            "value": 0
+          },
+          {
+            "kind": "radius",
+            "a": 2,
+            "value": 42
+          }
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "name": "小端基准面",
+      "kind": "plane",
+      "p": {
+        "plane": 1,
+        "offset": 60
+      }
+    },
+    {
+      "id": 3,
+      "name": "小端截面",
+      "kind": "sketch",
+      "planeId": 2,
+      "p": {
+        "plane": 1,
+        "offset": 0
+      },
+      "sketch": {
+        "next": 3,
+        "points": {
+          "1": [18, 0]
+        },
+        "curves": [
+          {
+            "id": 2,
+            "type": "circle",
+            "a": 1,
+            "r": 24
+          }
+        ],
+        "rules": [
+          {
+            "kind": "x",
+            "a": 1,
+            "value": 18
+          },
+          {
+            "kind": "y",
+            "a": 1,
+            "value": 0
+          },
+          {
+            "kind": "radius",
+            "a": 2,
+            "value": 24
+          }
+        ]
+      }
+    },
+    {
+      "id": 4,
+      "name": "偏心放样",
+      "kind": "loft",
+      "sketchId": 1,
+      "endSketchId": 3,
+      "p": {
+        "wall": 3,
+        "inlet": 12,
+        "outlet": 14
+      }
+    }
+  ]
+}

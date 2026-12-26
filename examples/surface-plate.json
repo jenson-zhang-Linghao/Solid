@@ -1,0 +1,212 @@
+{
+  "name": "尺寸驱动安装板",
+  "schemaVersion": 2,
+  "unit": "mm",
+  "material": 0,
+  "features": [
+    {
+      "id": 1,
+      "kind": "sketch",
+      "name": "草图1",
+      "p": {
+        "plane": 1,
+        "offset": 0
+      },
+      "sketch": {
+        "next": 11,
+        "points": {
+          "1": [
+            -40,
+            -20
+          ],
+          "2": [
+            40,
+            -20
+          ],
+          "3": [
+            40,
+            20
+          ],
+          "4": [
+            -40,
+            20
+          ],
+          "9": [
+            -20,
+            0
+          ]
+        },
+        "curves": [
+          {
+            "id": 5,
+            "type": "line",
+            "a": 1,
+            "b": 2
+          },
+          {
+            "id": 6,
+            "type": "line",
+            "a": 2,
+            "b": 3
+          },
+          {
+            "id": 7,
+            "type": "line",
+            "a": 3,
+            "b": 4
+          },
+          {
+            "id": 8,
+            "type": "line",
+            "a": 4,
+            "b": 1
+          },
+          {
+            "id": 10,
+            "type": "circle",
+            "a": 9,
+            "r": 4
+          }
+        ],
+        "rules": [
+          {
+            "kind": "horizontal",
+            "a": 1,
+            "b": 2
+          },
+          {
+            "kind": "vertical",
+            "a": 2,
+            "b": 3
+          },
+          {
+            "kind": "horizontal",
+            "a": 3,
+            "b": 4
+          },
+          {
+            "kind": "vertical",
+            "a": 4,
+            "b": 1
+          },
+          {
+            "kind": "symmetric",
+            "a": 1,
+            "b": 3
+          },
+          {
+            "kind": "length",
+            "a": 1,
+            "b": 2,
+            "value": 80
+          },
+          {
+            "kind": "length",
+            "a": 2,
+            "b": 3,
+            "value": 40
+          },
+          {
+            "kind": "dx",
+            "a": 1,
+            "b": 9,
+            "value": 20
+          },
+          {
+            "kind": "y",
+            "a": 9,
+            "value": 0
+          },
+          {
+            "kind": "radius",
+            "a": 10,
+            "value": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "name": "底板拉伸",
+      "kind": "profileBoss",
+      "sketchId": 1,
+      "loops": [
+        5
+      ],
+      "p": {
+        "h": 16
+      },
+      "off": false
+    },
+    {
+      "id": 3,
+      "name": "贯穿孔",
+      "kind": "profileCut",
+      "sketchId": 1,
+      "baseId": 2,
+      "loops": [
+        10
+      ],
+      "through": true,
+      "p": {
+        "h": 10
+      }
+    },
+    {
+      "id": 4,
+      "name": "镜像孔",
+      "kind": "mirror",
+      "sourceId": 3,
+      "p": {
+        "axis": 0,
+        "offset": 0
+      }
+    },
+    {
+      "id": 5,
+      "name": "草图2",
+      "kind": "sketch",
+      "sketch": {
+        "next": 3,
+        "points": {
+          "1": [
+            0,
+            0
+          ]
+        },
+        "curves": [
+          {
+            "type": "circle",
+            "a": 1,
+            "r": 5,
+            "id": 2,
+            "construction": false
+          }
+        ],
+        "rules": []
+      },
+      "face": {
+        "owner": 2,
+        "sign": 1
+      },
+      "p": {
+        "plane": 1,
+        "offset": 0
+      },
+      "off": false
+    },
+    {
+      "reverse": true,
+      "id": 6,
+      "kind": "profileCut",
+      "name": "切除-拉伸1",
+      "sketchId": 5,
+      "baseId": 2,
+      "p": {
+        "h": 3
+      },
+      "through": false,
+      "off": false
+    }
+  ]
+}

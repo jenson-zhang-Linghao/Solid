@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 2,
+  "unit": "mm",
+  "name": "锥形套筒",
+  "material": 2,
+  "features": [
+    {
+      "id": 1,
+      "kind": "circle",
+      "name": "圆柱毛坯",
+      "p": { "plane": 1, "x": 0, "y": 0, "offset": 0, "r": 50, "h": 64 }
+    },
+    {
+      "id": 2,
+      "kind": "draft",
+      "name": "锥度拔模",
+      "face": { "owner": 1, "sign": 1 },
+      "p": { "plane": 1, "angle": 18 }
+    },
+    {
+      "id": 3,
+      "kind": "shell",
+      "name": "锥面抽壳",
+      "face": { "owner": 1, "sign": 1 },
+      "through": true,
+      "p": { "plane": 1, "wall": 4 }
+    }
+  ]
+}

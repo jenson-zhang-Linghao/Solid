@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 2,
+  "name": "斜孔安装座",
+  "unit": "mm",
+  "material": 0,
+  "features": [
+    {
+      "id": 1,
+      "kind": "box",
+      "name": "安装底板",
+      "p": { "plane": 1, "offset": -8, "x": 0, "y": 0, "w": 96, "d": 56, "h": 16 }
+    },
+    {
+      "id": 2,
+      "kind": "edgeRound",
+      "name": "四角圆角",
+      "edges": [
+        { "owner": 1, "a": 1, "b": 3 },
+        { "owner": 1, "a": -1, "b": 3 },
+        { "owner": 1, "a": 1, "b": -3 },
+        { "owner": 1, "a": -1, "b": -3 }
+      ],
+      "p": { "r": 7 }
+    },
+    {
+      "id": 3,
+      "kind": "drill",
+      "name": "安装沉孔",
+      "face": { "owner": 1, "sign": 1 },
+      "through": true,
+      "p": { "plane": 1, "x": -36, "y": 16, "form": 2, "diameter": 7, "head": 12, "depth": 5, "h": 8 }
+    },
+    {
+      "id": 4,
+      "kind": "linear",
+      "name": "横向双孔",
+      "sourceId": 3,
+      "p": { "axis": 0, "count": 2, "step": 72 }
+    },
+    { "id": 5, "kind": "mirror", "name": "左孔镜像", "sourceId": 3, "p": { "axis": 2, "offset": 0 } },
+    { "id": 6, "kind": "mirror", "name": "右孔镜像", "sourceId": 4, "p": { "axis": 2, "offset": 0 } },
+    {
+      "id": 7,
+      "kind": "plane",
+      "name": "倾斜基准面",
+      "p": { "plane": 1, "offset": 0, "tilt": 25, "azimuth": -28 }
+    },
+    {
+      "id": 8,
+      "kind": "sketch",
+      "name": "轴套草图",
+      "planeId": 7,
+      "p": { "plane": 1, "offset": 0 },
+      "sketch": {
+        "next": 4,
+        "points": { "1": [0, 0] },
+        "curves": [
+          { "id": 2, "type": "circle", "a": 1, "r": 13 },
+          { "id": 3, "type": "circle", "a": 1, "r": 6.5 }
+        ],
+        "rules": [
+          { "kind": "x", "a": 1, "value": 0 },
+          { "kind": "y", "a": 1, "value": 0 },
+          { "kind": "radius", "a": 2, "value": 13 },
+          { "kind": "radius", "a": 3, "value": 6.5 }
+        ]
+      }
+    },
+    { "id": 9, "kind": "profileBoss", "name": "斜向轴套", "sketchId": 8, "loops": [2], "p": { "h": 26 } },
+    {
+      "id": 10,
+      "kind": "circle",
+      "name": "端部凸缘",
+      "planeId": 7,
+      "p": { "plane": 1, "offset": 25, "x": 0, "y": 0, "r": 16, "h": 6 }
+    },
+    {
+      "id": 11,
+      "kind": "profileCut",
+      "name": "同轴贯穿孔",
+      "sketchId": 8,
+      "baseId": 9,
+      "loops": [3],
+      "through": true,
+      "p": { "h": 40 }
+    }
+  ]
+}

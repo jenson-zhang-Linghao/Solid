@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "unit": "mm",
+  "name": "曲面、钣金与焊件样件",
+  "material": 0,
+  "features": [
+    {
+      "id": 1, "kind": "surfacePatch", "name": "平面边界", "p": {},
+      "boundary": { "corners": [[-170,0,0],[-130,0,0],[-130,26,0],[-170,26,0]] }
+    },
+    {
+      "id": 2, "kind": "surfaceTrim", "name": "基面修剪", "p": { "axis": 0, "offset": -160, "keepSide": 1 },
+      "surfaces": [1]
+    },
+    {
+      "id": 3, "kind": "surfacePatch", "name": "曲线边界", "p": {},
+      "boundary": {
+        "corners": [[-130,0,0],[-94,0,9],[-94,26,9],[-130,26,0]],
+        "mids": [[-112,0,2],[-94,13,10],[-112,26,6],[-130,13,0]]
+      }
+    },
+    { "id": 4, "kind": "surfaceSew", "name": "两张曲面缝合", "p": { "tolerance": 0.01 }, "surfaces": [2,3] },
+    { "id": 5, "kind": "surfaceThicken", "name": "双侧加厚盖板", "p": { "thickness": 2, "side": 3 }, "surfaces": [4] },
+    { "id": 6, "kind": "sheetBase", "name": "钣金基体", "p": { "w": 60, "d": 50, "thickness": 2, "kFactor": 0.42 } },
+    { "id": 7, "kind": "sheetBend", "name": "上折弯边", "p": { "length": 22, "bendRadius": 4, "bendAngle": 90 }, "sheetParent": 6 },
+    { "id": 8, "kind": "sheetBend", "name": "回折弯边", "p": { "length": 18, "bendRadius": 4, "bendAngle": -90 }, "sheetParent": 7 },
+    {
+      "id": 9, "kind": "weldMember", "name": "焊架横梁",
+      "p": { "profile": 1, "w": 20, "d": 20, "wall": 2, "clock": 0 },
+      "memberPath": { "points": [[130,0,10],[230,0,10]] }
+    },
+    {
+      "id": 10, "kind": "weldMember", "name": "焊架纵梁",
+      "p": { "profile": 1, "w": 20, "d": 20, "wall": 2, "clock": 0 },
+      "memberPath": { "points": [[230,0,10],[230,70,10]] }
+    },
+    { "id": 11, "kind": "weldTrim", "name": "焊架双端斜接", "p": { "length": 0 }, "endTrim": { "member": 9, "other": 10 } }
+  ]
+}

@@ -1,0 +1,184 @@
+{
+  "name": "双向方圆接头",
+  "schemaVersion": 2,
+  "unit": "mm",
+  "material": 0,
+  "features": [
+    {
+      "id": 1,
+      "name": "底部圆口",
+      "kind": "sketch",
+      "p": {
+        "plane": 1,
+        "offset": 0
+      },
+      "sketch": {
+        "next": 3,
+        "points": {
+          "1": [0, 0]
+        },
+        "curves": [
+          {
+            "id": 2,
+            "type": "circle",
+            "a": 1,
+            "r": 32
+          }
+        ],
+        "rules": [
+          {
+            "kind": "x",
+            "a": 1,
+            "value": 0
+          },
+          {
+            "kind": "y",
+            "a": 1,
+            "value": 0
+          },
+          {
+            "kind": "radius",
+            "a": 2,
+            "value": 32
+          }
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "name": "中间矩形",
+      "kind": "sketch",
+      "p": {
+        "plane": 1,
+        "offset": 46
+      },
+      "sketch": {
+        "next": 9,
+        "points": {
+          "1": [-45, -32],
+          "2": [45, -32],
+          "3": [45, 32],
+          "4": [-45, 32]
+        },
+        "curves": [
+          {
+            "id": 5,
+            "a": 1,
+            "b": 2,
+            "type": "line"
+          },
+          {
+            "id": 6,
+            "a": 2,
+            "b": 3,
+            "type": "line"
+          },
+          {
+            "id": 7,
+            "a": 3,
+            "b": 4,
+            "type": "line"
+          },
+          {
+            "id": 8,
+            "a": 4,
+            "b": 1,
+            "type": "line"
+          }
+        ],
+        "rules": [
+          {
+            "kind": "horizontal",
+            "a": 1,
+            "b": 2
+          },
+          {
+            "kind": "vertical",
+            "a": 2,
+            "b": 3
+          },
+          {
+            "kind": "horizontal",
+            "a": 3,
+            "b": 4
+          },
+          {
+            "kind": "vertical",
+            "a": 4,
+            "b": 1
+          },
+          {
+            "kind": "symmetric",
+            "a": 1,
+            "b": 3
+          },
+          {
+            "kind": "length",
+            "a": 1,
+            "b": 2,
+            "value": 90
+          },
+          {
+            "kind": "length",
+            "a": 2,
+            "b": 3,
+            "value": 64
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "name": "顶部圆口",
+      "kind": "sketch",
+      "p": {
+        "plane": 1,
+        "offset": 90
+      },
+      "sketch": {
+        "next": 3,
+        "points": {
+          "1": [8, 0]
+        },
+        "curves": [
+          {
+            "id": 2,
+            "type": "circle",
+            "a": 1,
+            "r": 25
+          }
+        ],
+        "rules": [
+          {
+            "kind": "x",
+            "a": 1,
+            "value": 8
+          },
+          {
+            "kind": "y",
+            "a": 1,
+            "value": 0
+          },
+          {
+            "kind": "radius",
+            "a": 2,
+            "value": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": 4,
+      "name": "三截面放样",
+      "kind": "loft",
+      "sketchId": 1,
+      "middleSketchIds": [2],
+      "endSketchId": 3,
+      "p": {
+        "wall": 3,
+        "inlet": 10,
+        "outlet": 12
+      }
+    }
+  ]
+}

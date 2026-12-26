@@ -1,0 +1,153 @@
+{
+  "name": "方圆过渡管",
+  "schemaVersion": 2,
+  "unit": "mm",
+  "material": 0,
+  "features": [
+    {
+      "id": 1,
+      "name": "矩形截面",
+      "kind": "sketch",
+      "p": {
+        "plane": 1,
+        "offset": 0
+      },
+      "sketch": {
+        "next": 9,
+        "points": {
+          "1": [-45, -32],
+          "2": [45, -32],
+          "3": [45, 32],
+          "4": [-45, 32]
+        },
+        "curves": [
+          {
+            "id": 5,
+            "a": 1,
+            "b": 2,
+            "type": "line"
+          },
+          {
+            "id": 6,
+            "a": 2,
+            "b": 3,
+            "type": "line"
+          },
+          {
+            "id": 7,
+            "a": 3,
+            "b": 4,
+            "type": "line"
+          },
+          {
+            "id": 8,
+            "a": 4,
+            "b": 1,
+            "type": "line"
+          }
+        ],
+        "rules": [
+          {
+            "kind": "horizontal",
+            "a": 1,
+            "b": 2
+          },
+          {
+            "kind": "vertical",
+            "a": 2,
+            "b": 3
+          },
+          {
+            "kind": "horizontal",
+            "a": 3,
+            "b": 4
+          },
+          {
+            "kind": "vertical",
+            "a": 4,
+            "b": 1
+          },
+          {
+            "kind": "symmetric",
+            "a": 1,
+            "b": 3
+          },
+          {
+            "kind": "length",
+            "a": 1,
+            "b": 2,
+            "value": 90
+          },
+          {
+            "kind": "length",
+            "a": 2,
+            "b": 3,
+            "value": 64
+          }
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "name": "小端基准面",
+      "kind": "plane",
+      "p": {
+        "plane": 1,
+        "offset": 60
+      }
+    },
+    {
+      "id": 3,
+      "name": "圆形截面",
+      "kind": "sketch",
+      "planeId": 2,
+      "p": {
+        "plane": 1,
+        "offset": 0
+      },
+      "sketch": {
+        "next": 3,
+        "points": {
+          "1": [8, 0]
+        },
+        "curves": [
+          {
+            "id": 2,
+            "type": "circle",
+            "a": 1,
+            "r": 24
+          }
+        ],
+        "rules": [
+          {
+            "kind": "x",
+            "a": 1,
+            "value": 8
+          },
+          {
+            "kind": "y",
+            "a": 1,
+            "value": 0
+          },
+          {
+            "kind": "radius",
+            "a": 2,
+            "value": 24
+          }
+        ]
+      }
+    },
+    {
+      "id": 4,
+      "name": "方圆放样",
+      "kind": "loft",
+      "sketchId": 1,
+      "endSketchId": 3,
+      "p": {
+        "wall": 3,
+        "inlet": 8,
+        "outlet": 12
+      }
+    }
+  ]
+}

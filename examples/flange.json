@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 2,
+  "unit": "mm",
+  "name": "六孔法兰",
+  "material": 0,
+  "features": [
+    {
+      "id": 1,
+      "kind": "circle",
+      "name": "法兰盘",
+      "p": { "plane": 1, "x": 0, "y": 0, "r": 50, "offset": 0, "h": 12 }
+    },
+    {
+      "id": 2,
+      "kind": "edgeRound",
+      "name": "上缘圆角",
+      "edges": [{ "owner": 1, "a": 2, "b": 0 }],
+      "p": { "r": 2 }
+    },
+    {
+      "id": 3,
+      "kind": "edgeBevel",
+      "name": "下缘倒角",
+      "edges": [{ "owner": 1, "a": -2, "b": 0 }],
+      "p": { "c": 1 }
+    },
+    {
+      "id": 4,
+      "kind": "drill",
+      "name": "中心通孔",
+      "face": { "owner": 1, "sign": 1 },
+      "through": true,
+      "p": { "plane": 1, "x": 0, "y": 0, "form": 1, "diameter": 32, "head": 42, "depth": 6, "h": 8 }
+    },
+    {
+      "id": 5,
+      "kind": "drill",
+      "name": "螺栓沉孔",
+      "face": { "owner": 1, "sign": 1 },
+      "through": true,
+      "p": { "plane": 1, "x": 36, "y": 0, "form": 2, "diameter": 6.6, "head": 11, "depth": 6.5, "h": 8 }
+    },
+    {
+      "id": 6,
+      "kind": "polar",
+      "name": "六孔阵列",
+      "sourceId": 5,
+      "p": { "axis": 1, "count": 6, "angle": 360 }
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+.dialog.parameter-dialog {
+  width: min(740px, 94vw);
+}
+.param-tabs,
+.param-heading,
+.param-actions,
+.param-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.param-tabs {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+}
+.param-tabs [aria-pressed='true'] {
+  background: #e9f2ff;
+  color: #175cb8;
+}
+.parameter-design button,
+.parameter-design input,
+.parameter-design select {
+  min-height: 32px;
+  min-width: 0;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+}
+.parameter-design input,
+.parameter-design select {
+  font: inherit;
+  background: white;
+}
+.parameter-design input[readonly] {
+  background: #f0f3f7;
+}
+.param-heading {
+  justify-content: space-between;
+  margin: 10px 0;
+}
+.param-heading h3 {
+  font-size: 14px;
+}
+.param-row {
+  margin-bottom: 8px;
+}
+.param-row input,
+.param-row select {
+  flex: 1;
+}
+.param-row label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.param-row output {
+  min-width: 44px;
+}
+.param-scroll {
+  overflow: auto;
+  margin-top: 8px;
+}
+.param-scroll table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+.param-scroll th,
+.param-scroll td {
+  border-bottom: 1px solid var(--line);
+  padding: 7px;
+}
+.param-scroll input[type='number'] {
+  width: 91px;
+}
+.param-actions {
+  justify-content: end;
+  margin-top: 12px;
+}
+.sk-rule.bad {
+  background: #fff1f1;
+  outline: 1px solid #edaaaa;
+}
+@media (max-width: 640px) {
+  .param-row {
+    flex-wrap: wrap;
+  }
+}

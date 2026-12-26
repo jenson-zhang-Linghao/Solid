@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 2,
+  "unit": "mm",
+  "name": "回流通道块",
+  "material": 0,
+  "features": [
+    {
+      "id": 1,
+      "kind": "box",
+      "name": "通道基体",
+      "p": { "plane": 1, "x": 0, "y": 0, "w": 148, "d": 90, "h": 24, "offset": 0 }
+    },
+    {
+      "id": 2,
+      "kind": "edgeRound",
+      "name": "四角圆角",
+      "edges": [
+        { "owner": 1, "a": -1, "b": -3 },
+        { "owner": 1, "a": -1, "b": 3 },
+        { "owner": 1, "a": 1, "b": -3 },
+        { "owner": 1, "a": 1, "b": 3 }
+      ],
+      "p": { "r": 9 }
+    },
+    {
+      "id": 3,
+      "name": "回流路径",
+      "kind": "sketch",
+      "face": { "owner": 1, "sign": 1 },
+      "p": { "plane": 1, "offset": 0 },
+      "sketch": {
+        "next": 8,
+        "points": { "1": [-58, -52], "2": [-58, 26], "3": [-30, 26], "4": [-30, -52] },
+        "curves": [
+          { "id": 5, "type": "line", "a": 1, "b": 2 },
+          { "id": 6, "type": "line", "a": 2, "b": 3 },
+          { "id": 7, "type": "line", "a": 3, "b": 4 }
+        ],
+        "rules": [
+          { "kind": "vertical", "a": 1, "b": 2 },
+          { "kind": "horizontal", "a": 2, "b": 3 },
+          { "kind": "vertical", "a": 3, "b": 4 },
+          { "kind": "x", "a": 1, "value": -58 },
+          { "kind": "y", "a": 1, "value": -52 },
+          { "kind": "length", "a": 1, "b": 2, "value": 78 },
+          { "kind": "length", "a": 2, "b": 3, "value": 28 },
+          { "kind": "length", "a": 3, "b": 4, "value": 78 }
+        ]
+      }
+    },
+    {
+      "id": 4,
+      "name": "回流通道",
+      "kind": "sweepCut",
+      "baseId": 1,
+      "sketchId": 3,
+      "p": { "form": 1, "diameter": 12, "depth": 6, "bend": 12, "inset": 12 }
+    },
+    {
+      "id": 5,
+      "name": "三路阵列",
+      "kind": "linear",
+      "sourceId": 4,
+      "p": { "axis": 0, "step": 44, "count": 3 }
+    }
+  ]
+}

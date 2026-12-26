@@ -1,0 +1,319 @@
+.dialog.native-dialog {
+  width: min(1130px, 96vw);
+}
+.native-dialog .body {
+  padding: 0;
+}
+.native-start {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  padding: 18px;
+}
+.native-start section,
+.native-sidebar {
+  background: #f7faff;
+  border: 1px solid #dce7f4;
+  border-radius: 8px;
+}
+.native-start section {
+  padding: 15px;
+  min-width: 0;
+}
+.native-start h3,
+.native-sidebar h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 10px;
+  font-size: 15px;
+  color: #294a73;
+}
+.native-start h3 svg {
+  width: 18px;
+  height: 18px;
+}
+.native-start p {
+  margin: 0 0 14px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #546987;
+}
+.native-start label {
+  display: grid;
+  gap: 5px;
+  margin-bottom: 12px;
+  font-size: 12px;
+  color: #405778;
+}
+.native-start input {
+  width: 100%;
+  min-width: 0;
+  padding: 6px;
+  background: #fff;
+  border: 1px solid #d8e5f5;
+  border-radius: 5px;
+}
+.native-filename {
+  display: block;
+  margin: -5px 0 12px;
+  color: #526a87;
+  overflow-wrap: anywhere;
+}
+.native-start .native-error {
+  grid-column: 1 / -1;
+  color: #a8412d;
+  margin: 0;
+}
+.native-start button,
+.native-actions button,
+.native-actions a {
+  gap: 6px;
+  font-size: 12px;
+  min-height: 31px;
+  padding: 4px 9px;
+}
+.native-actions a,
+.native-actions button:not(.primary) {
+  border: 1px solid #d1deef;
+  border-radius: 6px;
+  color: #245295;
+  background: #fff;
+}
+.native-actions a {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+.native-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-bottom: 12px;
+}
+.native-header strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.native-header strong span {
+  background: #e7effb;
+  color: #295391;
+  border-radius: 4px;
+  padding: 2px 5px;
+  white-space: nowrap;
+  font-size: 11px;
+}
+.native-header small {
+  display: block;
+  margin-top: 3px;
+  color: #526a87;
+}
+.native-document {
+  padding: 14px 16px;
+}
+.native-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.native-warnings {
+  padding: 7px 10px;
+  margin-bottom: 10px;
+  background: #fff5e4;
+  color: #8a591c;
+  font-size: 12px;
+  border-radius: 5px;
+}
+.native-warnings p {
+  margin: 3px 0;
+}
+.native-assembly,
+.native-drawing {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(230px, 29%) minmax(0, 1fr);
+}
+.native-sidebar {
+  min-width: 0;
+  max-height: min(70vh, 630px);
+  overflow: auto;
+  padding: 10px;
+}
+.native-sidebar h3 small {
+  font-size: 11px;
+  font-weight: 400;
+  color: #637998;
+  margin-left: auto;
+}
+.native-tree ul {
+  padding-left: 11px;
+  margin: 0;
+  list-style: none;
+}
+.native-tree > ul {
+  padding: 0;
+}
+.native-node {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-bottom: 2px;
+}
+.native-node-indent {
+  flex: 0 0 19px;
+}
+.native-node button:first-child:not(:last-child) {
+  width: 19px;
+  flex-shrink: 0;
+}
+.native-node button:last-child,
+.native-sheets button {
+  justify-content: flex-start;
+  min-width: 0;
+  gap: 6px;
+  flex: 1;
+  border-radius: 5px;
+  padding: 4px;
+  font-size: 12px;
+  color: #395a82;
+}
+.native-node button:last-child span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.native-node button svg,
+.native-sheets button svg {
+  flex-shrink: 0;
+}
+.native-node small {
+  font-size: 10px;
+  white-space: nowrap;
+  color: #a75a23;
+}
+.native-node button[aria-pressed='true'],
+.native-sheets button[aria-pressed='true'] {
+  color: #1058bd;
+  background: #e7f0ff;
+}
+.native-details {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 5px 7px;
+  margin: 10px 0 0;
+  border-top: 1px solid #dbe5f1;
+  padding-top: 8px;
+  font-size: 12px;
+}
+.native-details dt {
+  color: #597390;
+}
+.native-details dd {
+  margin: 0;
+  color: #2f4c70;
+  overflow-wrap: anywhere;
+}
+.native-geometry {
+  min-width: 0;
+}
+.native-geometry .step-scene {
+  height: min(48vh, 440px);
+}
+.native-empty {
+  margin: 0;
+  color: #546987;
+  background: #f1f6fe;
+  padding: 14px;
+  border-radius: 6px;
+}
+.native-sheets {
+  display: grid;
+  gap: 3px;
+}
+.native-views {
+  list-style: none;
+  padding: 0;
+  margin: 10px 0 0;
+  display: grid;
+  gap: 5px;
+}
+.native-views li {
+  background: white;
+  padding: 6px;
+  border-radius: 5px;
+  font-size: 12px;
+}
+.native-views span {
+  display: block;
+  color: #576e90;
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+}
+.native-dimensions {
+  color: #365c8b;
+  font-size: 12px;
+  margin-top: 6px;
+}
+.native-dimensions ul {
+  list-style: none;
+  padding: 0 0 0 9px;
+  overflow-wrap: anywhere;
+}
+.native-pdf iframe {
+  display: block;
+  width: 100%;
+  height: min(60vh, 580px);
+  border: 1px solid #d6e4f4;
+  border-radius: 6px;
+  margin-top: 8px;
+}
+.native-spin {
+  animation: native-spin 1.3s linear infinite;
+}
+@keyframes native-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (max-width: 680px) {
+  .native-start,
+  .native-assembly,
+  .native-drawing {
+    grid-template-columns: 1fr;
+  }
+  .native-sidebar {
+    max-height: 240px;
+  }
+}
+.native-editable {
+  border: 1px solid var(--line, #8190a755);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+.native-editable summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.native-editable .native-actions {
+  margin-top: 8px;
+  justify-content: start;
+}
+.native-editable label {
+  min-width: 0;
+}
+.native-editable select {
+  display: block;
+  max-width: min(350px, 100%);
+}
+.native-repeat {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}

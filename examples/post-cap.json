@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 2,
+  "unit": "mm",
+  "material": 0,
+  "name": "中心柱圆盖",
+  "features": [
+    {
+      "id": 1,
+      "name": "圆筒外形",
+      "kind": "circle",
+      "p": {
+        "plane": 1,
+        "x": 0,
+        "y": 0,
+        "r": 46,
+        "h": 28,
+        "offset": 0
+      }
+    },
+    {
+      "id": 2,
+      "name": "端面抽壳",
+      "kind": "shell",
+      "face": {
+        "owner": 1,
+        "sign": 1
+      },
+      "p": {
+        "plane": 1,
+        "wall": 4
+      }
+    },
+    {
+      "id": 3,
+      "name": "底部安装孔",
+      "kind": "drill",
+      "through": true,
+      "face": {
+        "owner": 2,
+        "sign": 1
+      },
+      "p": {
+        "plane": 1,
+        "x": 29,
+        "y": 0,
+        "diameter": 7,
+        "head": 10,
+        "form": 1,
+        "depth": 2,
+        "h": 3
+      }
+    },
+    {
+      "id": 4,
+      "kind": "polar",
+      "name": "六孔阵列",
+      "sourceId": 3,
+      "p": {
+        "axis": 1,
+        "count": 6,
+        "angle": 360
+      }
+    },
+    {
+      "id": 7,
+      "name": "径向加强筋",
+      "kind": "radialRib",
+      "baseId": 2,
+      "p": {
+        "azimuth": 30,
+        "inner": 17,
+        "thickness": 3,
+        "h": 14
+      },
+      "arcPattern": {
+        "count": 6,
+        "angle": 360,
+        "skip": []
+      }
+    },
+    {
+      "kind": "mountPost",
+      "id": 8,
+      "name": "中心安装柱",
+      "baseId": 2,
+      "through": true,
+      "p": {
+        "layout": 1,
+        "x": 0,
+        "y": 0,
+        "diameter": 26,
+        "bore": 12,
+        "h": 18,
+        "depth": 12
+      }
+    }
+  ]
+}

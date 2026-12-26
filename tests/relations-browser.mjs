@@ -1,0 +1,218 @@
+import { readFile, writeFile } from 'node:fs/promises'
+import { chromium } from 'playwright-core'
+import { preview } from 'vite'
+import assert from 'node:assert/strict'
+import { join } from 'node:path'
+import { tmpdir } from 'node:os'
+const server = await preview({ preview: { host: '127.0.0.1', port: 0, open: false } })
+const browser = await chromium.launch({ channel: 'chrome' })
+const page = await browser.newPage({ viewport: { width: 1400, height: 860 } })
+page.setDefaultTimeout(4500)
+const errors = []
+let background = false
+page.on('worker', (w) => {
+  if (w.url().includes('geometry.worker')) background = true
+})
+page.on('pageerror', (e) => {
+  errors.push(e.message)
+  console.error(e)
+})
+page.on('console', (m) => {
+  if (m.type() === 'error') errors.push(m.text().slice(0, 300))
+})
+const t = (txt) => page.getByText(txt, { exact: true }).first()
+const click = (txt) => t(txt).click()
+const sk = page.locator('.sk-editor')
+const tool = (txt) => sk.getByText(txt, { exact: true }).first().click()
+const state = () => page.evaluate(() => JSON.parse(localStorage.getItem('solid.v2')))
+const shot = async (name) => {
+  if (process.env.SOLID_SHOTS) {
+    await page.waitForTimeout(250)
+    await page.screenshot({ path: join(process.env.SOLID_SHOTS, name + '.png') })
+  }
+}
+try {
+  await page.goto(process.env.SOLID_URL || server.resolvedUrls.local[0])
+  await t('WebGPU').waitFor()
+  const ready = () => page.locator('footer').filter({ hasText: '就绪' }).waitFor()
+  const sample = async (name) => {
+    await click('文件')
+    await click(name)
+    await click('确定')
+    await ready()
+  }
+  const inspect = async (expected, name) => {
+    await click('导出')
+    await click('STEP 实体')
+    const dialog = page.locator('.step-dialog')
+    await dialog.locator('.step-data,.error').first().waitFor({ timeout: 20000 })
+    assert.equal(await dialog.locator('.error').count(), 0, await dialog.innerText())
+    const mass = parseFloat((await dialog.locator('.step-data b').nth(2).innerText()).replaceAll(',', ''))
+    console.log('STEP', name ?? '参数修改后', mass, 'mm³')
+    assert.ok(Math.abs(mass - expected) < 0.001, `expected ${expected}`)
+    if (name) {
+      const [dl] = await Promise.all([page.waitForEvent('download'), click('下载 STEP')])
+      const bytes = await readFile(await dl.path())
+      assert.match(bytes.toString(), /CYLINDRICAL_SURFACE/)
+      if (process.env.SOLID_SHOTS) await writeFile(join(process.env.SOLID_SHOTS, name + '.step'), bytes)
+    }
+    await click('关闭')
+  }
+  const dimension = async (text, value) => {
+    await sk.getByText(text, { exact: true }).and(sk.locator('.sk-dim text')).click()
+    const input = sk.locator('input[name=value]')
+    await input.fill(String(value))
+    await input.press('Enter')
+    await sk.locator('.sk-dialog').waitFor({ state: 'hidden' })
+  }
+  const linkVolume = (length, slot, r) =>
+    10 * (36 * length + 324 * Math.PI - 2 * slot * r - r * r * Math.PI) + 2 * Math.PI * (5 * 144 - 15 * 36)
+  await sample('长圆槽连杆示例')
+  await shot('link')
+  await inspect(linkVolume(80, 36, 6), 'slotted-link')
+  await page.locator('.tree').getByText('连杆草图').dblclick()
+  await sk.getByText('完全定义').waitFor()
+  await shot('link-sketch')
+  await dimension('80', 110)
+  await dimension('36', 50)
+  await dimension('R 6', 8)
+  await sk.getByText('完全定义').waitFor()
+  await tool('完成草图')
+  await sk.waitFor({ state: 'hidden' })
+  await ready()
+  await page.reload()
+  await ready()
+  const link = (await state()).features[0].sketch
+  assert.ok(Math.abs(link.points[21][0] + 55) < 0.0001)
+  await inspect(linkVolume(110, 50, 8))
+  console.log('连杆尺寸联动、完全定义、STEP 校验和重开通过')
+  const fresh = async () => {
+    await sample('新建零件')
+    await page.locator('.blank button').click()
+    await sk.waitFor()
+  }
+  await fresh()
+  const box = await sk.locator('.sk-canvas').boundingBox()
+  const scale = Math.min(box.width / 170, box.height / 112)
+  const at = (x, y) => [box.x + box.width / 2 + x * scale, box.y + box.height / 2 - y * scale]
+  const hit = (x, y) => page.mouse.click(...at(x, y))
+  await tool('直槽口')
+  await hit(-25, 0)
+  await hit(25, 0)
+  await page.mouse.move(...at(25, 10))
+  await shot('slot-preview')
+  await hit(25, 10)
+  await tool('选择')
+  await dimension('50', 60)
+  await dimension('R 10', 8)
+  const drag = async (a, b) => {
+    await page.mouse.move(...at(...a))
+    await page.mouse.down()
+    await page.mouse.move(...at(...b), { steps: 6 })
+    await page.mouse.up()
+  }
+  await drag([-30, 8], [-20, 15])
+  await tool('拉伸凸台')
+  await page.locator('.editor .primary').click()
+  await ready()
+  const geometry = (await state()).features[0].sketch
+  assert.ok(Math.abs(geometry.points[1][0] + 20) < 0.3)
+  await inspect(10 * (60 * 16 + 64 * Math.PI))
+  console.log('三点绘制直槽口、改尺寸、拖动、拉伸通过')
+  await fresh()
+  await tool('构造线')
+  await tool('直线')
+  await hit(-40, 0)
+  await hit(40, 0)
+  await page.keyboard.press('Escape')
+  await tool('直线')
+  await hit(-30, 20)
+  await hit(30, 30)
+  await page.keyboard.press('Escape')
+  await tool('构造线')
+  await tool('圆')
+  await hit(0, -20)
+  await hit(10, -20)
+  await tool('选择')
+  const choosePair = async (a, b) => {
+    await hit(...a)
+    await page.keyboard.down('Shift')
+    await hit(...b)
+    await page.keyboard.up('Shift')
+  }
+  await choosePair([0, 0], [0, 25])
+  await shot('curve-pair')
+  await tool('垂直')
+  await sk.locator('.sk-rule').filter({ hasText: '垂直' }).waitFor()
+  await page.keyboard.press('Control+z')
+  await choosePair([0, 0], [0, 25])
+  await tool('平行')
+  await sk.locator('.sk-rule').filter({ hasText: '平行' }).waitFor()
+  await choosePair([0, 0], [10, -20])
+  await tool('相切')
+  const tangent = sk.locator('.sk-rule').filter({ hasText: '相切' })
+  await tangent.waitFor()
+  await tangent.locator('.sk-locate').hover()
+  await shot('tangent')
+  await tangent.locator('.sk-locate').click()
+  await tool('相切')
+  await sk.getByText('该约束已存在').waitFor()
+  await tangent.getByTitle('移除约束').click()
+  await tangent.waitFor({ state: 'hidden' })
+  await page.keyboard.press('Control+z')
+  await tangent.waitFor()
+  await tool('完成草图')
+  await sk.waitFor({ state: 'hidden' })
+  await ready()
+  await page.reload()
+  await page.locator('.tree').getByText('草图1').dblclick()
+  await tangent.waitFor()
+  const sketch = (await state()).features[0].sketch
+  const [a, b, c] = sketch.curves
+  const pts = sketch.points
+  assert.ok(Math.abs(pts[b.a][1] - pts[b.b][1]) < 0.0001)
+  assert.ok(Math.abs(pts[a.a][1] - pts[c.a][1] - c.r) < 0.0001)
+  await tool('完成草图')
+  await sk.waitFor({ state: 'hidden' })
+  await sample('尺寸驱动安装板示例')
+  await page.keyboard.press('Space')
+  await click('上视视图')
+  await page.waitForTimeout(150)
+  const viewport = await page.locator('.viewport').boundingBox()
+  await page.getByTitle('只选择面').click()
+  await page.mouse.click(viewport.x + viewport.width / 2, viewport.y + viewport.height * 0.474)
+  await click('面上草绘')
+  await tool('投影边线')
+  await sk.getByText('6 条可投影边线').waitFor()
+  await tool('构造线')
+  await hit(0, 20)
+  await tool('构造线')
+  await page.mouse.move(...at(-16, 0))
+  await shot('project')
+  await hit(-16, 0)
+  await hit(-16, 0)
+  await sk.getByText('这条边线已在草图中').waitFor()
+  await page.keyboard.press('Escape')
+  await tool('完成草图')
+  await sk.waitFor({ state: 'hidden' })
+  await ready()
+  await page.reload()
+  await ready()
+  const copied = (await state()).features.at(-1)
+  assert.equal(copied.kind, 'sketch')
+  assert.equal(copied.sketch.curves.length, 2)
+  assert.equal(copied.sketch.curves[0].construction, true)
+  assert.equal(copied.sketch.curves[1].type, 'circle')
+  assert.ok(Math.abs(copied.sketch.curves[1].r - 4) < 0.00001)
+  console.log('支撑面投影直边、圆边、构造线与重复保护通过')
+  assert.equal(background, true)
+  assert.deepEqual(errors, [])
+  console.log('平行、垂直、相切、约束删除、去重、撤销及重开通过')
+} catch (e) {
+  console.error((await page.locator('body').innerText()).slice(-900))
+  await shot('relations-failed')
+  throw e
+} finally {
+  await browser.close()
+  await server.close()
+}

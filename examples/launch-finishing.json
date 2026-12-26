@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 2,
+  "unit": "mm",
+  "name": "解析圆弧与三边交汇",
+  "material": 0,
+  "features": [
+    {
+      "id": 1,
+      "kind": "circle",
+      "name": "圆柱毛坯",
+      "p": {
+        "plane": 1,
+        "x": 0,
+        "y": 0,
+        "offset": 0,
+        "r": 20,
+        "h": 16
+      }
+    },
+    {
+      "id": 2,
+      "kind": "box",
+      "name": "圆柱缺口工具",
+      "newBody": true,
+      "p": {
+        "plane": 1,
+        "x": 20,
+        "y": 0,
+        "offset": -1,
+        "w": 10,
+        "d": 9,
+        "h": 18
+      }
+    },
+    {
+      "id": 3,
+      "kind": "bodyBoolean",
+      "name": "圆柱弧段缺口",
+      "targetBody": 1,
+      "toolBody": 2,
+      "p": {
+        "mode": 2,
+        "keep": 2
+      }
+    },
+    {
+      "id": 4,
+      "kind": "edgeRound",
+      "name": "定位圆弧圆角",
+      "p": {
+        "r": 1.1
+      },
+      "edges": [
+        {
+          "owner": 1,
+          "a": 1,
+          "b": 0,
+          "arc": {
+            "surface": {
+              "owner": 1,
+              "kind": "cylinder",
+              "role": "wall"
+            },
+            "cap": 1,
+            "side": 1,
+            "open": true,
+            "angle": 3141593
+          }
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "kind": "box",
+      "name": "三边交汇毛坯",
+      "newBody": true,
+      "p": {
+        "plane": 1,
+        "x": 60,
+        "y": 0,
+        "offset": 0,
+        "w": 30,
+        "d": 24,
+        "h": 18
+      }
+    },
+    {
+      "id": 6,
+      "kind": "edgeRound",
+      "name": "共顶点三边圆角",
+      "targetBody": 5,
+      "p": {
+        "r": 2
+      },
+      "edges": [
+        {
+          "owner": 5,
+          "a": 1,
+          "b": 2
+        },
+        {
+          "owner": 5,
+          "a": 1,
+          "b": 3
+        },
+        {
+          "owner": 5,
+          "a": 2,
+          "b": 3
+        }
+      ]
+    }
+  ]
+}

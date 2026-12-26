@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 2,
+  "unit": "mm",
+  "name": "盲孔柱锥形盘",
+  "material": 2,
+  "features": [
+    {
+      "id": 1,
+      "kind": "circle",
+      "name": "圆柱毛坯",
+      "p": {
+        "plane": 1,
+        "x": 0,
+        "y": 0,
+        "offset": 0,
+        "r": 50,
+        "h": 32
+      }
+    },
+    {
+      "id": 2,
+      "kind": "draft",
+      "name": "锥度拔模",
+      "face": {
+        "owner": 1,
+        "sign": -1
+      },
+      "p": {
+        "plane": 1,
+        "angle": 10
+      },
+      "reverse": true
+    },
+    {
+      "id": 3,
+      "kind": "shell",
+      "name": "锥面抽壳",
+      "face": {
+        "owner": 1,
+        "sign": 1
+      },
+      "p": {
+        "plane": 1,
+        "wall": 4,
+        "bottom": 6
+      }
+    },
+    {
+      "kind": "mountPost",
+      "id": 4,
+      "name": "盲孔安装柱",
+      "baseId": 3,
+      "through": false,
+      "p": {
+        "layout": 1,
+        "x": 0,
+        "y": 0,
+        "diameter": 24,
+        "bore": 10,
+        "h": 22,
+        "depth": 24
+      }
+    },
+    {
+      "id": 5,
+      "name": "偏心安装孔",
+      "kind": "drill",
+      "through": true,
+      "face": {
+        "owner": 3,
+        "sign": 1
+      },
+      "p": {
+        "plane": 1,
+        "x": 33,
+        "y": 0,
+        "diameter": 10,
+        "head": 14,
+        "form": 1,
+        "depth": 2,
+        "h": 3
+      }
+    },
+    {
+      "id": 6,
+      "name": "连接盲孔柱的扇区筋",
+      "kind": "radialRib",
+      "baseId": 3,
+      "p": {
+        "azimuth": -135,
+        "inner": 16,
+        "thickness": 3,
+        "h": 18
+      },
+      "arcPattern": {
+        "count": 9,
+        "angle": 270,
+        "skip": [5]
+      },
+      "postId": 4
+    }
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "name": "长圆槽连杆",
+  "schemaVersion": 2,
+  "unit": "mm",
+  "material": 0,
+  "features": [
+    {
+      "id": 1,
+      "kind": "sketch",
+      "name": "连杆草图",
+      "p": { "plane": 1, "offset": 0 },
+      "sketch": {
+        "next": 27,
+        "points": {
+          "1": [-40, 18],
+          "2": [40, 18],
+          "3": [40, -18],
+          "4": [-40, -18],
+          "6": [58, 0],
+          "9": [-58, 0],
+          "11": [-18, 6],
+          "12": [18, 6],
+          "13": [18, -6],
+          "14": [-18, -6],
+          "16": [24, 0],
+          "19": [-24, 0],
+          "21": [-40, 0],
+          "23": [40, 0]
+        },
+        "curves": [
+          { "type": "line", "a": 1, "b": 2, "id": 5, "construction": false },
+          { "type": "arc", "a": 2, "b": 3, "via": 6, "id": 7, "construction": false },
+          { "type": "line", "a": 3, "b": 4, "id": 8, "construction": false },
+          { "type": "arc", "a": 4, "b": 1, "via": 9, "id": 10, "construction": false },
+          { "type": "line", "a": 11, "b": 12, "id": 15, "construction": false },
+          { "type": "arc", "a": 12, "b": 13, "via": 16, "id": 17, "construction": false },
+          { "type": "line", "a": 13, "b": 14, "id": 18, "construction": false },
+          { "type": "arc", "a": 14, "b": 11, "via": 19, "id": 20, "construction": false },
+          { "type": "circle", "a": 21, "r": 12, "id": 22, "construction": false },
+          { "type": "circle", "a": 23, "r": 12, "id": 24, "construction": false },
+          { "type": "circle", "a": 21, "r": 6, "id": 25, "construction": false },
+          { "type": "circle", "a": 23, "r": 6, "id": 26, "construction": false }
+        ],
+        "rules": [
+          { "kind": "horizontal", "a": 1, "b": 2 },
+          { "kind": "parallel", "a": 5, "b": 8 },
+          { "kind": "semicircle", "a": 7 },
+          { "kind": "semicircle", "a": 10 },
+          { "kind": "tangent", "a": 5, "b": 7 },
+          { "kind": "tangent", "a": 8, "b": 10 },
+          { "kind": "length", "a": 1, "b": 2, "value": 80 },
+          { "kind": "radius", "a": 7, "value": 18 },
+          { "kind": "symmetric", "a": 1, "b": 3 },
+          { "kind": "horizontal", "a": 11, "b": 12 },
+          { "kind": "parallel", "a": 15, "b": 18 },
+          { "kind": "semicircle", "a": 17 },
+          { "kind": "semicircle", "a": 20 },
+          { "kind": "tangent", "a": 15, "b": 17 },
+          { "kind": "tangent", "a": 18, "b": 20 },
+          { "kind": "length", "a": 11, "b": 12, "value": 36 },
+          { "kind": "radius", "a": 17, "value": 6 },
+          { "kind": "symmetric", "a": 11, "b": 13 },
+          { "kind": "vertical", "a": 1, "b": 21 },
+          { "kind": "horizontal", "a": 21, "b": 23 },
+          { "kind": "symmetric", "a": 21, "b": 23 },
+          { "kind": "radius", "a": 22, "value": 12 },
+          { "kind": "equalRadius", "a": 22, "b": 24 },
+          { "kind": "radius", "a": 26, "value": 6 },
+          { "kind": "equalRadius", "a": 25, "b": 26 }
+        ]
+      }
+    },
+    { "id": 2, "kind": "profileBoss", "name": "连杆底板", "p": { "h": 10 }, "sketchId": 1, "loops": [5] },
+    {
+      "id": 3,
+      "kind": "profileBoss",
+      "name": "两端凸台",
+      "p": { "h": 15 },
+      "sketchId": 1,
+      "loops": [22, 24]
+    },
+    {
+      "id": 4,
+      "kind": "profileCut",
+      "name": "贯穿槽",
+      "p": { "h": 10 },
+      "sketchId": 1,
+      "baseId": 2,
+      "through": true,
+      "loops": [15]
+    },
+    {
+      "id": 5,
+      "kind": "profileCut",
+      "name": "两端轴孔",
+      "p": { "h": 15 },
+      "sketchId": 1,
+      "baseId": 3,
+      "through": true,
+      "loops": [25, 26]
+    }
+  ]
+}

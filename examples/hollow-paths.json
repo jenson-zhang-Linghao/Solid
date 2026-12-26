@@ -1,0 +1,174 @@
+{
+  "schemaVersion": 2,
+  "unit": "mm",
+  "name": "空心扫描与双引导放样",
+  "material": 0,
+  "features": [
+    {
+      "p": {
+        "plane": 1,
+        "offset": 0
+      },
+      "sketch": {
+        "next": 4,
+        "points": {
+          "1": [
+            0,
+            0
+          ]
+        },
+        "rules": [],
+        "curves": [
+          {
+            "id": 2,
+            "type": "circle",
+            "a": 1,
+            "r": 8
+          },
+          {
+            "id": 3,
+            "type": "circle",
+            "a": 1,
+            "r": 4
+          }
+        ]
+      },
+      "id": 1,
+      "kind": "sketch",
+      "name": "环形截面 1"
+    },
+    {
+      "p": {
+        "plane": 1,
+        "offset": 28
+      },
+      "sketch": {
+        "next": 4,
+        "points": {
+          "1": [
+            0,
+            0
+          ]
+        },
+        "rules": [],
+        "curves": [
+          {
+            "id": 2,
+            "type": "circle",
+            "a": 1,
+            "r": 10
+          },
+          {
+            "id": 3,
+            "type": "circle",
+            "a": 1,
+            "r": 5
+          }
+        ]
+      },
+      "id": 2,
+      "kind": "sketch",
+      "name": "环形截面 2"
+    },
+    {
+      "guidedLoft": {
+        "sections": [
+          1,
+          2
+        ],
+        "guide": [
+          [
+            8,
+            0,
+            0
+          ],
+          [
+            8,
+            0,
+            4
+          ],
+          [
+            9,
+            0,
+            15
+          ],
+          [
+            10,
+            0,
+            23
+          ],
+          [
+            10,
+            0,
+            28
+          ]
+        ],
+        "secondGuide": [
+          [
+            -8,
+            0,
+            0
+          ],
+          [
+            -8,
+            0,
+            4
+          ],
+          [
+            -9.5,
+            0,
+            15
+          ],
+          [
+            -10,
+            0,
+            23
+          ],
+          [
+            -10,
+            0,
+            28
+          ]
+        ],
+        "start": 1,
+        "end": 2
+      },
+      "id": 3,
+      "kind": "guidedLoft",
+      "name": "双引导空心放样",
+      "p": {}
+    },
+    {
+      "newBody": true,
+      "spaceSweep": {
+        "path": [
+          [
+            42,
+            0,
+            0
+          ],
+          [
+            42,
+            4,
+            22
+          ],
+          [
+            49,
+            17,
+            45
+          ]
+        ],
+        "curve": "spline",
+        "wall": 1.25
+      },
+      "p": {
+        "diameter": 12,
+        "bend": 16,
+        "scale": 1.15
+      },
+      "id": 4,
+      "kind": "spaceSweep",
+      "name": "样条空心扫描"
+    }
+  ]
+}

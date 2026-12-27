@@ -78,7 +78,7 @@ export function DraftFields({ draft, edit, faces, report, section, onSection, on
           )}
           {faces.map((s) => (
             <option value={s.key} key={s.key}>
-              {faceName(s.plane, s.face.sign)}
+              {ui(faceName(s.plane, s.face.sign))}
             </option>
           ))}
         </select>

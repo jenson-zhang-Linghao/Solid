@@ -66,20 +66,20 @@ function FinishRepair({ feature, reference, reason, finishOptions, onApply, onCa
       <div className="pr-title">
         <Link2 size={19} />
         <strong>{ui('修复圆角或倒角引用')}</strong>
-        <span>{feature.name}</span>
+        <span>{ui(feature.name)}</span>
       </div>
       <div className="pr-refs pr-row">
         <p>{reason}</p>
         {edges.map((ref, i) => (
           <label key={edgeKey(ref)}>
-            {ui('目标边 ')}{i + 1} · {label(ref)}
+            {ui('目标边 ')}{i + 1} · {ui(label(ref))}
             <select aria-label={ui('重选目标边 ' + (i + 1))} value={chosen[i] ? choices[i] : ''}
               onChange={(e) => {
                 update(choices.map((key, j) => i === j ? e.target.value : key))
                 fail('')
               }}>
               {!chosen[i] && <option value="" disabled>{ui('已失联 · 请选择替代边')}</option>}
-              {[...options].map(([key, edge]) => <option key={key} value={key}>{label(edge)}</option>)}
+              {[...options].map(([key, edge]) => <option key={key} value={key}>{ui(label(edge))}</option>)}
             </select>
           </label>
         ))}
@@ -131,7 +131,7 @@ function SupportRepair({ feature, supportOptions, onApply, onCancel, reason }: P
       <div className="pr-title">
         <Link2 size={19} />
         <strong>{ui('修复草图支撑面')}</strong>
-        <span>{feature.name}</span>
+        <span>{ui(feature.name)}</span>
       </div>
       <div className="pr-refs pr-row">
         <p>{reason}</p>
@@ -277,7 +277,7 @@ function EdgeRepair({ feature, reference, basis, initialId, onApply, onCancel, r
       <div className="pr-title">
         <Link2 size={19} />
         <strong>{ui(title)}</strong>
-        <span>{feature.name}</span>
+        <span>{ui(feature.name)}</span>
         <button aria-label={ui('关闭')} onClick={onCancel}>
           <X size={18} />
         </button>
@@ -335,7 +335,7 @@ function EdgeRepair({ feature, reference, basis, initialId, onApply, onCancel, r
                 const e = options.get(k)!
                 return (
                   <button key={k} onClick={() => choose(active, e.source)}>
-                    {label(e.source)}
+                    {ui(label(e.source))}
                   </button>
                 )
               })}
@@ -416,7 +416,7 @@ function EdgeRepair({ feature, reference, basis, initialId, onApply, onCancel, r
                           : '关联中')}
                   </small>
                 </button>
-                <div title={label(c.sourceEdge!)}>{ui('原边　')}{label(c.sourceEdge!)}</div>
+                <div title={ui(label(c.sourceEdge!))}>{ui('原边　')}{ui(label(c.sourceEdge!))}</div>
                 <select
                   aria-label={ui(name + ' 的投影源边')}
                   value={ref ? edgeKey(ref) : 'detach'}
@@ -437,7 +437,7 @@ function EdgeRepair({ feature, reference, basis, initialId, onApply, onCancel, r
                     ([k, e]) =>
                       e.type === c.type && (
                         <option key={k} value={k}>
-                          {label(e.source)} · #{e.source.owner}
+                          {ui(label(e.source))} · #{e.source.owner}
                         </option>
                       ),
                   )}

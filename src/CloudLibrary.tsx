@@ -520,7 +520,7 @@ export function CloudLibrary({ document, target, dirty, canSwitch, open, saved, 
                   disabled={busy}
                   onClick={() => loadProject(p.id)}
                 >
-                  <strong>{p.name}</strong>
+                  <strong>{ui(p.name)}</strong>
                   <small>
                     {p.owner} · {roleText[p.role]}
                     {ui(p.documentKind === 'assembly' ? ' · 装配' : '')}
@@ -634,13 +634,13 @@ export function CloudLibrary({ document, target, dirty, canSwitch, open, saved, 
                                 disabled={busy}
                                 onClick={() => choose({ ...choices, [issue.id]: 'local' })}
                               >
-                                {ui('保留工作副本 · ')}{previewValue(issue.local)}
+                                {ui('保留工作副本 · ')}{ui(previewValue(issue.local))}
                               </button>
                               <button
                                 disabled={busy}
                                 onClick={() => choose({ ...choices, [issue.id]: 'remote' })}
                               >
-                                {ui('保留最新 · ')}{previewValue(issue.remote)}
+                                {ui('保留最新 · ')}{ui(previewValue(issue.remote))}
                               </button>
                             </fieldset>
                           ))}
@@ -669,7 +669,7 @@ export function CloudLibrary({ document, target, dirty, canSwitch, open, saved, 
                           {comparison.items.length ? (
                             <ul>
                               {comparison.items.map((item, i) => (
-                                <li key={i}>{item}</li>
+                                <li key={i}>{ui(item)}</li>
                               ))}
                             </ul>
                           ) : (

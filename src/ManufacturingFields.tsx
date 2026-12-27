@@ -206,7 +206,7 @@ export function ManufacturingFields({
                   })
                 }
               />
-              {f.name}
+              {ui(f.name)}
             </label>
           ))}
         </div>

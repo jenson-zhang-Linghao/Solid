@@ -324,7 +324,7 @@ export function LiveParameters({
               {!operation && <option value="">{ui('没有可编辑的数值参数')}</option>}
               {options.map((op) => (
                 <option key={name(op)} value={name(op)}>
-                  {op.kind === 'variable' ? op.name : (labels[op.key] ?? op.key)}
+                  {ui(op.kind === 'variable' ? op.name : (labels[op.key] ?? op.key))}
                 </option>
               ))}
             </select>
@@ -350,7 +350,7 @@ export function LiveParameters({
         <ol aria-label={ui('待提交操作')}>
           {queue.items.map((item) => (
             <li key={item.requestId}>
-              {name(item.operation)} · {item.before} → {item.operation.value}
+              {ui(name(item.operation))} · {item.before} → {item.operation.value}
             </li>
           ))}
         </ol>

@@ -117,7 +117,7 @@ export function SweepFields({
             .filter((f) => f.sketch)
             .map((f) => (
               <option key={f.id} value={f.id} disabled={disabled.has(f.id)}>
-                {f.name}
+                {ui(f.name)}
               </option>
             ))}
         </select>

@@ -60,7 +60,7 @@ export function FinishFields({ part, draft, edit }: Props) {
                   })
                 }
               />
-              <span>{edgeName(ref)}</span>
+              <span>{ui(edgeName(ref))}</span>
               <small>
                 {ui(targets.has(id) ? part.features.find((f) => f.id === ref.owner)?.name : '已失效')}
               </small>
@@ -133,7 +133,7 @@ export function DrillFields({
         >
           {faces.map((v) => (
             <option key={v.key} value={v.key}>
-              {v.name}
+              {ui(v.name)}
             </option>
           ))}
         </select>

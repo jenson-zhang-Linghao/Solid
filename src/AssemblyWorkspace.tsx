@@ -1409,7 +1409,7 @@ export function AssemblyWorkspace({
                           <option value="">{ui('本机零件版本')}</option>
                           {versions.map((v) => (
                             <option key={v.id} value={v.id}>
-                              {v.name} · {v.label}
+                              {ui(v.name)} · {v.label}
                             </option>
                           ))}
                         </select>

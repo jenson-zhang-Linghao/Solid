@@ -2181,7 +2181,7 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
         {chosen && (parents.length > 0 || children.length > 0 || graph.blocked.has(chosen.id)) && (
           <div ref={linksPanel} className="links">
             <strong>{ui('特征关联')}</strong>
-            {graph.blocked.has(chosen.id) && <p>{graph.blocked.get(chosen.id)}</p>}
+            {graph.blocked.has(chosen.id) && <p>{ui(graph.blocked.get(chosen.id))}</p>}
             {parents.length > 0 && (
               <div>
                 {ui('依赖于')}
@@ -2410,7 +2410,7 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
                   .filter((f) => f.sketch)
                   .map((f) => (
                     <option key={f.id} value={f.id} disabled={graph.disabled.has(f.id)}>
-                      {f.name}
+                      {ui(f.name)}
                     </option>
                   ))}
               </select>
@@ -2601,12 +2601,12 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
                   >
                     {planes.map((s, i) => (
                       <option key={i} value={i}>
-                        {s}
+                        {ui(s)}
                       </option>
                     ))}
                     {supports.map((f) => (
                       <option key={f.id} value={'ref' + f.id} disabled={graph.disabled.has(f.id)}>
-                        {f.name}
+                        {ui(f.name)}
                       </option>
                     ))}
                   </select>
@@ -2633,7 +2633,7 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
                   <select value={v} onChange={(e) => change(+e.target.value)}>
                     {options.map((s, i) => (
                       <option key={i} value={i}>
-                        {s}
+                        {ui(s)}
                       </option>
                     ))}
                   </select>
@@ -3540,7 +3540,7 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
             {chosen && !draft && !picks.length && (
               <div className="context floating">
                 <Icon k={chosen.kind} size={19} />
-                {chosen.name}
+                {ui(chosen.name)}
                 <i />
                 {chosen.kind === 'plane' && visiblePlane && (
                   <>
@@ -4035,7 +4035,7 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
                     {modal === 'delete' && children.length > 0 && (
                       <div className="cascade">
                         <strong>{ui('将一并删除以下关联特征（')}{children.length}）</strong>
-                        <p>{children.map((f) => f.name).join('、')}</p>
+                        <p>{ui(children.map((f) => f.name).join('、'))}</p>
                       </div>
                     )}
                     <div className="actions">

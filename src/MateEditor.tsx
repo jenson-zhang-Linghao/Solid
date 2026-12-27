@@ -176,7 +176,7 @@ export function MateEditor({
               >
                 {items.map((item) => (
                   <option key={item.id} value={item.id}>
-                    {tree.path(item).join(' / ')}
+                    {tree.path(item).map(ui).join(' / ')}
                     {ui(tree.hidden(item) ? '（隐藏）' : '')}
                   </option>
                 ))}
@@ -216,7 +216,7 @@ export function MateEditor({
         )
       })}
       {picking && (
-        <p role="status">{ui('在视口点选实例上的面，或在结构树选择实例，为引用 ')}{sideName(picking)}{ui(' 取值。')}</p>
+        <p role="status">{ui('在视口点选实例上的面，或在结构树选择实例，为引用 ')}{ui(sideName(picking))}{ui(' 取值。')}</p>
       )}
       {!picking && notice && <p role="status">{ui(notice)}</p>}
       <label className="assembly-check">

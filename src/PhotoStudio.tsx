@@ -450,9 +450,9 @@ export function PhotoStudio({
               </div>
               <div className="photo-swatches">
                 {finishes.map((f) => (
-                  <button key={f.name} aria-pressed={f.name === photo.name} onClick={() => update(f)}>
+                  <button key={ui(f.name)} aria-pressed={f.name === photo.name} onClick={() => update(f)}>
                     <i style={{ backgroundColor: f.color }} />
-                    {f.name}
+                    {ui(f.name)}
                   </button>
                 ))}
               </div>

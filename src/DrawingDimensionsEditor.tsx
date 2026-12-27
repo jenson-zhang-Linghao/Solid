@@ -108,7 +108,7 @@ export function DrawingDimensionsEditor({
           <option value="">{ui(choices.length ? '选择关联边' : '当前视图没有适用引用')}</option>
           {choices.map((item) => (
             <option key={refOption(item.ref)} value={refOption(item.ref)}>
-              {item.label}
+              {ui(item.label)}
             </option>
           ))}
         </select>
@@ -125,13 +125,13 @@ export function DrawingDimensionsEditor({
             <option value="">{ui(kind === 'linear' ? '沿用 A 边，测两端间距' : '选择第二条直边')}</option>
             {choices.map((item) => (
               <option key={refOption(item.ref)} value={refOption(item.ref)}>
-                {item.label}
+                {ui(item.label)}
               </option>
             ))}
           </select>
         </label>
       )}
-      {draftIssue && <small role="status">{draftIssue}</small>}
+      {draftIssue && <small role="status">{ui(draftIssue)}</small>}
       <button
         type="button"
         disabled={!draft || !!draftIssue || annotations.length >= 32}
@@ -192,7 +192,7 @@ export function DrawingDimensionsEditor({
                 )}
                 {items.map((item) => (
                   <option key={refOption(item.ref)} value={refOption(item.ref)}>
-                    {item.label}
+                    {ui(item.label)}
                   </option>
                 ))}
               </select>

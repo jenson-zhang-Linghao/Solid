@@ -599,7 +599,7 @@ function RadialFields({
             <option value="">{ui('手动半径')}</option>
             {posts.map((p) => (
               <option key={p.id} value={p.id}>
-                {ui('连接 · ')}{p.name}
+                {ui('连接 · ')}{ui(p.name)}
               </option>
             ))}
           </select>

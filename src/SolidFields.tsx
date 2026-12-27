@@ -78,7 +78,7 @@ export function ExtrusionFields({
             )}
             {faces.map((f) => (
               <option key={f.key} value={f.key}>
-                {f.name}
+                {ui(f.name)}
               </option>
             ))}
           </select>
@@ -94,7 +94,7 @@ export function ExtrusionFields({
           >
             {planes.map((p) => (
               <option key={p.id} value={p.id}>
-                {p.name}
+                {ui(p.name)}
               </option>
             ))}
           </select>
@@ -152,7 +152,7 @@ export function PatternFields({
             </option>
             {sources.map((f) => (
               <option key={f.id} value={f.id} disabled={disabled.has(f.id)}>
-                {f.name}
+                {ui(f.name)}
               </option>
             ))}
           </select>
@@ -177,7 +177,7 @@ export function PatternFields({
                     })
                   }
                 />
-                {f.name}
+                {ui(f.name)}
               </label>
             ))}
           </div>
@@ -191,7 +191,7 @@ export function PatternFields({
                 <option value="">{ui('使用坐标方向与偏移')}</option>
                 {planes.map((f) => (
                   <option key={f.id} value={f.id} disabled={disabled.has(f.id)}>
-                    {f.name}
+                    {ui(f.name)}
                   </option>
                 ))}
               </select>
@@ -214,7 +214,7 @@ export function PatternFields({
                     value={g.sketch + '/' + g.line}
                     disabled={disabled.has(g.sketch)}
                   >
-                    {g.name}
+                    {ui(g.name)}
                   </option>
                 ))}
               </select>

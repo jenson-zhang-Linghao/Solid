@@ -40,7 +40,7 @@ export function Library({
     }
   }, [])
   const visible = items.filter((v) =>
-    (v.name + ' ' + v.label).toLowerCase().includes(query.trim().toLowerCase()),
+    [v.name, ui(v.name)].some((name) => (name + ' ' + v.label).toLowerCase().includes(query.trim().toLowerCase())),
   )
   return (
     <div className="library">
@@ -56,7 +56,7 @@ export function Library({
             })
         }}
       >
-        <strong title={part.name}>{part.name}</strong>
+        <strong title={ui(part.name)}>{ui(part.name)}</strong>
         <input
           className="text"
           placeholder={ui('版本说明（可选）')}
@@ -102,7 +102,7 @@ export function Library({
           <div className="version" key={v.id}>
             <FileBox size={21} />
             <div>
-              <strong title={v.name}>{v.name}</strong>
+              <strong title={ui(v.name)}>{ui(v.name)}</strong>
               {v.label && <span title={v.label}>{v.label}</span>}
               <small>
                 {new Date(v.time).toLocaleString('zh-CN', { hour12: false })} · {v.count}{ui(' 个特征 ·')}{' '}

@@ -14,6 +14,27 @@ const site = new URL(remote ?? server.resolvedUrls.local[0])
 site.searchParams.set('lang', 'en')
 if (screenshots) await mkdir(screenshots, { recursive: true })
 
+async function assertEnglish(root, section) {
+  await root.waitFor()
+  const untranslated = await root.evaluate((element) => {
+    const han = /\p{Script=Han}/u
+    const matches = new Set()
+    const inspect = (value) => {
+      const text = value?.trim()
+      if (text && han.test(text) && text !== '简体中文') matches.add(text)
+    }
+    for (const line of element.innerText.split('\n')) inspect(line)
+    for (const label of element.querySelectorAll('[aria-label], [title], [placeholder], option, optgroup, svg text')) {
+      const owner = label.closest('select') ?? label
+      if (!owner.getClientRects().length || getComputedStyle(owner).visibility === 'hidden') continue
+      for (const prop of ['aria-label', 'title', 'placeholder', 'label']) inspect(label.getAttribute(prop))
+      if (label.matches('option, svg text')) inspect(label.textContent)
+    }
+    return [...matches]
+  })
+  assert.deepEqual(untranslated, [], `Untranslated visible text in ${section}`)
+}
+
 let browser
 try {
   browser = await chromium.launch({ channel: 'chrome' })
@@ -29,6 +50,14 @@ try {
       const click = (name, root = page) => root.getByRole('button', { name, exact: true }).first().click()
       const ready = () => page.locator('footer').filter({ hasText: 'Ready' }).waitFor()
       const language = (name) => page.getByRole('combobox', { name, exact: true })
+      const workspace = page.locator('body')
+      const dialog = () => page.getByRole('dialog').filter({ visible: true }).last()
+      const openExample = async (name) => {
+        await click('File')
+        await click(name)
+        await click('OK')
+        await ready()
+      }
       const shot = async (name) => {
         if (!screenshots || backend !== 'WebGPU') return
         await page.mouse.move(1430, 950)
@@ -48,15 +77,60 @@ try {
       await page.goto(site.href)
       await page.locator('footer .backend').getByText(backend, { exact: true }).waitFor()
       await ready()
+      await assertEnglish(workspace, 'starter model')
       await page.getByPlaceholder('Search commands').fill('hole wizard')
       await page.getByRole('button', { name: 'Hole wizard', exact: true }).first().waitFor()
       await page.keyboard.press('Escape')
       await click('File')
-      await click('Recessed-hole enclosure example')
+      await assertEnglish(workspace, 'File menu')
+      await click('New part')
       await click('OK')
+      await ready()
+      await page.locator('.blank button').click()
+      const sketch = page.locator('.sk-editor')
+      await sketch.getByRole('option', { name: 'Top plane', exact: true }).waitFor({ state: 'attached' })
+      await assertEnglish(sketch, 'sketch workspace')
+      await page.goto(site.href)
+      await ready()
+
+      await openExample('Surfaces, sheet metal and weldments example')
+      await page.locator('.tree').getByText('Return flange', { exact: true }).waitFor()
+      await assertEnglish(workspace, 'manufacturing example')
+      await click('Export')
+      await click('Flat pattern DXF')
+      await dialog().getByText(/Return flange ·/).waitFor()
+      await assertEnglish(dialog(), 'flat pattern')
+      await page.goto(site.href)
+      await ready()
+
+      await openExample('Recessed-hole enclosure example')
+      await click('View')
+      await click('Render studio')
+      await dialog().getByText('Silver aluminum', { exact: true }).waitFor()
+      await assertEnglish(dialog(), 'render studio')
+      await click('Material nodes', dialog())
+      await assertEnglish(dialog(), 'render material nodes')
+      await page.goto(site.href)
+      await ready()
+      await click('View')
+      await click('Mesh workspace')
+      await click('Modifiers', dialog())
+      await click('Add mirror', dialog())
+      await dialog().getByLabel('Mirror axis 1', { exact: true }).waitFor()
+      await assertEnglish(dialog(), 'mesh modifiers')
+      await click('Geometry nodes', dialog())
+      await click('Add node', dialog())
+      await dialog().getByRole('option', { name: 'Linear repeat', exact: true }).waitFor({ state: 'attached' })
+      await assertEnglish(dialog(), 'mesh geometry nodes')
+      await page.goto(site.href)
+      await ready()
+
       await page.locator('.tree').getByText('Four corner counterbore bosses', { exact: true }).dblclick()
       const editor = page.locator('.editor')
       const diameter = () => editor.getByRole('spinbutton', { name: 'Recess diameter', exact: true })
+      await diameter().fill('1')
+      await editor.locator('.error').getByText(/The counterbore diameter must be greater than the hole diameter and smaller than the boss outside diameter/).waitFor()
+      await assertEnglish(workspace, 'invalid hole dimensions')
       await diameter().fill('11.2')
       await language('Interface language').selectOption('zh-CN')
       assert.equal(await editor.getByRole('spinbutton', { name: '沉孔直径', exact: true }).inputValue(), '11.2')
@@ -86,6 +160,7 @@ try {
       await click('STEP solid')
       const step = page.locator('.step-dialog')
       await step.getByText('STEP round-trip verification passed', { exact: true }).waitFor({ timeout: 90000 })
+      await assertEnglish(step, 'STEP verification')
       assert.match(await download('Download STEP', step), /MANIFOLD_SOLID_BREP/)
       await click('Close', step)
 
@@ -98,17 +173,25 @@ try {
       await app.getByText('Saved locally', { exact: true }).waitFor()
       await app.getByRole('button', { name: 'Select instance Bushing', exact: true }).waitFor()
       assert.equal(await app.getByLabel('Assembly name', { exact: true }).inputValue(), 'Fixture, bushing and guide shaft')
+      const frontView = app.getByRole('option', { name: 'Front', exact: true })
+      assert.equal(await frontView.getAttribute('value'), '前视')
+      await assertEnglish(app, 'assembly workspace')
       await shot('assembly-workspace-en')
+      await click('Add mate', app)
+      await dialog().getByRole('button', { name: 'Pick A in viewport', exact: true }).waitFor()
+      await assertEnglish(dialog(), 'mate references')
+      await click('Cancel', dialog())
       await click('Assembly drawings', app)
       const drawing = app.getByRole('dialog', { name: 'Assembly drawings' })
       await click('Add sheet', drawing)
       await drawing.getByRole('img', { name: 'Drawing preview' }).getByText('Front view', { exact: true }).waitFor()
+      await assertEnglish(drawing, 'assembly drawing')
       await shot('engineering-drawing-en')
       const pdf = await download('Export all sheets as PDF', drawing)
       assert.match(pdf, /^%PDF-/)
       assert(pdf.includes(Buffer.from('Front view').toString('hex')), 'The exported PDF uses English view labels')
       assert.deepEqual(errors, [])
-      console.log(`${backend}: English command search, live language switch, saved preference, STEP and PDF passed`)
+      console.log(`${backend}: English UI, dimension errors, preferences, STEP and PDF passed`)
     } catch (error) {
       const page = context.pages().at(-1)
       if (page) console.error((await page.locator('body').innerText()).slice(-2800))

@@ -8,7 +8,7 @@ Solid is a browser-based parametric CAD workbench for mechanical parts, assembli
 
 ## Try it in your browser
 
-Open the [live demo](https://jenson-zhang-linghao.github.io/Solid/?lang=en) in desktop Chrome. Use the language selector in the top bar to switch between **English** and **简体中文** while you work. The browser remembers your choice.
+Open the [live demo](https://jenson-zhang-linghao.github.io/Solid/?lang=en) in desktop Chrome. Use the language selector in the top bar to switch between **English** and **简体中文** while you work. The browser remembers your choice. The English interface includes built-in example names, feature and reference labels, material presets, and validation messages.
 
 1. **Edit a part.** Open **File → Recessed-hole enclosure example**. Double-click **Four corner counterbore bosses** in the design tree and change a hole dimension. Use **Export** to download the editable project JSON or generate STEP.
 2. **Assemble parts.** Open the [assembly workspace](https://jenson-zhang-linghao.github.io/Solid/?lang=en#assembly) and select **Fixture and bushing example**. Try **Interference check** or open the **Bill of materials**.
@@ -36,7 +36,7 @@ npm ci
 npm run dev
 ```
 
-Open the localhost URL printed by Vite. Run `npm test` for the unit suite, `npm run build` for the production build, and `npm start` to serve that build. Follow the [deployment and recovery guide](./docs/v0.94.md) to configure HTTPS and persistent storage.
+Open the localhost URL printed by Vite. Run `npm test` for the unit suite, `npm run build` for the production build, and `npm start` to serve that build. With desktop Chrome installed, run `npm run test:language` after the build to check the English interface with WebGPU and WebGL 2. Follow the [deployment and recovery guide](./docs/v0.94.md) to configure HTTPS and persistent storage.
 
 ## Release status
 

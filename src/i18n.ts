@@ -1,10 +1,12 @@
 import { useSyncExternalStore } from 'react'
 import english from './locales/en.json'
+import cadEnglish from './locales/en-cad.json'
+import exampleEnglish from './locales/en-examples.json'
 
 export type Language = 'zh-CN' | 'en'
 const preferenceKey = 'solid.language'
 const listeners = new Set<() => void>()
-const catalog: Readonly<Record<string, string>> = english
+const catalog: Readonly<Record<string, string>> = { ...english, ...cadEnglish, ...exampleEnglish }
 
 function validLanguage(value: string | null): Language | undefined {
   if (value === 'en') return 'en'
@@ -50,26 +52,53 @@ export function setLanguage(next: Language) {
 
 const escapePattern = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const normalize = (value: string) => value.trim().replace(/[\t\r\n ]{2,}/g, ' ')
+const hasHan = /\p{Script=Han}/u
 const patterns = Object.entries(catalog).flatMap(([source, translation]) => {
   const slots = [...source.matchAll(/\{(\d+)\}/g)].map((match) => match[1])
-  if (!slots.length) return []
-  const parts = source.split(/\{\d+\}/).map(escapePattern)
-  return [{ pattern: new RegExp('^' + parts.join('([\\s\\S]+?)') + '$'), translation, slots }]
-})
+  if (!slots.length || !hasHan.test(source)) return []
+  const parts = source.split(/\{\d+\}/)
+  return [{
+    pattern: new RegExp('^' + parts.map(escapePattern).join('([\\s\\S]*?)') + '$'),
+    translation,
+    slots,
+    specificity: parts.join('').length,
+  }]
+}).sort((a, b) => b.specificity - a.specificity)
 
-export function ui<T>(value: T): T {
-  if (language !== 'en' || typeof value !== 'string' || !/\p{Script=Han}/u.test(value)) return value
-  const key = normalize(value)
-  let translated = Object.hasOwn(catalog, key) ? catalog[key] : undefined
-  if (translated === undefined) {
-    for (const { pattern, translation, slots } of patterns) {
-      const match = key.match(pattern)
-      if (!match) continue
-      translated = translation.replace(/\{(\d+)\}/g, (_, slot) => match[slots.indexOf(slot) + 1] ?? '')
-      break
+const separators = /([ \t]+[·↔/][ \t]+|\n|、)/
+
+function translate(key: string): string {
+  if (!hasHan.test(key)) return key
+  if (Object.hasOwn(catalog, key)) return catalog[key]
+
+  for (const { pattern, translation, slots } of patterns) {
+    const match = key.match(pattern)
+    if (!match) continue
+    return translation.replace(/\{(\d+)\}/g, (placeholder, slot) => {
+      const value = match[slots.indexOf(slot) + 1]
+      return value === undefined ? placeholder : translate(value.trim())
+    })
+  }
+
+  const tagged = key.match(/^(.+?)\s*(\d+[A-Za-z]?|[A-Z](?:\s*\([^)]+\))?)$/u)
+  if (tagged && Object.hasOwn(catalog, tagged[1])) return `${catalog[tagged[1]]} ${tagged[2]}`
+
+  // Translate recognized pieces of a composite label.
+  const segments = key.split(separators)
+  if (segments.length > 1) {
+    const translated = segments.map((segment, index) => index % 2 ? segment : translate(segment.trim()))
+    if (translated.some((segment, index) => index % 2 === 0 && segment !== segments[index].trim())) {
+      return translated.map((segment, index) => index % 2 && segment === '、' ? ', ' : segment).join('')
     }
   }
-  return (translated === undefined ? value : value.replace(value.trim(), () => translated ?? key)) as T
+  return key
+}
+
+export function ui<T>(value: T): T {
+  if (language !== 'en' || typeof value !== 'string' || !hasHan.test(value)) return value
+  const key = normalize(value)
+  const translated = translate(key)
+  return (translated === key ? value : value.replace(value.trim(), () => translated)) as T
 }
 
 export function formatMessage(source: string, ...values: (string | number)[]) {

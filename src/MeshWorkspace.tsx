@@ -199,7 +199,7 @@ function MeshEditor({
     >
       <MeshPreview
         name={name}
-        layer={layer}
+        layer={ui(layer)}
         mesh={display}
         poses={poses}
         editing={tab === 'edit'}
@@ -341,7 +341,7 @@ function MeshEditor({
                 {copy.modifiers.map((mod, i) => {
                   const title = mod.kind === 'subdivide' ? '细分' : '镜像'
                   return (
-                    <li className="mesh-node" key={mod.id} aria-label={title + ' ' + mod.id}>
+                    <li className="mesh-node" key={mod.id} aria-label={ui(title + ' ' + mod.id)}>
                       <header>
                         <label className="mesh-check">
                           <input
@@ -570,7 +570,7 @@ function MeshPreview({
     <div className="mesh-preview">
       <div className="mesh-preview-toolbar">
         <strong title={ui(name)}>{ui(name)}</strong>
-        <span>{layer}</span>
+        <span>{ui(layer)}</span>
         <span className="grow" />
         <output>{zoom}%</output>
         <button title={ui('适应网格')} aria-label={ui('适应网格')} onClick={() => preview.current?.fit()}>

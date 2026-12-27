@@ -261,7 +261,7 @@ export function StepViewer({
   return (
     <>
       <div className="step-name">
-        {inspect ? part.name : (file?.name ?? part.name + '.step')}
+        {inspect ? ui(part.name) : (file?.name ?? ui(part.name) + '.step')}
         <span>
           {ui('OpenCascade · 本地处理')}
           {ui(!file && part.features.some((f) => !f.off && ['spaceSweep', 'guidedLoft', 'pathRib'].includes(f.kind))
@@ -313,7 +313,7 @@ export function StepViewer({
               <summary>{ui('导入实体切除校验（')}{result.machining.length}）</summary>
               <ul aria-label={ui('精确切除量')}>
                 {result.machining.map(({ feature, body, removed }, i) => (
-                  <li key={i}>{feature} · {body} · {fmt(removed)} mm³</li>
+                  <li key={i}>{ui(feature)} · {ui(body)} · {fmt(removed)} mm³</li>
                 ))}
               </ul>
             </details>

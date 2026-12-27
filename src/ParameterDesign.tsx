@@ -182,7 +182,7 @@ export function ParameterDesign({ part, commit }: { part: Part; commit: (next: P
                     .filter((f) => Object.keys(f.p).some(bindable))
                     .map((f) => (
                       <option key={f.id} value={f.id}>
-                        {f.name}
+                        {ui(f.name)}
                       </option>
                     ))}
                 </select>
@@ -195,7 +195,7 @@ export function ParameterDesign({ part, commit }: { part: Part; commit: (next: P
                     .filter(bindable)
                     .map((key) => (
                       <option key={key} value={key}>
-                        {labels[key] ?? key}
+                        {ui(labels[key] ?? key)}
                       </option>
                     ))}
                 </select>
@@ -256,7 +256,7 @@ export function ParameterDesign({ part, commit }: { part: Part; commit: (next: P
             >
               {part.features.map((f) => (
                 <option value={f.id} key={f.id}>
-                  {f.name}
+                  {ui(f.name)}
                 </option>
               ))}
             </select>
@@ -268,7 +268,7 @@ export function ParameterDesign({ part, commit }: { part: Part; commit: (next: P
                   <tr>
                     <th>{ui('配置')}</th>
                     {keys.map((key) => (
-                      <th key={key}>{labels[key] ?? key}</th>
+                      <th key={key}>{ui(labels[key] ?? key)}</th>
                     ))}
                     <th>{ui('压缩')}</th>
                   </tr>

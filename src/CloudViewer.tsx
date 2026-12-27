@@ -88,7 +88,7 @@ export function CloudViewer({ snapshot, exit }: { snapshot: CloudPartSnapshot; e
             <ol>
               {document.part.features.map((f) => (
                 <li key={f.id}>
-                  {f.name}
+                  {ui(f.name)}
                   {ui(f.off && ' · 已压缩')}
                 </li>
               ))}

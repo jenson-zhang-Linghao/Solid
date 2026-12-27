@@ -707,10 +707,10 @@ export function SketchEditor({
           <Redo2 />
         </button>
         <div className="doc">
-          <span>{partName}</span>
+          <span>{ui(partName)}</span>
           <ChevronRight size={15} />
           <PenLine size={16} color="#226bf6" />
-          <b>{feature.name}</b>
+          <b>{ui(feature.name)}</b>
         </div>
         <div className="grow" />
         <button className="sk-cancel" onClick={onClose}>
@@ -856,19 +856,19 @@ export function SketchEditor({
                   <optgroup label={ui('实体支撑面')}>
                     {faces.map((f) => (
                       <option key={f.key} value={f.key}>
-                        {f.name}
+                        {ui(f.name)}
                       </option>
                     ))}
                   </optgroup>
                 )}
                 {planes.map((p, i) => (
                   <option value={i} key={i}>
-                    {p}
+                    {ui(p)}
                   </option>
                 ))}
                 {supports.map((p) => (
                   <option key={p.id} value={'ref' + p.id}>
-                    {p.name}
+                    {ui(p.name)}
                   </option>
                 ))}
               </select>
@@ -896,7 +896,7 @@ export function SketchEditor({
             </label>
             {parentPlane && (
               <div className="face-binding">
-                {ui(parentPlane.name)} · {planes[plane]}
+                {ui(parentPlane.name)} · {ui(planes[plane])}
                 <br />
                 {parentPlane.p.tilt !== undefined && (
                   <>
@@ -961,7 +961,7 @@ export function SketchEditor({
                       </option>
                       {holeSources.map((edge) => (
                         <option key={edgeKey(edge.source)} value={edgeKey(edge.source)}>
-                          {reference?.names?.get(edge.source.owner)} · {edgeName(edge.source)}
+                          {ui(reference?.names?.get(edge.source.owner))} · {ui(edgeName(edge.source))}
                           {edge.type === 'circle' && ' · Ø' + fmt(2 * edge.r)}
                         </option>
                       ))}
@@ -1512,7 +1512,7 @@ export function SketchEditor({
               <g pointerEvents="none" transform={'translate(' + xy(cursor) + ')'}>
                 <rect x="-5" y="-5" width="10" height="10" stroke="#0aa375" strokeWidth="2" fill="white" />
                 <text x="10" y="-10" fill="#05805e">
-                  {snapLabel}
+                  {ui(snapLabel)}
                 </text>
               </g>
             )}
@@ -1529,7 +1529,7 @@ export function SketchEditor({
           </div>
           <div className="sk-plane">
             <Axis3d size={17} />
-            {support?.name ?? parentPlane?.name ?? planes[plane]}
+            {ui(support?.name ?? parentPlane?.name ?? planes[plane])}
           </div>
           <div className="dock floating">
             <button title={ui('适应草图')} onClick={fit}>

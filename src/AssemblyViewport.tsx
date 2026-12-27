@@ -168,7 +168,7 @@ export function AssemblyViewport({
             {ui('视角')}
           </option>
           {['前视', '后视', '左视', '右视', '上视', '下视'].map((v) => (
-            <option key={v}>{v}</option>
+            <option key={v} value={v}>{ui(v)}</option>
           ))}
         </select>
       </div>

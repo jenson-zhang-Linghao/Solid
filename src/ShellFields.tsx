@@ -180,14 +180,14 @@ export function ShellFields({ draft, edit, features, faces, report, section, onS
             </option>
           )}
           {openings.map((f) => (
-            <option value={f.key} key={f.key} title={f.name}>
+            <option value={f.key} key={f.key} title={ui(f.name)}>
               {ui(draft.through ? ['前后贯通', '上下贯通', '左右贯通'][f.plane] : faceName(f.plane, f.face.sign))}
             </option>
           ))}
         </select>
       </label>
       <label>
-        {wallLabel}
+        {ui(wallLabel)}
         {input('wall', wall)}
       </label>
       {!draft.through && (
@@ -215,7 +215,7 @@ export function ShellFields({ draft, edit, features, faces, report, section, onS
         <details className="shell-affected">
           <summary>{ui('内底面移除，联动停用 ')}{affected.length}{ui(' 项')}</summary>
           {affected.map((f) => (
-            <div key={f.id}>{f.name}</div>
+            <div key={f.id}>{ui(f.name)}</div>
           ))}
           <div>{ui('切回原开口可恢复，手动压缩状态不变。')}</div>
         </details>

@@ -46,17 +46,42 @@
   font-size: 12px;
   color: #405778;
 }
-.native-start input {
-  width: 100%;
+.native-picker {
+  display: grid;
+  gap: 5px;
   min-width: 0;
-  padding: 6px;
-  background: #fff;
+}
+.native-picker-control {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 5px 9px;
+  font-size: 12px;
+  color: #245295;
   border: 1px solid #d8e5f5;
   border-radius: 5px;
+  background: #fff;
+}
+.native-picker-control:focus-within {
+  outline: 2px solid #2463d2;
+  outline-offset: 2px;
+}
+.native-picker-control:has(input:disabled) {
+  opacity: 0.6;
+}
+.native-picker-control input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.native-picker-control input:disabled {
+  cursor: default;
 }
 .native-filename {
-  display: block;
-  margin: -5px 0 12px;
   color: #526a87;
   overflow-wrap: anywhere;
 }

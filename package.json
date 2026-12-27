@@ -93,7 +93,8 @@
     "package:production": "node tools/package-release.mjs",
     "cloud:db": "node server/cloud-db.mjs",
     "test:deployment": "node --test tests/deployment.mjs",
-    "bench:capacity": "node tests/capacity-browser.mjs"
+    "bench:capacity": "node tests/capacity-browser.mjs",
+    "test:service-language": "node tests/service-language-browser.mjs"
   },
   "version": "0.97.0"
 }

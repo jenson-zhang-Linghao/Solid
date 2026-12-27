@@ -2,11 +2,12 @@ import { useSyncExternalStore } from 'react'
 import english from './locales/en.json'
 import cadEnglish from './locales/en-cad.json'
 import exampleEnglish from './locales/en-examples.json'
+import serviceEnglish from './locales/en-services.json'
 
 export type Language = 'zh-CN' | 'en'
 const preferenceKey = 'solid.language'
 const listeners = new Set<() => void>()
-const catalog: Readonly<Record<string, string>> = { ...english, ...cadEnglish, ...exampleEnglish }
+const catalog: Readonly<Record<string, string>> = { ...english, ...cadEnglish, ...exampleEnglish, ...serviceEnglish }
 
 function validLanguage(value: string | null): Language | undefined {
   if (value === 'en') return 'en'
@@ -34,6 +35,7 @@ function subscribe(listener: () => void) {
 
 export const currentLanguage = () => language
 export const useLanguage = () => useSyncExternalStore(subscribe, currentLanguage)
+export const formatDateTime = (value: number) => new Date(value).toLocaleString(language)
 
 export function setLanguage(next: Language) {
   if (language === next) return

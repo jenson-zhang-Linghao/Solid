@@ -2,7 +2,7 @@ import { isAssembly, type CloudDocument } from './cloud'
 import { dependencies, type Part } from './project'
 
 type Choice = 'local' | 'remote'
-export type MergeIssue = { id: string; label: string; local: unknown; remote: unknown }
+export type MergeIssue = { id: string; path: string[]; local: unknown; remote: unknown }
 type RecordValue = Record<string, unknown>
 const record = (value: unknown): value is RecordValue =>
   value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -39,7 +39,6 @@ const collections: Record<string, string> = {
   'parameters/variables': 'name',
 }
 const at = (path: string[], key: string) => [...path, key]
-const text = (path: string[]) => path.join(' / ')
 
 export function mergeCloud(
   base: CloudDocument,
@@ -50,20 +49,20 @@ export function mergeCloud(
   if (isAssembly(base) !== isAssembly(local) || isAssembly(base) !== isAssembly(remote))
     throw Error('工程类型不同，无法合并')
   const issues: MergeIssue[] = []
-  const changed: { label: string; before: unknown; after: unknown }[] = []
+  const changed: { path: string[]; before: unknown; after: unknown }[] = []
   const localReferences = !isAssembly(base) && !isAssembly(local) ? changedDependents(base, local) : undefined
   const remoteReferences =
     !isAssembly(base) && !isAssembly(remote) ? changedDependents(base, remote) : undefined
   function clash(left: unknown, right: unknown, path: string[]) {
     const id = JSON.stringify(path)
-    if (!choices[id]) issues.push({ id, label: text(path), local: left, remote: right })
+    if (!choices[id]) issues.push({ id, path, local: left, remote: right })
     return choices[id] === 'local' ? left : right
   }
   function merge(old: unknown, left: unknown, right: unknown, path: string[]): unknown {
     if (same(left, right)) return left
     if (same(left, old)) return right
     if (same(right, old)) {
-      changed.push({ label: text(path) || '整份工程', before: old, after: left })
+      changed.push({ path, before: old, after: left })
       return left
     }
     if (

@@ -1775,7 +1775,7 @@
   "备份超过 256 MB，请单独导出选中副本": "The backup exceeds 256 MB. Export the selected copy separately.",
   "备份文件超过 256 MB": "Backup file exceeds 256 MB",
   "备份格式或工作区不匹配": "The backup format or workspace does not match",
-  "导入备份": "Import backup",
+  "导入备份": "Imported backup",
   "点击或拖动定位加强筋": "Click or drag to position the rib",
   "点击筋或编号跳过，再次点击恢复": "Click a rib or its number to skip it. Click again to restore it.",
   "横向": "Across",

@@ -1,4 +1,4 @@
-import { ui } from './i18n'
+import { currentLanguage, formatDateTime, formatMessage, ui, useLanguage, type Language } from './i18n'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Cloud, Copy, History, LockKeyhole, RotateCcw, Users } from 'lucide-react'
 import {
@@ -29,11 +29,10 @@ import { downloadBlob } from './drawingPdf'
 import { lastCloudActor } from './useCloudDraft'
 import { mergeCloud } from './cloudMerge'
 import { openProject } from './storage'
-import { encode, type Part } from './project'
+import { encode, labels, type Part } from './project'
 import './cloud.css'
 
 const roleText = { owner: '所有者', editor: '可编辑', viewer: '只读' }
-const time = (value: number) => new Date(value).toLocaleString()
 type Detail = { project: CloudProject; revisions: CloudRevision[] }
 type Props = {
   document: CloudDocument
@@ -46,10 +45,35 @@ type Props = {
 }
 type RequestKey = { scope: string; document?: CloudDocument; id: string }
 type MergeInput = { base: CloudSnapshot; local: CloudSnapshot; head: CloudSnapshot }
+type Difference = {
+  message: string
+  names?: string[]
+  dimensions?: { key: string; before?: number; after?: number }[]
+}
+type Comparison = { from: number; to: number; items: Difference[] }
+const assemblyComparisons = {
+  groups: '子装配已修改',
+  instances: '零件实例已修改',
+  revisions: '引用修订已修改',
+  mates: '配合已修改',
+  pages: '工程图已修改',
+} as const
+const mergeFields: Readonly<Record<string, string>> = {
+  name: '名称', material: '材质', features: '特征', p: '参数', instances: '零件实例',
+  groups: '子装配', mates: '配合', pages: '工程图', revisions: '引用修订', parameters: '参数',
+  variables: '全局变量', equations: '方程式', configurations: '配置', off: '压缩',
+}
+
+function mergePath(path: string[], language: Language) {
+  if (!path.length) return ui('整份工程')
+  if (language === 'zh-CN') return path.join(' / ')
+  return path.map((key, index) => ui((path[index - 1] === 'p' ? labels[key] : mergeFields[key]) ?? key)).join(' / ')
+}
+
 function previewValue(value: unknown) {
-  if (value === undefined) return '已删除'
+  if (value === undefined) return ui('已删除')
   if (value && typeof value === 'object' && !Array.isArray(value) && 'name' in value)
-    return String(value.name).slice(0, 64)
+    return ui(String(value.name)).slice(0, 64)
   return JSON.stringify(value).slice(0, 100)
 }
 
@@ -60,35 +84,59 @@ function checked(doc: CloudDocument) {
   const active = assembly.mates.filter((mate) => mateResolved(mate, references))
   const result = solveAssembly({ ...assembly, mates: active }, references)
   if (result.issues.length)
-    throw Error(result.issues.map((issue) => '配合 ' + issue.id + ' · ' + issue.text).join('，'))
+    throw Error(result.issues.map((issue) => '配合 ' + issue.id + ' · ' + issue.text).join('\n'))
   return { ...result.doc, mates: assembly.mates }
 }
 
-function changes(before: Part, after: Part) {
+function partChanges(before: Part, after: Part): Difference[] {
   const old = new Map(before.features.map((f) => [f.id, f]))
   const current = new Map(after.features.map((f) => [f.id, f]))
   const items = new Map([...old, ...current])
-  const result: string[] = []
-  if (before.name !== after.name) result.push('零件名称 · ' + before.name + ' → ' + after.name)
-  if (before.material !== after.material) result.push('材质已修改')
+  const result: Difference[] = []
+  if (before.name !== after.name) result.push({ message: '零件名称 · {0} → {1}', names: [before.name, after.name] })
+  if (before.material !== after.material) result.push({ message: '材质已修改' })
   for (const [id, feature] of items) {
     const a = old.get(id)
     const b = current.get(id)
-    if (!a) result.push('新增 · ' + feature.name)
-    else if (!b) result.push('移除 · ' + feature.name)
+    if (!a) result.push({ message: '新增 · {0}', names: [feature.name] })
+    else if (!b) result.push({ message: '移除 · {0}', names: [feature.name] })
     else if (JSON.stringify(a) !== JSON.stringify(b)) {
-      const fields = [...new Set([...Object.keys(a.p), ...Object.keys(b.p)])]
-        .filter((k) => a.p[k] !== b.p[k])
-        .map((k) => k + ' ' + (a.p[k] ?? '—') + ' → ' + (b.p[k] ?? '—'))
-      result.push('修改 · ' + feature.name + (fields.length ? ' · ' + fields.join('，') : ''))
+      const dimensions = [...new Set([...Object.keys(a.p), ...Object.keys(b.p)])]
+        .filter((key) => a.p[key] !== b.p[key])
+        .map((key) => ({ key, before: a.p[key], after: b.p[key] }))
+      result.push({ message: '修改 · {0}', names: [feature.name], dimensions })
     }
   }
   if (!result.length && before.features.some((f, i) => f.id !== after.features[i]?.id))
-    result.push('特征顺序已修改')
+    result.push({ message: '特征顺序已修改' })
   return result
 }
 
+function comparisonItems(before: CloudDocument, after: CloudDocument): Difference[] {
+  if (isAssembly(before) && isAssembly(after)) {
+    return [
+      ...(['groups', 'instances', 'revisions', 'mates', 'pages'] as const).flatMap((field) =>
+        JSON.stringify(before[field]) === JSON.stringify(after[field]) ? [] : [{ message: assemblyComparisons[field] }],
+      ),
+      ...(before.name === after.name ? [] :
+        [{ message: '装配名称 · {0} → {1}', names: [before.name, after.name] }]),
+    ]
+  }
+  return !isAssembly(before) && !isAssembly(after) ? partChanges(before, after) : []
+}
+
+function describeDifference({ message, names = [], dimensions }: Difference, language: Language) {
+  const title = formatMessage(message, ...names.map(ui))
+  if (!dimensions?.length) return title
+  const fields = dimensions.map(({ key, before, after }) => {
+    const label = language === 'en' ? ui(labels[key] ?? key) : key
+    return `${label} ${before ?? '—'} → ${after ?? '—'}`
+  })
+  return title + ' · ' + fields.join(language === 'en' ? ', ' : '，')
+}
+
 export function CloudLibrary({ document, target, dirty, canSwitch, open, saved, local }: Props) {
+  const language = useLanguage()
   const [session, setSession] = useState<CloudUser | null>()
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
@@ -102,7 +150,7 @@ export function CloudLibrary({ document, target, dirty, canSwitch, open, saved, 
   const [label, setLabel] = useState('')
   const [panel, setPanel] = useState<'revisions' | 'access'>('revisions')
   const [shareLink, setShareLink] = useState('')
-  const [comparison, setComparison] = useState<{ from: number; to: number; items: string[] }>()
+  const [comparison, setComparison] = useState<Comparison>()
   const [conflict, setConflict] = useState<CloudRevision>()
   const [drafts, setDrafts] = useState<CloudDraft[]>([])
   const [submissions, setSubmissions] = useState<CloudSubmission[]>([])
@@ -281,25 +329,10 @@ export function CloudLibrary({ document, target, dirty, canSwitch, open, saved, 
       cloudApi<CloudSnapshot>(cloudRevisionPath(id, revision.id)),
       cloudApi<CloudSnapshot>(cloudRevisionPath(id, head)),
     ])
-    const a = cloudDocument(before),
-      b = cloudDocument(after)
-    const items =
-      isAssembly(a) && isAssembly(b)
-        ? [
-            ...(['groups', 'instances', 'revisions', 'mates', 'pages'] as const).flatMap((field, index) =>
-              JSON.stringify(a[field]) === JSON.stringify(b[field])
-                ? []
-                : [['子装配', '零件实例', '引用修订', '配合', '工程图'][index] + '已修改'],
-            ),
-            ...(a.name === b.name ? [] : ['装配名称 · ' + a.name + ' → ' + b.name]),
-          ]
-        : !isAssembly(a) && !isAssembly(b)
-          ? changes(a, b)
-          : []
     setComparison({
       from: before.revision.seq,
       to: after.revision.seq,
-      items,
+      items: comparisonItems(cloudDocument(before), cloudDocument(after)),
     })
   }
   async function previewMerge(revision: CloudRevision) {
@@ -522,7 +555,7 @@ export function CloudLibrary({ document, target, dirty, canSwitch, open, saved, 
                 >
                   <strong>{ui(p.name)}</strong>
                   <small>
-                    {p.owner} · {roleText[p.role]}
+                    {p.owner} · {ui(roleText[p.role])}
                     {ui(p.documentKind === 'assembly' ? ' · 装配' : '')}
                   </small>
                 </button>
@@ -571,7 +604,7 @@ export function CloudLibrary({ document, target, dirty, canSwitch, open, saved, 
                             <li key={item.id}>
                               <div>
                                 <strong>{ui(item.label || (item.action === 'restore' ? '恢复历史修订' : '待提交修订'))}</strong>
-                                <small>{time(item.updated)}</small>
+                                <small>{formatDateTime(item.updated)}</small>
                               </div>
                               <button disabled={busy || selected.role === 'viewer'}
                                 onClick={() => void run(() => retry(item))}>{ui('重试提交')}</button>
@@ -588,7 +621,7 @@ export function CloudLibrary({ document, target, dirty, canSwitch, open, saved, 
                             <li key={draft.id}>
                               <div>
                                 <strong>{ui('本机工作副本')}</strong>
-                                <small>{time(draft.updated)}</small>
+                                <small>{formatDateTime(draft.updated)}</small>
                               </div>
                               <button disabled={busy || selected.role === 'viewer'} onClick={() => void run(() => openDraft(draft))}>
                                 {ui('恢复本机修改')}
@@ -620,8 +653,8 @@ export function CloudLibrary({ document, target, dirty, canSwitch, open, saved, 
                           {merge.changed.length > 0 && (
                             <ul>
                               {merge.changed.map((change) => (
-                                <li key={change.label}>
-                                  {ui(change.label)} · {previewValue(change.before)} →{' '}
+                                <li key={JSON.stringify(change.path)}>
+                                  {mergePath(change.path, language)} · {previewValue(change.before)} →{' '}
                                   {previewValue(change.after)}
                                 </li>
                               ))}
@@ -629,18 +662,18 @@ export function CloudLibrary({ document, target, dirty, canSwitch, open, saved, 
                           )}
                           {merge.issues.map((issue) => (
                             <fieldset key={issue.id}>
-                              <legend>{ui(issue.label)}</legend>
+                              <legend>{mergePath(issue.path, language)}</legend>
                               <button
                                 disabled={busy}
                                 onClick={() => choose({ ...choices, [issue.id]: 'local' })}
                               >
-                                {ui('保留工作副本 · ')}{ui(previewValue(issue.local))}
+                                {ui('保留工作副本 · ')}{previewValue(issue.local)}
                               </button>
                               <button
                                 disabled={busy}
                                 onClick={() => choose({ ...choices, [issue.id]: 'remote' })}
                               >
-                                {ui('保留最新 · ')}{ui(previewValue(issue.remote))}
+                                {ui('保留最新 · ')}{previewValue(issue.remote)}
                               </button>
                             </fieldset>
                           ))}
@@ -669,7 +702,7 @@ export function CloudLibrary({ document, target, dirty, canSwitch, open, saved, 
                           {comparison.items.length ? (
                             <ul>
                               {comparison.items.map((item, i) => (
-                                <li key={i}>{ui(item)}</li>
+                                <li key={i}>{describeDifference(item, language)}</li>
                               ))}
                             </ul>
                           ) : (
@@ -685,7 +718,7 @@ export function CloudLibrary({ document, target, dirty, canSwitch, open, saved, 
                                 {ui('修订 ')}{r.seq} · {ui(r.label)}
                               </strong>
                               <small>
-                                {r.author} · {time(r.created)}
+                                {r.author} · {formatDateTime(r.created)}
                                 {ui(r.id === selected.head ? ' · 最新' : '')}
                                 {ui(r.kind === 'conflict'
                                   ? ' · 冲突副本'
@@ -763,7 +796,7 @@ export function CloudLibrary({ document, target, dirty, canSwitch, open, saved, 
                           <li key={m.username}>
                             <div>
                               <strong>{m.username}</strong>
-                              <small>{roleText[m.role]}</small>
+                              <small>{ui(roleText[m.role])}</small>
                             </div>
                             <button
                               disabled={busy}
@@ -791,7 +824,10 @@ export function CloudLibrary({ document, target, dirty, canSwitch, open, saved, 
                                 method: 'POST',
                                 body: {},
                               })
-                              setShareLink(location.origin + location.pathname + '#share=' + share.token)
+                              const link = new URL(location.pathname, location.origin)
+                              link.searchParams.set('lang', currentLanguage())
+                              link.hash = 'share=' + share.token
+                              setShareLink(link.href)
                               await readAccess(selected.id)
                             })
                           }
@@ -827,7 +863,7 @@ export function CloudLibrary({ document, target, dirty, canSwitch, open, saved, 
                           <li key={s.id}>
                             <div>
                               <strong>{ui('修订 ')}{s.seq}</strong>
-                              <small>{time(s.created)}</small>
+                              <small>{formatDateTime(s.created)}</small>
                             </div>
                             <button
                               disabled={busy}

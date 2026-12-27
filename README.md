@@ -16,6 +16,8 @@ Open the [live demo](https://jenson-zhang-linghao.github.io/Solid/?lang=en) in d
 
 The hosted demo saves work in your browser. Export JSON to keep an editable copy. Cloud projects, team revisions, and conversion of native SolidWorks files use a self-hosted service or a Windows desktop bridge.
 
+In English mode, **Backup and recovery** and the SolidWorks exchange package importer are available in the hosted demo. A self-hosted installation also displays cloud roles, revision comparisons, and retry messages in English. The importer displays the names and dimension text from the original SolidWorks document.
+
 | Assembly workspace | Engineering drawing |
 | --- | --- |
 | ![An assembled fixture with its English component tree and mates](./docs/screenshots/assembly-workspace-en.png) | ![An assembly drawing with English view labels and dimension controls](./docs/screenshots/engineering-drawing-en.png) |
@@ -37,6 +39,8 @@ npm run dev
 ```
 
 Open the localhost URL printed by Vite. Run `npm test` for the unit suite, `npm run build` for the production build, and `npm start` to serve that build. With desktop Chrome installed, run `npm run test:language` after the build to check the English interface with WebGPU and WebGL 2. Follow the [deployment and recovery guide](./docs/v0.94.md) to configure HTTPS and persistent storage.
+
+Run `npm run test:service-language` after a standard build to check English cloud projects, backup recovery, and SolidWorks import with a temporary SQLite database and simulated desktop bridge.
 
 ## Release status
 

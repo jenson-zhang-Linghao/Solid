@@ -1,4 +1,4 @@
-import { ui } from './i18n'
+import { formatDateTime, ui } from './i18n'
 import { useEffect, useRef, useState } from 'react'
 import { validateAssembly } from './assembly'
 import { assemblyGeometry } from './assemblyGeometry'
@@ -79,7 +79,13 @@ export function RecoveryPanel({
   }
   async function load(file: File) {
     if (file.size > maxBytes) throw Error('备份文件超过 256 MB')
-    const value = JSON.parse(await file.text())
+    const raw = await file.text()
+    let value
+    try {
+      value = JSON.parse(raw)
+    } catch {
+      throw Error('备份不是有效的 JSON 文件。')
+    }
     if (
       value?.kind !== format ||
       value.schemaVersion !== 1 ||
@@ -89,8 +95,10 @@ export function RecoveryPanel({
       value.entries.length > 1000
     )
       throw Error('备份格式或工作区不匹配')
-    const rows = value.entries.map(({ document }: { document: unknown }): Entry => {
-      const data = JSON.stringify(document)
+    const rows = value.entries.map((row: { document?: unknown } | null): Entry => {
+      if (!row || !row.document || typeof row.document !== 'object')
+        throw Error('备份中的工程数据无效。')
+      const data = JSON.stringify(row.document)
       const checkedDocument = checked(kind, data)
       return { name: checkedDocument.name, data, role: '导入备份' }
     })
@@ -114,8 +122,8 @@ export function RecoveryPanel({
         >
           {all.map((row, i) => (
             <option key={i} value={i}>
-              {row.role} · {ui(row.name)}
-              {row.time ? ' · ' + new Date(row.time).toLocaleString() : ''}
+              {ui(row.role)} · {ui(row.name)}
+              {row.time === undefined ? '' : ' · ' + formatDateTime(row.time)}
             </option>
           ))}
         </select>

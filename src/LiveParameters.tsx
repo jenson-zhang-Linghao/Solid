@@ -33,6 +33,8 @@ type Queue = { items: Pending[]; receipt?: Receipt; blocked?: CloudRevision }
 type Presence = CloudTarget & { members: { username: string; tab: string; selection: number | null }[] }
 const empty: Queue = { items: [] }
 const explain = (e: unknown) => (e instanceof Error ? e.message : String(e))
+const parameterLabel = (op: ParameterOperation) =>
+  op.kind === 'variable' ? op.name : ui(labels[op.key] ?? op.key)
 
 function available(part: Part, feature: number, category: 'dimension' | 'variable'): ParameterOperation[] {
   if (category === 'variable')
@@ -306,7 +308,7 @@ export function LiveParameters({
               <option value={0}>{ui('未选择')}</option>
               {head.part.features.map((entry) => (
                 <option key={entry.id} value={entry.id}>
-                  {entry.name}
+                  {ui(entry.name)}
                 </option>
               ))}
             </select>
@@ -324,7 +326,7 @@ export function LiveParameters({
               {!operation && <option value="">{ui('没有可编辑的数值参数')}</option>}
               {options.map((op) => (
                 <option key={name(op)} value={name(op)}>
-                  {ui(op.kind === 'variable' ? op.name : (labels[op.key] ?? op.key))}
+                  {parameterLabel(op)}
                 </option>
               ))}
             </select>
@@ -350,7 +352,7 @@ export function LiveParameters({
         <ol aria-label={ui('待提交操作')}>
           {queue.items.map((item) => (
             <li key={item.requestId}>
-              {ui(name(item.operation))} · {item.before} → {item.operation.value}
+              {parameterLabel(item.operation)} · {item.before} → {item.operation.value}
             </li>
           ))}
         </ol>
@@ -397,7 +399,7 @@ export function LiveParameters({
               )
               const link = document.createElement('a')
               link.href = url
-              link.download = '待提交参数.json'
+              link.download = ui('待提交参数.json')
               link.click()
               setTimeout(() => URL.revokeObjectURL(url), 2000)
             }}

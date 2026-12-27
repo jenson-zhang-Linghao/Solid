@@ -1,4 +1,4 @@
-import { ui, useLanguage } from './i18n'
+import { formatMessage, ui, useLanguage } from './i18n'
 import { LanguagePicker } from './LanguagePicker'
 import recessCase from '../examples/recess-case.json'
 import bodyPair from '../examples/body-pair.json'
@@ -3080,13 +3080,13 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
     ].map(([s, v, fn]) => (
       <button key={String(s)} onClick={fn as () => void}>
         {v ? <Eye /> : <EyeOff />}
-        {String(s)}
+        {ui(String(s))}
       </button>
     )),
     view: Object.keys(views).map((v) => (
       <button key={v} onClick={() => view(v)}>
         <Box />
-        {v}{ui('视图')}
+        {formatMessage('{0}视图', ui(v))}
       </button>
     )),
   }
@@ -3665,7 +3665,7 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
                 </div>
               )}
             {(message || !apiReady || (!draft && error)) && (
-              <div className="toast">{message || error || backend}</div>
+              <div className="toast">{ui(message || error || backend)}</div>
             )}
           </section>
         </div>
@@ -3675,7 +3675,7 @@ function App({ initial, target, restoredDraft, openCloud, openLocal, openAssembl
           <i />
           <span className="backend">
             <Cpu size={14} />
-            {backend}
+            {ui(backend)}
           </span>
           <span className="grow" />
           {protect && (

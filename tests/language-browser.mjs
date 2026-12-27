@@ -58,6 +58,51 @@ try {
       await page.locator('footer .backend').getByText(backend, { exact: true }).waitFor()
       await ready()
       await assertEnglish(workspace, 'starter model')
+
+      await openExample('Dimension-driven mounting plate example')
+      await page.getByTitle('Standard views', { exact: true }).click()
+      await assertEnglish(page.locator('.pop.view'), 'standard viewport views')
+      await click('Top view', page.locator('.pop.view'))
+      const show = page.getByTitle('Show or hide', { exact: true })
+      await show.click()
+      await assertEnglish(page.locator('.pop.eye'), 'viewport visibility menu')
+      await show.click()
+      const viewport = await page.locator('.viewport').boundingBox()
+      const centerX = viewport.x + viewport.width / 2
+      const centerY = viewport.y + viewport.height * 0.474
+      const scale = Math.min(viewport.width * 0.675 / 80, viewport.height * 0.7 / 40)
+      const edgeY = centerY - 19.8 * scale
+      const selection = page.locator('.context.selection')
+      await page.mouse.click(centerX, centerY)
+      await selection.getByText(/^Top face · [\d,.]+ mm²$/).waitFor()
+      await assertEnglish(selection, 'selected face and viewport actions')
+      await language('Interface language').selectOption('zh-CN')
+      await selection.getByText(/^上表面 · [\d,.]+ mm²$/).waitFor()
+      await language('界面语言').selectOption('en')
+      await selection.getByText(/^Top face · [\d,.]+ mm²$/).waitFor()
+      await click('Chamfer')
+      await page.locator('.toast').getByText(
+        'Select a supported straight edge, hole edge or circular edge. Shift-click to select multiple edges.',
+        { exact: true },
+      ).waitFor()
+      await page.keyboard.down('Shift')
+      await page.mouse.click(centerX, edgeY)
+      await page.keyboard.up('Shift')
+      await selection.getByText('2 items selected', { exact: true }).waitFor()
+      await page.getByTitle('Select Edge only', { exact: true }).click()
+      await page.mouse.click(centerX, edgeY)
+      await selection.getByText('Edge · 80 mm', { exact: true }).waitFor()
+      await page.keyboard.down('Shift')
+      await page.mouse.click(centerX, centerY + 19.8 * scale)
+      await page.keyboard.up('Shift')
+      await selection.getByText('2 edges · 160 mm', { exact: true }).waitFor()
+      await page.getByTitle('Clear selection', { exact: true }).click()
+      await click('Chamfer')
+      await page.locator('.toast').getByText(
+        'Click an outer edge, then choose Chamfer. Shift-click to select multiple edges.',
+        { exact: true },
+      ).waitFor()
+
       await page.getByPlaceholder('Search commands').fill('hole wizard')
       await page.getByRole('button', { name: 'Hole wizard', exact: true }).first().waitFor()
       await page.keyboard.press('Escape')

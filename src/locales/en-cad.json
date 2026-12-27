@@ -1,6 +1,13 @@
 {
   "路径加强筋": "Path rib",
   "实体 ({0})": "Bodies ({0})",
+  "{0}视图": "{0} view",
+  "{0} 个面 · {1} {2}²": "{0} faces · {1} {2}²",
+  "{0} 条边 · {1} {2}": "{0} edges · {1} {2}",
+  "已选 {0} 项": "{0} items selected",
+  "请单击外边后选择{0}，Shift 可多选": "Click an outer edge, then choose {0}. Shift-click to select multiple edges.",
+  "已选择 {0} 条连续边": "Selected {0} connected edges",
+  "{0}需要单端开口的壳体，请先抽壳": "{0} requires a shell open at one end. Create the shell first.",
   "筋": "Rib",
   "凸台-拉伸2": "Boss-Extrude 2",
   "凸台-拉伸3": "Boss-Extrude 3",

@@ -1,4 +1,4 @@
-import { ui } from './i18n'
+import { currentLanguage, formatMessage, ui } from './i18n'
 import { Component, Dot, Minus, MousePointer2 } from 'lucide-react'
 import type { Engine } from './engine'
 import { faceName, type Pick } from './topology'
@@ -54,28 +54,24 @@ export function PickLines({ engine, picks, hover }: { engine: Engine; picks: Pic
   )
 }
 export function describe(picks: Pick[], unit: string, scale: number) {
-  const fmt = (n: number) => n.toLocaleString('zh-CN', { maximumFractionDigits: 3 })
+  const fmt = (n: number) => n.toLocaleString(currentLanguage(), { maximumFractionDigits: 3 })
   const p = picks[0]
   if (picks.length > 1) {
     const faces = picks.filter((p) => p.kind === 'face'),
       edges = picks.filter((p) => p.kind === 'edge')
-    if (faces.length === picks.length)
-      return (
-        faces.length + ' 个面 · ' + fmt(faces.reduce((a, f) => a + f.area, 0) * scale ** 2) + ' ' + unit + '²'
-      )
-    if (edges.length === picks.length)
-      return edges.length + ' 条边 · ' + fmt(edges.reduce((a, e) => a + e.length, 0) * scale) + ' ' + unit
-    return '已选 ' + picks.length + ' 项'
+    if (faces.length === picks.length) {
+      const area = faces.reduce((total, face) => total + face.area, 0) * scale ** 2
+      return formatMessage('{0} 个面 · {1} {2}²', faces.length, fmt(area), unit)
+    }
+    if (edges.length === picks.length) {
+      const length = edges.reduce((total, edge) => total + edge.length, 0) * scale
+      return formatMessage('{0} 条边 · {1} {2}', edges.length, fmt(length), unit)
+    }
+    return formatMessage('已选 {0} 项', picks.length)
   }
-  if (p.kind === 'vertex') return '顶点'
-  if (p.kind === 'edge') return '边 · ' + fmt(p.length * scale) + ' ' + unit
-  return (
-    (p.rotary ? (p.rotary.kind === 'cone' ? '圆锥面' : '圆柱面') :
-      p.basis ? '斜面' : p.plane !== undefined ? faceName(p.plane, p.sign) : '面') +
-    ' · ' +
-    fmt(p.area * scale ** 2) +
-    ' ' +
-    unit +
-    '²'
-  )
+  if (p.kind === 'vertex') return ui('顶点')
+  if (p.kind === 'edge') return `${ui('边')} · ${fmt(p.length * scale)} ${unit}`
+  const label = p.rotary ? (p.rotary.kind === 'cone' ? '圆锥面' : '圆柱面') :
+    p.basis ? '斜面' : p.plane !== undefined ? faceName(p.plane, p.sign) : '面'
+  return `${ui(label)} · ${fmt(p.area * scale ** 2)} ${unit}²`
 }
